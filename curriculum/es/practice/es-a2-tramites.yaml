@@ -1,0 +1,62 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-a2-tramites
+exercises:
+  - id: tramites-cual-direccion
+    kind: choose
+    grammar: cual_es
+    instruction_ru: "Спроси у знакомого адрес."
+    prompt: "¿___ es tu dirección?"
+    options: ["Cuál", "Qué", "Cómo"]
+    answers: ["Cuál"]
+    hint_ru: "Ты просишь конкретное значение, а не определение."
+    explain_ru: "¿Cuál es…? — какое значение (адрес, номер); ¿Qué es…? — что такое."
+  - id: tramites-cual-cp
+    kind: gap
+    grammar: cual_es
+    instruction_ru: "Спроси почтовый индекс."
+    prompt: "¿___ es el código postal de Vitoria?"
+    answers: ["Cuál"]
+    hint_ru: "Конкретный номер — значит, не «qué»."
+    explain_ru: "¿Cuál es el código postal? — нужен конкретный индекс."
+  - id: tramites-cual-telefono
+    kind: transform
+    grammar: cual_es
+    instruction_ru: "Исправь вопрос: ты спрашиваешь сам номер."
+    prompt: "¿Qué es tu número de teléfono?"
+    answers: ["¿Cuál es tu número de teléfono?"]
+    hint_ru: "«Qué es…?» звучит как «что такое…?»."
+    explain_ru: "Номер, адрес, почта — ¿Cuál es…?"
+  - id: tramites-su-direccion
+    kind: choose
+    grammar: su_usted
+    instruction_ru: "В мэрии сотрудник просит адрес."
+    prompt: "¿Me da ___ dirección, por favor?"
+    options: ["su", "tu", "vuestra"]
+    answers: ["su"]
+    hint_ru: "Сотрудник говорит на «вы» (usted)."
+    explain_ru: "С usted — su (ваш); tu — только на «ты»."
+  - id: tramites-sus-apellidos
+    kind: gap
+    grammar: su_usted
+    instruction_ru: "Сотрудник просит фамилии и адрес (на «вы»)."
+    prompt: "Necesito ___ apellidos y su domicilio."
+    answers: ["sus"]
+    hint_ru: "Притяжательное для usted перед множественным числом."
+    explain_ru: "su domicilio, но sus apellidos: su согласуется с числом вещи."
+    error_category: agreement
+  - id: tramites-me-da-correo
+    kind: transform
+    grammar: su_usted
+    instruction_ru: "Спроси то же у сотрудника на «вы»."
+    prompt: "¿Me das tu correo?"
+    answers: ["¿Me da su correo?", "¿Me da su correo, por favor?"]
+    hint_ru: "usted: глагол как для él, и притяжательное тоже меняется."
+    explain_ru: "tú: ¿me das tu…? → usted: ¿me da su…?"
+  - id: tramites-nombre-completo
+    kind: order
+    grammar: su_usted
+    instruction_ru: "Собери фразу."
+    prompt: "Можете сказать ваше полное имя?"
+    answers: ["¿Me puede decir su nombre completo?"]
+    hint_ru: "Начни с «мне»; poder в форме usted."
+    explain_ru: "¿Me puede decir…? — вежливая просьба на usted; su nombre — ваше имя."

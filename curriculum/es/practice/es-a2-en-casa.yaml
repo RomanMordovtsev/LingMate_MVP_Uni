@@ -1,0 +1,61 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-a2-en-casa
+exercises:
+  - id: casa-la-calefaccion
+    kind: gap
+    grammar: genero_no_o_a
+    instruction_ru: "Скажи, что отопление не работает: какой артикль?"
+    prompt: "___ calefacción no funciona."
+    answers: ["La"]
+    hint_ru: "Слова на -ción — какого рода?"
+    explain_ru: "Все слова на -ción женского рода: la calefacción, la dirección."
+  - id: casa-a-la-baja
+    kind: choose
+    grammar: genero_no_o_a
+    instruction_ru: "Сосед в лифте спрашивает «¿Abajo?». Ты едешь на первый этаж."
+    prompt: "Sí, ___."
+    options: ["a la baja", "a la cero", "al baja"]
+    answers: ["a la baja"]
+    hint_ru: "Первый этаж в Испании — planta baja; слово planta подразумевается."
+    explain_ru: "a la (planta) baja — женский род из-за planta; про кнопку: al cero (число — мужского рода)."
+  - id: casa-al-tercero
+    kind: choose
+    grammar: genero_no_o_a
+    instruction_ru: "Попроси в лифте нажать третий этаж (piso)."
+    prompt: "___, por favor."
+    options: ["Al tercero", "A la tercero", "A el tercero"]
+    answers: ["Al tercero"]
+    hint_ru: "Piso — мужского рода, а a + el сливаются в одно слово."
+    explain_ru: "a + el = al; piso мужского рода → al tercero (с planta было бы a la tercera)."
+  - id: casa-pones
+    kind: transform
+    grammar: poner_quitar
+    instruction_ru: "Скажи по-бытовому, как обычно говорят в Испании."
+    prompt: "¿Enciendes la calefacción?"
+    answers: ["¿Pones la calefacción?"]
+    hint_ru: "В быту технику не «зажигают», а «ставят»."
+    explain_ru: "encender — правильно, но в быту чаще poner / quitar: ¿Pones la calefacción?"
+  - id: casa-quitas
+    kind: gap
+    grammar: poner_quitar
+    instruction_ru: "Жарко. Попроси соседа по квартире выключить отопление (на «ты»)."
+    prompt: "Hace mucho calor. ¿___ la calefacción?"
+    answers: ["Quitas", "Apagas"]
+    hint_ru: "Выключить по-бытовому — «убрать» (форма для «ты»)."
+    explain_ru: "quitar — выключить (в быту), apagar — тоже правильно."
+  - id: casa-has-puesto
+    kind: gap
+    grammar: poner_quitar
+    instruction_ru: "Спроси, включил ли сосед отопление."
+    prompt: "¿Has ___ la calefacción?"
+    answers: ["puesto"]
+    hint_ru: "Participio от poner — неправильный."
+    explain_ru: "poner → puesto: ¿Has puesto la calefacción?"
+  - id: casa-te-importa
+    kind: order
+    grammar: poner_quitar
+    instruction_ru: "Собери фразу."
+    prompt: "Ты не против, если я включу отопление?"
+    answers: ["¿Te importa si pongo la calefacción?"]
+    hint_ru: "Начни с «тебе важно…»: importar + si."
+    explain_ru: "¿Te importa si…? + presente — вежливо спросить разрешения."

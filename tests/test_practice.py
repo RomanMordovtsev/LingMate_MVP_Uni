@@ -9,7 +9,7 @@ from core.curriculum import curriculum, get_unit
 from core.practice import (MAX_ATTEMPTS, Exercise, PracticeError, PracticeSet, check, cue, normalize,
                            practice_for, summarize, validate_set)
 
-UNIT_IDS = ["es-a2-en-el-bar", "es-a2-hoy-he-hecho", "es-a2-ayer-en-el-taller"]
+UNIT_IDS = [u.id for u in curriculum("es")]   # every unit has practice (Roman 2026-11-28: uniform)
 
 
 def ex(**kw):
@@ -42,9 +42,21 @@ def test_every_answer_is_accepted_and_public_view_hides_the_key(unit_id):
             assert all(not t[-1] in ".,?!" for t in pub["tokens"])   # punctuation would leak the order
 
 
-def test_units_without_practice_return_none_and_map_lists_practice():
-    with_practice = [u.id for u in curriculum("es") if practice_for("es", u.id)]
-    assert with_practice == UNIT_IDS
+def test_every_unit_has_practice_and_unknown_unit_has_none():
+    assert len(UNIT_IDS) >= 7
+    assert all(practice_for("es", u) for u in UNIT_IDS)
+    assert practice_for("es", "es-a2-no-such-unit") is None
+
+
+@pytest.mark.parametrize("unit_id", UNIT_IDS)
+def test_every_exercise_logs_a_first_slip_the_same_way(unit_id):
+    from core.feedback import ERROR_CATEGORIES
+    from core.practice import error_entry
+    unit = get_unit("es", unit_id)
+    for e in practice_for("es", unit_id).exercises:
+        entry = error_entry(e, unit, "zzz", check(e, "zzz", 1))
+        assert entry["mode"] == "practice" and entry["error_category"] in ERROR_CATEGORIES
+        assert entry["unit_id"] == unit_id and entry["corrected"]
 
 
 def test_normalize_ignores_case_punctuation_and_spaces():
@@ -155,7 +167,7 @@ def test_api_flow(client):
     assert s["revealed"] == 1
     stored = client.get("/api/practice/u1").json()["practice"]["es-a2-hoy-he-hecho"]
     assert stored["revealed"] == 1 and stored["status"] == "practised" and stored["weak"] == ["perfecto_hoy"]
-    assert client.get("/api/curriculum/es/units/es-a2-tramites/practice").status_code == 404
+    assert client.get("/api/curriculum/es/units/es-a2-no-such-unit/practice").status_code == 404
     assert client.get("/api/curriculum/es").json()["practice"] == UNIT_IDS
 
 
