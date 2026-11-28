@@ -1,0 +1,64 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-a2-como-esta
+exercises:
+  - id: como-es-luminoso
+    kind: choose
+    grammar: ser_estar_estado
+    instruction_ru: "Описываешь квартиру из объявления."
+    prompt: "El piso ___ muy luminoso."
+    options: ["es", "está"]
+    answers: ["es"]
+    hint_ru: "Это свойство квартиры, а не её состояние сейчас."
+    explain_ru: "ser — какая вещь по сути (es luminoso); estar — какая сейчас."
+  - id: como-esta-sucio
+    kind: choose
+    grammar: ser_estar_estado
+    instruction_ru: "Квартира сегодня после вечеринки."
+    prompt: "Hoy el piso ___ un poco sucio."
+    options: ["es", "está"]
+    answers: ["está"]
+    hint_ru: "Сегодня, временно — это состояние."
+    explain_ru: "estar — состояние сейчас: hoy está sucio (а вообще es limpio)."
+  - id: como-esta-cansada
+    kind: gap
+    grammar: ser_estar_estado
+    instruction_ru: "Соседка обычно милая, но сегодня устала."
+    prompt: "Mi compañera es simpática, pero hoy ___ cansada."
+    answers: ["está"]
+    hint_ru: "«Сегодня устала» — состояние, а не характер."
+    explain_ru: "es simpática (характер) / está cansada (состояние сейчас)."
+  - id: como-abierta
+    kind: gap
+    grammar: estar_participio
+    instruction_ru: "Окно открыто (abrir)."
+    prompt: "La ventana está ___."
+    answers: ["abierta"]
+    hint_ru: "Participio от abrir неправильный и согласуется с la ventana."
+    explain_ru: "abrir → abierto; la ventana → abierta: причастие согласуется как прилагательное."
+    error_category: agreement
+  - id: como-lavados
+    kind: choose
+    grammar: estar_participio
+    instruction_ru: "Тарелки уже вымыты."
+    prompt: "Los platos ya están ___."
+    options: ["lavados", "lavado", "lavadas"]
+    answers: ["lavados"]
+    hint_ru: "Причастие согласуется с los platos: мужской род, множественное число."
+    explain_ru: "estar + participio = результат; participio согласуется: los platos → lavados."
+    error_category: agreement
+  - id: como-tienda-cerrada
+    kind: transform
+    grammar: estar_participio
+    instruction_ru: "Опиши результат: какой магазин сейчас (estar + participio)."
+    prompt: "He cerrado la tienda."
+    answers: ["La tienda está cerrada.", "La tienda ya está cerrada."]
+    hint_ru: "Результат — estar + participio, согласованный с la tienda."
+    explain_ru: "he cerrado — что я сделал; la tienda está cerrada — какой результат."
+  - id: como-fotos-listas
+    kind: order
+    grammar: estar_participio
+    instruction_ru: "Собери фразу."
+    prompt: "Фото уже готовы?"
+    answers: ["¿Ya están listas las fotos?"]
+    hint_ru: "Начни с «уже»; listo согласуется с las fotos."
+    explain_ru: "estar listo — быть готовым; las fotos → listas."

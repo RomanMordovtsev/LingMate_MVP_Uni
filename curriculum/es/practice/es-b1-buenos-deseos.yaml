@@ -1,0 +1,61 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-b1-buenos-deseos
+exercises:
+  - id: deseos-mejores
+    kind: gap
+    grammar: que_subjuntivo_deseo
+    instruction_ru: "Пожелай другу выздороветь (mejorarse, tú)."
+    prompt: "¡Que te ___!"
+    answers: ["mejores"]
+    hint_ru: "Que + presente de subjuntivo: у глаголов на -ar гласная окончания меняется на -e."
+    explain_ru: "¡Que te mejores! — «пусть тебе станет лучше»."
+  - id: deseos-aproveche
+    kind: choose
+    grammar: que_subjuntivo_deseo
+    instruction_ru: "Кто-то ест. Что сказать?"
+    prompt: "¡Que ___!"
+    options: ["aproveche", "aprovecha", "aprovechar"]
+    answers: ["aproveche"]
+    hint_ru: "Пожелание «пусть…» — нужен subjuntivo."
+    explain_ru: "¡Que aproveche! — самый частый вариант в Испании."
+  - id: deseos-descanses
+    kind: gap
+    grammar: que_subjuntivo_deseo
+    instruction_ru: "Друг идёт спать (descansar, tú)."
+    prompt: "¡Que ___!"
+    answers: ["descanses"]
+    hint_ru: "Que + subjuntivo для «ты»: -ar → -es."
+    explain_ru: "¡Que descanses! — «хорошо отдохни»."
+  - id: deseos-salga
+    kind: choose
+    grammar: esperar_que
+    instruction_ru: "Пожелай удачи на экзамене."
+    prompt: "Espero que todo ___ bien en el examen."
+    options: ["salga", "sale", "salir"]
+    answers: ["salga"]
+    hint_ru: "Надеешься на другое (на «всё») — после espero que нужен subjuntivo."
+    explain_ru: "esperar que + subjuntivo: salir → salga."
+  - id: deseos-aprobar
+    kind: transform
+    grammar: esperar_que
+    instruction_ru: "Исправь: ты надеешься на себя самого."
+    prompt: "Espero que apruebo el examen."
+    answers: ["Espero aprobar el examen."]
+    hint_ru: "Подлежащее то же самое — тогда без que, с инфинитивом."
+    explain_ru: "Один и тот же человек → espero + infinitivo: Espero aprobar."
+  - id: deseos-ojala
+    kind: gap
+    grammar: esperar_que
+    instruction_ru: "Хоть бы завтра было солнце (hacer)."
+    prompt: "Ojalá ___ sol mañana."
+    answers: ["haga"]
+    hint_ru: "После ojalá всегда subjuntivo; hacer — неправильный."
+    explain_ru: "ojalá + subjuntivo: hacer → haga."
+  - id: deseos-vaya-bien
+    kind: order
+    grammar: que_subjuntivo_deseo
+    instruction_ru: "Собери фразу."
+    prompt: "Пусть у тебя всё будет хорошо!"
+    answers: ["¡Que te vaya bien!"]
+    hint_ru: "Que + te + subjuntivo от ir + «хорошо»."
+    explain_ru: "¡Que te vaya bien! — ir → vaya (subjuntivo)."

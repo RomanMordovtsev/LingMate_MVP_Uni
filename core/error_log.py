@@ -151,14 +151,23 @@ def summarize(entries: List[Dict[str, Any]], *, now: Optional[datetime] = None,
             continue
         c = by_cat.setdefault(cat, {"category": cat, "count": 0, "current": 0, "previous": 0,
                                     "days": set(), "first": ts, "last": ts, "recent": False,
-                                    "transfer_sources": {}, "examples": [], "forms": {}})
+                                    "transfer_sources": {}, "examples": [], "forms": {},
+                                    "practice": 0, "free_first": None, "free_last": None})
         c["count"] += 1
-        c["days"].add(ts.date())
         c["first"], c["last"] = min(c["first"], ts), max(c["last"], ts)
         if ts >= cur_start:
             c["current"] += 1
         elif ts >= prev_start:
             c["previous"] += 1
+        if e.get("mode") == "practice":
+            # Drill slips (C.3) count per category, but "persistent" needs free production (sla §6).
+            c["practice"] += 1
+            c["examples"].append({"original": e.get("original"), "corrected": e.get("corrected"),
+                                  "created_at": e.get("created_at"), "mode": "practice"})
+            continue
+        c["days"].add(ts.date())
+        c["free_first"] = min(c["free_first"] or ts, ts)
+        c["free_last"] = max(c["free_last"] or ts, ts)
         if ts >= recent_start:
             c["recent"] = True
         if e.get("is_transfer") and e.get("transfer_source"):
@@ -181,7 +190,7 @@ def summarize(entries: List[Dict[str, Any]], *, now: Optional[datetime] = None,
             trend = "down"
         else:
             trend = "flat"
-        span = (c["last"].date() - c["first"].date()).days
+        span = (c["free_last"].date() - c["free_first"].date()).days if c["free_first"] else 0
         recurrent_forms = [{"original": f["original"], "corrected": f["corrected"], "days": len(f["days"])}
                            for f in c["forms"].values() if len(f["days"]) >= 2]
         is_persistent = (len(c["days"]) >= PERSISTENT_MIN_DAYS and span >= PERSISTENT_MIN_SPAN_DAYS
@@ -191,7 +200,7 @@ def summarize(entries: List[Dict[str, Any]], *, now: Optional[datetime] = None,
                 "first_seen": c["first"].isoformat(timespec="seconds"),
                 "last_seen": c["last"].isoformat(timespec="seconds"),
                 "transfer_sources": c["transfer_sources"], "recurrent_forms": recurrent_forms,
-                "examples": c["examples"][-3:], "persistent": is_persistent}
+                "examples": c["examples"][-3:], "persistent": is_persistent, "practice": c["practice"]}
         categories.append(item)
         if is_persistent or (recurrent_forms and c["recent"]):
             persistent.append({"category": c["category"], "days_seen": len(c["days"]),
