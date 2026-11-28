@@ -30,7 +30,8 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from core.curriculum import CURRICULUM_DIR, Unit
-from core.feedback import correction_diff
+from core.error_log import make_entry
+from core.feedback import ERROR_CATEGORIES, correction_diff
 
 MAX_ATTEMPTS = {"gap": 3, "transform": 3, "order": 3, "choose": 2}  # choose: few options → reveal sooner
 SHUFFLE_SALT = "lingmate-practice-v1"
@@ -61,6 +62,7 @@ class Exercise(BaseModel):
     options: List[str] = []                    # choose only
     hint_ru: str = Field(min_length=5)         # first nudge (no answer in it)
     explain_ru: str = Field(min_length=5)      # shown with the answer: why
+    error_category: Optional[str] = None       # for the error log; default = the grammar point's first
 
     @model_validator(mode="after")
     def _shape(self):
@@ -71,6 +73,8 @@ class Exercise(BaseModel):
                 raise ValueError(f"{self.id}: choose needs ≥ 2 options containing every answer")
         elif self.options:
             raise ValueError(f"{self.id}: options are only for choose")
+        if self.error_category and self.error_category not in ERROR_CATEGORIES:
+            raise ValueError(f"{self.id}: unknown error category {self.error_category}")
         if self.kind == "order" and len(self.answers[0].split()) < 3:
             raise ValueError(f"{self.id}: order needs ≥ 3 words")
         if any(normalize(a) in normalize(self.hint_ru) for a in self.answers if len(a) > 3):
@@ -197,6 +201,28 @@ def check(ex: Exercise, response: Union[str, List[str], None], attempt: int) -> 
         first = ex.answers[0]
         step["cue"] = " ".join(first.split()[:2]) + " …" if ex.kind == "order" else cue(first)
     return {**out, **step}
+
+
+def error_entry(ex: Exercise, unit: Unit, response: Union[str, List[str], None], res: dict,
+                target_language: Optional[str] = None) -> Optional[dict]:
+    """Error-log entry (1.6) for the learner's first slip on an exercise (Roman 2026-11-28: practice
+    errors go into «Над чем поработать»). One entry per exercise: only attempt 1, only a real answer.
+    Marked mode="practice": counted per category, but persistent errors need free production (sla §6)."""
+    if isinstance(response, list):
+        response = " ".join(response)
+    response = (response or "").strip()
+    if res.get("attempt") != 1 or res.get("result") not in ("wrong", "revealed", "accent") or not response:
+        return None
+    grammar = next(g for g in unit.grammar if g.id == ex.grammar)
+    category = ("spelling_accent" if res["result"] == "accent"
+                else ex.error_category or grammar.error_categories[0])
+    entry = make_entry({"error_category": category, "original": ex.full(response),
+                        "corrected": ex.full(ex.answers[0]), "cf_type": "explicit",
+                        "is_transfer": False, "explanation": ex.explain_ru},
+                       mode="practice", message=response, target_language=target_language)
+    if entry:
+        entry.update({"unit_id": unit.id, "exercise_id": ex.id, "grammar": ex.grammar})
+    return entry
 
 
 def summarize(ps: PracticeSet, results: Iterable[dict], unit: Unit) -> dict:

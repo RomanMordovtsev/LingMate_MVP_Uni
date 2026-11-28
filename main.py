@@ -293,11 +293,15 @@ def practice_get(language: str, unit_id: str):
 @app.post("/api/curriculum/{language}/units/{unit_id}/practice/check")
 def practice_check(language: str, unit_id: str, req: PracticeCheckRequest):
     """Checked on the server, no LLM: graded hints, then the answer with a diff."""
-    _, ps = _practice_set(language, unit_id)
+    unit, ps = _practice_set(language, unit_id)
     ex = ps.by_id().get(req.exercise_id)
     if ex is None:
         raise HTTPException(status_code=404, detail="Exercise not found")
-    return practice.check(ex, req.response, req.attempt)
+    res = practice.check(ex, req.response, req.attempt)
+    entry = practice.error_entry(ex, unit, req.response, res, target_language=language) if req.user_id else None
+    if entry:
+        store.add_error(req.user_id, entry)
+    return res
 
 
 @app.post("/api/curriculum/{language}/units/{unit_id}/practice/finish")

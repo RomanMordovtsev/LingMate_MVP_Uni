@@ -36,6 +36,7 @@ class PlacementRequest(BaseModel):
 
 class PracticeCheckRequest(BaseModel):
     exercise_id: str
+    user_id: Optional[str] = None                  # when given, the first slip goes into the error log
     response: Union[str, List[str], None] = None   # text, or the ordered tokens for `order`
     attempt: int = 1
 

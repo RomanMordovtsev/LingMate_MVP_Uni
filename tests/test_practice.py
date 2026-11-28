@@ -165,3 +165,51 @@ def test_finish_keeps_other_settings(client):
     from main import store
     st = store.get_settings("u2")
     assert st["level"] == "A2" and "es-a2-en-el-bar" in st["practice"]
+
+
+# --- practice slips go into the error log (Roman 2026-11-28) ------------------------------
+
+def test_error_entry_only_for_first_slip_with_an_answer():
+    from core.practice import error_entry
+    unit = get_unit("es", "es-a2-ayer-en-el-taller")
+    e = practice_for("es", unit.id).by_id()["taller-deje"]
+    wrong = error_entry(e, unit, "di", check(e, "di", 1))
+    assert wrong["mode"] == "practice" and wrong["error_category"] == "tense_aspect"
+    assert wrong["original"] == "Ayer les di una mochila para arreglar."
+    assert wrong["corrected"] == "Ayer les dejé una mochila para arreglar." and wrong["exercise_id"] == "taller-deje"
+    assert error_entry(e, unit, "deje", check(e, "deje", 1))["error_category"] == "spelling_accent"
+    assert error_entry(e, unit, "di", check(e, "di", 2)) is None        # one entry per exercise
+    assert error_entry(e, unit, "dejé", check(e, "dejé", 1)) is None    # right answer
+    assert error_entry(e, unit, "", check(e, "", 1)) is None            # «не знаю» is not an error
+
+
+def test_practice_entries_count_but_are_never_persistent():
+    from datetime import datetime, timedelta
+    from core.error_log import summarize as summarize_errors
+    now = datetime(2026, 11, 28, 12)
+    entries = [{"error_category": "tense_aspect", "original": "Ayer he dejado", "corrected": "Ayer dejé",
+                "mode": "practice", "created_at": (now - timedelta(days=d)).isoformat()} for d in (1, 5, 9, 12)]
+    s = summarize_errors(entries, now=now)
+    cat = s["categories"][0]
+    assert cat["count"] == 4 and cat["practice"] == 4 and not cat["persistent"] and s["persistent"] == []
+    free = [{**e, "mode": "chat"} for e in entries]
+    assert summarize_errors(free, now=now)["persistent"]               # same pattern in chat → persistent
+
+
+def test_api_check_logs_the_first_slip(client):
+    base = "/api/curriculum/es/units/es-a2-ayer-en-el-taller/practice/check"
+    client.post(base, json={"exercise_id": "taller-deje", "response": "di", "attempt": 1, "user_id": "u3"})
+    client.post(base, json={"exercise_id": "taller-deje", "response": "dejo", "attempt": 2, "user_id": "u3"})
+    client.post(base, json={"exercise_id": "taller-fui", "response": "fui", "attempt": 1, "user_id": "u3"})
+    client.post(base, json={"exercise_id": "taller-traje", "response": "traí", "attempt": 1})   # no user → no log
+    data = client.get("/api/progress/u3/errors").json()
+    assert data["total"] == 1 and data["categories"][0]["practice"] == 1
+
+
+def test_exercise_category_overrides_grammar_default():
+    from core.practice import error_entry
+    unit = get_unit("es", "es-a2-hoy-he-hecho")
+    e = practice_for("es", unit.id).by_id()["hoy-se-me-han"]
+    assert error_entry(e, unit, "ha", check(e, "ha", 1))["error_category"] == "agreement"
+    with pytest.raises(ValueError):
+        ex(error_category="spelling")

@@ -1122,6 +1122,7 @@ async function loadErrors(userId) {
       span.className = 'chip';
       span.textContent = (ERROR_CATEGORY_RU[c.category] || c.category) + ' · ' + c.count + ' ' + (TREND_ICON[c.trend] || '');
       span.title = 'За ' + data.window_days + ' дн.: ' + c.current_window + ', неделей раньше: ' + c.previous_window
+        + (c.practice ? '\nИз них в упражнениях: ' + c.practice : '')
         + (c.examples.length ? '\nНапример: ' + c.examples.map(e => e.original + ' → ' + e.corrected).join('; ') : '');
       chips.appendChild(span);
     });
@@ -1317,7 +1318,8 @@ function renderPractice() {
 async function checkPractice() {
   const e = PRACTICE.data.exercises[PRACTICE.i];
   const r = await api('/api/curriculum/' + placementLang() + '/units/' + PRACTICE.unit + '/practice/check', 'POST',
-    { exercise_id: e.id, response: practiceResponse(), attempt: PRACTICE.attempt });
+    { exercise_id: e.id, response: practiceResponse(), attempt: PRACTICE.attempt,
+      user_id: document.getElementById('userId').value });
   const fb = document.getElementById('practiceFeedback');
   fb.innerHTML = '';
   const line = (text, cls) => { const d = document.createElement('div'); d.textContent = text; if (cls) d.className = cls; fb.appendChild(d); };
@@ -1356,6 +1358,7 @@ async function nextPractice() {
    s.next_ru].forEach(t => { const d = document.createElement('div'); d.textContent = t; fb.appendChild(d); });
   document.getElementById('practiceNextBtn').style.display = 'none';
   loadPlacement(document.getElementById('userId').value);
+  loadErrors(document.getElementById('userId').value);
 }
 
 async function loadPlacement(userId) {

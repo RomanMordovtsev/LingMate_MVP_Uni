@@ -43,6 +43,7 @@ exercises:
     answers: ["han"]
     hint_ru: "Глагол согласуется с тем, что забыто: las llaves — их много."
     explain_ru: "Se me han olvidado las llaves — мн. ч., потому что ключей несколько."
+    error_category: agreement
   - id: hoy-se-me-movil
     kind: transform
     grammar: se_me_accidental
