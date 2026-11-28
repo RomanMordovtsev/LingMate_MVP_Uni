@@ -60,9 +60,24 @@ $pickedUp = @(git ls-tree -r --name-only origin/agent/dev eval/reports)
 git ls-files --others --exclude-standard eval/reports | ForEach-Object {
     if ($pickedUp -contains $_) { Move-Item -Force $_ (Join-Path $archive (Split-Path $_ -Leaf)) }
 }
+$headBefore = (git rev-parse HEAD)
 git pull --ff-only 2>&1 | Out-File -Append -Encoding utf8 $log
 if ($LASTEXITCODE -ne 0) { Log "ERROR: git pull failed - running OLD code; see lines above"; }
 Log ("code: " + (git log --oneline -1))
+# PowerShell has already parsed THIS file before the pull, so a pulled change to the
+# script itself would only work next week (22.11: the new LanguageTool / pull-at-the-end
+# steps were skipped, the old script ran). If the pull changed the script, start the new
+# version once with the same parameters and stop this one.
+$headAfter = (git rev-parse HEAD)
+if ($headBefore -ne $headAfter -and -not $env:LINGMATE_NIGHTLY_RESTARTED) {
+    $changed = @(git diff --name-only $headBefore $headAfter -- scripts/nightly_eval.ps1)
+    if ($changed.Count -gt 0) {
+        Log "nightly_eval.ps1 changed in the pull - restarting with the new version"
+        $env:LINGMATE_NIGHTLY_RESTARTED = "1"
+        & $PSCommandPath @PSBoundParameters
+        exit $LASTEXITCODE
+    }
+}
 
 $py = ".\.venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { Log "no .venv found, stopping"; exit 1 }

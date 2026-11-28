@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-11-28 — 5.7 Model scouting (scheduled run, Saturday of even ISO week 48)
+- Branch `agent/model-scouting-2026-11-28` → PR into `agent/dev` «Модели: кандидаты на 28.11». No open PRs, no comments (#26 merged). docs/feedback: nothing new after 2026-11-21. Notion: no new entries since 27.11 (22.11 overhaul, 23.11 address, 27.11 checkout already in `docs/learner`).
+- `docs/models/scouting-2026-11-28.md`: 22.11 reports reviewed. Drop qwen3.5:4b-q4_K_M (18% / 6% detection, 28–34 s); replace granite4.1:3b (9% / 15%) by granite4.2:3b (2.2 GB Q4_K_M, Apache 2.0, Spanish listed); keep gemma4:e2b (best local, 48% with profile, but 0% on ser_estar / mood / clitic / preposition) and ministral-3:3b for one more night (42% detection, but category recall 6–9%); aya-expanse:8b pull failed (R2 error), retried. Not added: lfm3:1.7b (≤ 2B, LFM licence with a revenue threshold), mimo-v2.6 9B / inkling-2-mini 20 GB (over the limit).
+- Found: the 22.11 night ran the **previous** `nightly_eval.ps1` (PowerShell parses the file before the script's own `git pull`): no LanguageTool run, no hybrid table, pull before the Ollama models. Fix: the script restarts itself once (`LINGMATE_NIGHTLY_RESTARTED`) with the same parameters when the pull changed it. Not run on Windows (no PowerShell in the cloud).
+- `OLLAMA_THINK=auto` now also sends `think: false` for `granite4.2` (thinking on by default per IBM docs).
+- Free APIs for 5.8: Groq's real cap is 200K tokens/day (+ 8K TPM); Cerebras now listed as free by third parties (14.11 said $5 trial) → unverified; SambaNova needs a card.
+- Tests: 328 → 331. No UI change → no Playwright pass.
+- Open for Roman: merge before Sunday 19:00; flash-lite with profile turns *Que aproveche* into *¿Qué aproveche?* (prompt work needs the held-out set first).
+
 ## 2026-11-27 — C.3 slice 1: controlled practice per unit (scheduled run)
 - Branch `agent/lesson-practice` → PR into `agent/dev`. No open PRs (#25 merged, no comments). docs/feedback: nothing new after 2026-11-21. Friday, ISO week 48 → ordinary day.
 - Notion: new 27.11 «Пропустить людей вперёд на кассе» → `docs/learner` (+ pattern row) + real case `roman-2026-11-27-checkout` (*pagar primeros* → *primero*, *objetos* → *cosas*); new RU→ES rule `ru_es.adverb_primero` (RU «первыми» agrees, ES adverb *primero* does not) so the case gets a transfer note.

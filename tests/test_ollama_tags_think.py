@@ -61,6 +61,8 @@ def test_other_tag_of_same_family_is_not_configured(monkeypatch):
     ("qwen3.5:4b-q4_K_M", False),
     ("qwen3:4b", False),
     ("deepseek-r1:7b", False),
+    ("granite4.2:3b", False),
+    ("granite4.1:3b", None),
     ("gemma4:e2b", None),
     ("qwen2.5:7b-instruct", None),
 ])

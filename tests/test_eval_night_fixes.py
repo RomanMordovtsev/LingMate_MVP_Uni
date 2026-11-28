@@ -88,6 +88,17 @@ def test_nightly_script_passes_one_date_and_keeps_unpicked_reports():
     assert "ollama pull" not in ps              # downloads live in pull_candidates.ps1
 
 
+def test_nightly_script_restarts_itself_when_the_pull_changed_it():
+    # 22.11: the pull brought the LanguageTool step, but the already-parsed old script ran.
+    ps = open("scripts/nightly_eval.ps1", encoding="utf-8").read()
+    pull = ps.index("git pull --ff-only")
+    restart = ps.index("& $PSCommandPath @PSBoundParameters")
+    assert ps.index("$headBefore = (git rev-parse HEAD)") < pull < restart
+    assert "git diff --name-only $headBefore $headAfter -- scripts/nightly_eval.ps1" in ps
+    assert "-not $env:LINGMATE_NIGHTLY_RESTARTED" in ps   # at most one restart
+    assert restart < ps.index("RunEval \"gemini\"")       # before any model runs
+
+
 # --- §3 pull log ---------------------------------------------------------------------
 
 PULL = ("pulling manifest \x1b[?25l\x1b[1G\x1b[K⠋ pulling manifest \x1b[1G\x1b[Kpulling manifest\n"
