@@ -9,7 +9,7 @@ Ollama-провайдер: локально развёрнутая LLM (Llama 3.
 - OLLAMA_HOST    : URL сервера, по умолчанию http://localhost:11434
 - OLLAMA_MODEL   : имя модели, по умолчанию qwen2.5:7b-instruct
 - OLLAMA_TIMEOUT : таймаут одного запроса в секундах, по умолчанию 120
-- OLLAMA_THINK   : auto (по умолчанию: thinking выключен у qwen3*/deepseek-r1),
+- OLLAMA_THINK   : auto (по умолчанию: thinking выключен у qwen3*/deepseek-r1/granite4.2),
                    false / true — всегда отправлять это значение
 """
 
@@ -30,7 +30,9 @@ from .base import LLMProvider
 # реплики и JSON-исправления рассуждения не нужны (scouting 2026-11-14).
 # Ollama принимает "think": false в /api/chat; моделям без thinking
 # параметр не шлём, чтобы старые версии Ollama не ругались.
-_THINKING_FAMILIES = ("qwen3", "qwen3.5", "qwen3.6", "deepseek-r1", "magistral")
+# granite4.2: thinking включён по умолчанию (IBM docs, scouting 2026-11-28).
+_THINKING_FAMILIES = ("qwen3", "qwen3.5", "qwen3.6", "deepseek-r1", "magistral",
+                      "granite4.2")
 
 
 def _think_setting(model_name: str) -> Optional[bool]:
