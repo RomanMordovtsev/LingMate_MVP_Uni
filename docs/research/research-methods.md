@@ -1,6 +1,6 @@
 # Research notes: Research Methods in SLA (LAMS, UPV/EHU, 2026–27)
 
-Course by María Martínez Adrián. Distilled from Units 1–6 handouts (Unit 5: qualitative and mixed methods, classroom research; Unit 6: quantitative designs and statistics), slides on designs, reliability, validity and statistical tests, answer keys for the Unit 4 and Unit 6 exercises, Brown & Rodgers (2002, ch. 1), Mackey & Gass (2005, ch. 4–7). Course is still running.
+Course by María Martínez Adrián. Distilled from Units 1–6 handouts (Unit 5: qualitative and mixed methods, classroom research; Unit 6: quantitative designs and statistics), slides on designs, reliability, validity and statistical tests, answer keys for the Unit 4 and Unit 6 exercises, Brown & Rodgers (2002, ch. 1), Mackey & Gass (2005, ch. 4–7), the "analysing qualitative data" slide, and two example studies: Agustín Llach & Terrazas Gallego (2009) and Krishnan & Lee (2002). Course is still running.
 
 ## How to evaluate LingMate features properly
 
@@ -27,3 +27,11 @@ Course by María Martínez Adrián. Distilled from Units 1–6 handouts (Unit 5:
     - **Design rule:** a short, optional monthly check-in (anxiety, enjoyment, willingness to speak in real situations) uses Likert items, so engagement claims rest on data (sla §2, engagement §9).
 13. **Statistics cheat sheet** (slides): correlation (2 numeric), regression (prediction), t-test (numeric × 2 groups), ANOVA (numeric × 3+ groups), chi-square (2 categorical). With a single user, prefer descriptive trends plus time-series reasoning to significance tests.
 
+## Example studies and qualitative rigour (added 2026-11-29)
+
+14. **Vocabulary size is a cheap, informative measure — but not a proxy for skills.** Agustín Llach & Terrazas Gallego (2009): 274 Spanish 6th-graders after 629 hours knew ~1,100 English words (1K test + VLT 2K band); size correlated ~.50–.54 with rated writing but only ~.16 with reading (≈2% shared variance). Non-parametric tests for non-normal data; two raters plus a third on disagreement. Their own threats: test order, fatigue, low stakes, guessing, a 7-item reading test.
+    - **Design rule:** a short receptive frequency-band check (Spanish 1K / 2K / 3K) at placement and every couple of months, under the same conditions each time (order, timing). Report it as vocabulary coverage (semantic-analysis §12), never as a level. Written output is scored with an analytic rubric (content, organisation, vocabulary, language use, mechanics); LLM scores are checked against a human second rater on a sample before they are trusted.
+15. **Learner diaries as evaluation data.** Krishnan & Lee (2002): guided daily diaries (15 min, L1 allowed, not assessed) from 38 newly arrived students showed three themes course designers had missed: *move anxiety* (daily tasks, missing routines; cf. Schumann 1980), a hidden *learner agenda* (beliefs about how to learn; mismatch leads to quiet resistance), and very different views of the activities. Limits: small sample, selected entries, no inter-coder check, social desirability.
+    - **Design rule:** extends §11 — the optional end-of-session note may be in Russian and can prompt for feelings as well as noticing. Ask once at onboarding (and again monthly) what kind of practice the learner believes works for them, and explain why an activity is set when it differs. Relocation stress is content, not noise: admin tasks (empadronamiento, bank, landlord) come early (Phase 4.3).
+16. **Trustworthiness for qualitative data.** Slide pairs: credibility ↔ internal validity, transferability ↔ external validity, dependability ↔ reliability, confirmability ↔ inter-rater reliability.
+    - **Design rule:** when the weekly report summarises diary notes or chat themes with the LLM, keep the raw quotes linked (confirmability), log the coding prompt version (dependability), and have Roman check a sample of the coded themes before they inform a design decision.
