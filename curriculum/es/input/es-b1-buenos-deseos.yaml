@@ -1,0 +1,61 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-b1-buenos-deseos
+setting_ru: "Обеденный перерыв в университетской столовой. Однокурсник Jon сидит рядом, у него завтра экзамен и он немного простыл."
+lines:
+  - who: Jon
+    es: "¡Que aproveche!"
+    ru: "Приятного аппетита!"
+    notice: [{text: "Que aproveche", grammar: que_subjuntivo_deseo}]
+  - who: Tú
+    es: "Gracias, igualmente. ¿Tú no comes?"
+    ru: "Спасибо, и тебе. А ты не ешь?"
+  - who: Jon
+    es: "No, estoy nervioso. Mañana tengo el examen de fonética."
+    ru: "Нет, нервничаю. Завтра у меня экзамен по фонетике."
+  - who: Tú
+    es: "¡Tranquilo! Espero que todo salga bien."
+    ru: "Спокойно! Надеюсь, всё пройдёт хорошо."
+    notice: [{text: "Espero que todo salga", grammar: esperar_que}]
+  - who: Jon
+    es: "Eso espero. Espero aprobar, por lo menos."
+    ru: "Надеюсь. Хотя бы сдать."
+    notice: [{text: "Espero aprobar", grammar: esperar_que}]
+  - who: Tú
+    es: "¡Ojalá saques buena nota! ¿Y qué tal el resfriado?"
+    ru: "Хоть бы ты получил хорошую оценку! А как простуда?"
+    notice: [{text: "Ojalá saques", grammar: esperar_que}]
+  - who: Jon
+    es: "Un poco mejor, gracias."
+    ru: "Чуть лучше, спасибо."
+  - who: Tú
+    es: "¡Que te mejores! Y esta noche, ¡que descanses!"
+    ru: "Выздоравливай! И сегодня вечером хорошо отдохни!"
+    notice: [{text: "Que te mejores", grammar: que_subjuntivo_deseo}, {text: "que descanses", grammar: que_subjuntivo_deseo}]
+  - who: Jon
+    es: "Gracias. ¡Que te vaya bien!"
+    ru: "Спасибо. Удачи тебе!"
+    notice: [{text: "Que te vaya bien", grammar: que_subjuntivo_deseo}]
+questions:
+  - id: deseos-in-meaning
+    focus: meaning
+    question_ru: "Почему Jon не ест?"
+    options: ["Он волнуется перед экзаменом", "Он уже поел", "У него нет денег"]
+    answer: "Он волнуется перед экзаменом"
+    explain_ru: "«Estoy nervioso. Mañana tengo el examen de fonética»."
+  - id: deseos-in-salga
+    focus: form
+    grammar: esperar_que
+    question_ru: "Почему «espero que todo salga», а не «sale»?"
+    options: ["После espero que про другого — subjuntivo", "После espero всегда инфинитив", "Salga — это прошедшее время"]
+    answer: "После espero que про другого — subjuntivo"
+    explain_ru: "Надеешься, что произойдёт что-то другое (todo) → espero que + subjuntivo: salga. Ojalá — тоже всегда с subjuntivo: ojalá saques."
+  - id: deseos-in-aprobar
+    focus: form
+    grammar: esperar_que
+    question_ru: "Почему Jon говорит «espero aprobar» — без que?"
+    options: ["Он надеется на своё действие — тот же субъект → инфинитив", "Это ошибка, нужно espero que apruebe", "Aprobar — форма subjuntivo"]
+    answer: "Он надеется на своё действие — тот же субъект → инфинитив"
+    explain_ru: "Тот же субъект (я надеюсь — я сдам) → espero + инфинитив. Другой субъект → espero que + subjuntivo."
+transfer:
+  que_subjuntivo_deseo: [ru_es.subjunctive, it_es.congiuntivo]
+  esperar_que: [ru_es.subjunctive, it_es.congiuntivo]

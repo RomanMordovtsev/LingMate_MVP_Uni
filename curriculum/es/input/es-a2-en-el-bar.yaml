@@ -1,0 +1,69 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-en-el-bar
+setting_ru: "Утро, бар рядом с университетом. Ты с другом заказываешь у молодой барменши, а на выходе пропускаешь пожилую сеньору."
+lines:
+  - who: Camarera
+    es: "¡Buenas! ¿Qué te pongo?"
+    ru: "Добрый день! Что тебе подать?"
+    notice: [{text: "te pongo", grammar: poner_pedir}]
+  - who: Tú
+    es: "Hola. ¿Me pones un café con leche, por favor?"
+    ru: "Привет. Сделаешь мне кофе с молоком, пожалуйста?"
+    notice: [{text: "Me pones", grammar: poner_pedir}]
+  - who: Camarera
+    es: "Claro. ¿Entera o semidesnatada?"
+    ru: "Конечно. Цельное или полуобезжиренное?"
+  - who: Tú
+    es: "Semidesnatada."
+    ru: "Полуобезжиренное."
+  - who: Amigo
+    es: "Y para mí, una Coca-Cola."
+    ru: "А мне колу."
+  - who: Camarera
+    es: "¿Con hielo y limón?"
+    ru: "Со льдом и лимоном?"
+  - who: Amigo
+    es: "Sí, con hielo y limón, por favor."
+    ru: "Да, со льдом и лимоном, пожалуйста."
+  - who: Camarera
+    es: "¿Para tomar aquí o para llevar?"
+    ru: "На месте или с собой?"
+  - who: Tú
+    es: "Para tomar aquí, gracias."
+    ru: "На месте, спасибо."
+  - who: Tú
+    es: "¿Me cobras, por favor?"
+    ru: "Можно рассчитаться?"
+    notice: [{text: "Me cobras", grammar: poner_pedir}]
+  - who: Tú
+    es: "Perdone, ¿me deja pasar?"
+    ru: "Простите, вы меня пропустите?"
+    notice: [{text: "Perdone", grammar: tu_usted_servicio}, {text: "me deja", grammar: tu_usted_servicio}]
+  - who: Señora
+    es: "Sí, claro, pase."
+    ru: "Да, конечно, проходите."
+    notice: [{text: "pase", grammar: tu_usted_servicio}]
+questions:
+  - id: bar-in-meaning
+    focus: meaning
+    question_ru: "Что заказал друг?"
+    options: ["Колу со льдом и лимоном", "Кофе с овсяным молоком", "Колу без льда"]
+    answer: "Колу со льдом и лимоном"
+    explain_ru: "«Para mí, una Coca-Cola» — «con hielo y limón»."
+  - id: bar-in-pones
+    focus: form
+    grammar: poner_pedir
+    question_ru: "Как ты просишь молодую барменшу (на «ты») подать кофе?"
+    options: ["¿Me pones un café?", "¿Me pone un café?", "¿Me pongo un café?"]
+    answer: "¿Me pones un café?"
+    explain_ru: "poner = «подать», форма для «ты» — pones. ¿Me pone…? — то же на usted, а me pongo — «я надеваю / становлюсь»."
+  - id: bar-in-perdone
+    focus: form
+    grammar: tu_usted_servicio
+    question_ru: "Почему с сеньорой у двери «perdone… pase», а с барменшей — на «ты»?"
+    options: ["Сеньора старше и незнакома — с ней на usted", "В баре со всеми говорят на usted", "Perdone и pase — это прошедшее время"]
+    answer: "Сеньора старше и незнакома — с ней на usted"
+    explain_ru: "С молодым персоналом бара в Испании нормально «tú», с пожилыми незнакомыми людьми — usted: perdone, ¿me deja…?, pase."
+transfer:
+  poner_pedir: [ru_es.clitic, it_es.pronomi]
+  tu_usted_servicio: [ru_es.tu_usted]

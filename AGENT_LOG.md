@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-11-29 — C.3 slice 2: input dialogue + noticing step (scheduled run)
+- Branch `agent/lesson-input` → PR into `agent/dev`. No open PRs, no comments (#27, #28 merged). docs/feedback: nothing new after 2026-11-21. Notion: no new entries after 27.11. Sunday, ISO week 48 → ordinary day.
+- Task: the input + noticing step of the lesson (C.3), for all 7 units (uniform, as Roman asked on 28.11). `curriculum/es/input/*.yaml`: short es-ES dialogue per unit (bar, classmate after classes, repair shop, flat + lift, rental viewing, empadronamiento, lunch before an exam) built on the unit's chunks; spans of target forms; 1 meaning + 2 form questions; transfer rules per grammar point.
+- `core/lesson_input.py`: schema + validation (every grammar point highlighted, spans exist and do not overlap, meaning question first, ≥ 2 unit chunks in the dialogue, transfer ids exist); rule cards filtered by the learner's repertoire (ru only → only RU contrast; ru+en+it → three). API `GET …/units/{id}/input?user_id=`, `POST …/input/check`, `…/input/finish`; `/api/practice/{user}` also returns `input`. Grounding: morphosyntax §1, §6, §7; syllabus-design §3, §5; sla §4.
+- UI: «Диалог» per unit, ▶ per line + whole dialogue (speechSynthesis, es-ES voice when present, slow 0.7), translation toggle, highlights + cards after the meaning question, summary → «К упражнениям».
+- Found and fixed: on page load the program could render for the form defaults (en/B1 → «Для этого языка программы пока нет») when the placement request finished before the profile filled the form → `applyProfileToQuickForm` reloads the program when language/level changed. Also renamed the dialogue TTS helper (clashed with the existing `speak`).
+- Tests: 331 → 349. Playwright: fresh DB, profile ru/en/it, unit 5: wrong meaning answer → answer + note, highlights and 2 cards appear, form questions, summary, «Диалог ✓», «К упражнениям» opens practice; 390 px (fixed: ▶ buttons stretched to full width); no console errors.
+- Open for Roman: naturalness of the 7 dialogues (his ear); how TTS voices sound on his laptop/phone.
+
 ## 2026-11-28 — 5.7 Model scouting (scheduled run, Saturday of even ISO week 48)
 - Branch `agent/model-scouting-2026-11-28` → PR into `agent/dev` «Модели: кандидаты на 28.11». No open PRs, no comments (#26 merged). docs/feedback: nothing new after 2026-11-21. Notion: no new entries since 27.11 (22.11 overhaul, 23.11 address, 27.11 checkout already in `docs/learner`).
 - `docs/models/scouting-2026-11-28.md`: 22.11 reports reviewed. Drop qwen3.5:4b-q4_K_M (18% / 6% detection, 28–34 s); replace granite4.1:3b (9% / 15%) by granite4.2:3b (2.2 GB Q4_K_M, Apache 2.0, Spanish listed); keep gemma4:e2b (best local, 48% with profile, but 0% on ser_estar / mood / clitic / preposition) and ministral-3:3b for one more night (42% detection, but category recall 6–9%); aya-expanse:8b pull failed (R2 error), retried. Not added: lfm3:1.7b (≤ 2B, LFM licence with a revenue threshold), mimo-v2.6 9B / inkling-2-mini 20 GB (over the limit).

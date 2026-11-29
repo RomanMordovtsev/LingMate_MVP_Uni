@@ -1,0 +1,63 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-ayer-en-el-taller
+setting_ru: "Ты пришёл в мастерскую забрать рюкзак, который сдал вчера в ремонт. С мастером — на usted."
+lines:
+  - who: Tú
+    es: "Buenos días. Ayer les dejé una mochila para arreglar."
+    ru: "Доброе утро. Вчера я оставил у вас рюкзак в ремонт."
+    notice: [{text: "dejé", grammar: dejar_traer_llevar}]
+  - who: Zapatero
+    es: "Ah, sí. ¿A qué hora vino?"
+    ru: "А, да. Во сколько вы приходили?"
+    notice: [{text: "vino", grammar: indefinido_ayer}]
+  - who: Tú
+    es: "Vine por la tarde, sobre las seis. Se rompió la cremallera."
+    ru: "Я пришёл вечером, около шести. Сломалась молния."
+    notice: [{text: "Vine", grammar: indefinido_ayer}, {text: "rompió", grammar: indefinido_ayer}]
+  - who: Tú
+    es: "¿Ya está lista?"
+    ru: "Уже готов?"
+  - who: Zapatero
+    es: "Sí, ayer por la noche le cambié la cremallera."
+    ru: "Да, вчера вечером я поменял в нём молнию."
+    notice: [{text: "cambié", grammar: indefinido_ayer}]
+  - who: Tú
+    es: "¡Genial! ¿Cuánto le debo?"
+    ru: "Отлично! Сколько я вам должен?"
+  - who: Zapatero
+    es: "Son doce euros. ¿Tiene el resguardo?"
+    ru: "Двенадцать евро. У вас есть квитанция?"
+  - who: Tú
+    es: "Sí, aquí tiene el resguardo."
+    ru: "Да, вот квитанция."
+  - who: Tú
+    es: "La semana pasada llevé unos zapatos a otro taller y no me los arreglaron bien."
+    ru: "На прошлой неделе я отнёс ботинки в другую мастерскую, и мне их плохо починили."
+    notice: [{text: "llevé", grammar: dejar_traer_llevar}, {text: "arreglaron", grammar: indefinido_ayer}]
+  - who: Zapatero
+    es: "Pues tráigalos aquí cuando quiera."
+    ru: "Так приносите их сюда, когда захотите."
+    notice: [{text: "tráigalos aquí", grammar: dejar_traer_llevar}]
+questions:
+  - id: taller-in-meaning
+    focus: meaning
+    question_ru: "Что поменяли в рюкзаке?"
+    options: ["Молнию", "Лямку", "Ручку"]
+    answer: "Молнию"
+    explain_ru: "«Le cambié la cremallera» — поменял молнию."
+  - id: taller-in-indefinido
+    focus: form
+    grammar: indefinido_ayer
+    question_ru: "Почему «ayer le cambié», а не «le he cambiado»?"
+    options: ["«Ayer» — день закончился: pretérito indefinido", "Потому что мастер говорит на usted", "Так говорят про будущее"]
+    answer: "«Ayer» — день закончился: pretérito indefinido"
+    explain_ru: "Ayer, la semana pasada, el sábado — законченный отрезок → indefinido: cambié, vine, llevé. Hoy / esta semana → he cambiado."
+  - id: taller-in-traer
+    focus: form
+    grammar: dejar_traer_llevar
+    question_ru: "Почему мастер говорит «tráigalos aquí», а ты — «llevé… a otro taller»?"
+    options: ["traer — сюда, к говорящему; llevar — туда, в другое место", "Это синонимы, разницы нет", "traer — про прошлое, llevar — про будущее"]
+    answer: "traer — сюда, к говорящему; llevar — туда, в другое место"
+    explain_ru: "Мастер в своей мастерской → traer (сюда). Ботинки ушли в другое место → llevar (туда). Сдать в ремонт — dejar."
+transfer:
+  indefinido_ayer: [ru_es.aspect, it_es.imperfetto]

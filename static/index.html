@@ -207,6 +207,15 @@
     #practiceBuilt { min-height: 2.2em; padding: 6px; border: 1px dashed var(--line); border-radius: 8px; margin-bottom: 8px; }
     .practice-feedback { margin-top: 8px; line-height: 1.5; }
     .practice-ok { color: #067647; font-weight: 600; }
+    #inputPanel { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .input-line { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; line-height: 1.5; }
+    .input-line .who { font-weight: 600; flex: none; }
+    .input-line .ru { display: block; color: #667085; font-size: 0.9em; }
+    .input-line button { width: auto; padding: 2px 8px; flex: none; }
+    .input-line > span:last-child { flex: 1; min-width: 0; }
+    .input-mark { background: transparent; border-radius: 3px; }
+    #inputPanel.noticing .input-mark { background: #fff1c2; box-shadow: inset 0 -2px 0 #f5b400; }
+    .input-card { margin-top: 8px; padding: 8px; border-left: 3px solid #f5b400; background: #fffaf0; border-radius: 6px; }
     .dashboard-box {
       background: white;
       border-radius: 18px;
@@ -593,7 +602,7 @@
   <!-- Curriculum map (roadmap C.1): units in course order, start unit from the placement test. -->
   <div class="dashboard-box" id="programCard" style="margin-top:18px;">
     <h3>Программа</h3>
-    <div class="muted" id="programIntro">Уроки по порядку. Отмечено, с чего начать по тесту уровня и что, похоже, ты уже знаешь. В каждом уроке уже есть упражнения; остальные части урока появятся скоро.</div>
+    <div class="muted" id="programIntro">Уроки по порядку. Отмечено, с чего начать по тесту уровня и что, похоже, ты уже знаешь. В каждом уроке: сначала диалог, потом упражнения; остальные части урока появятся скоро.</div>
     <div id="practicePanel" style="display:none;">
       <div style="font-weight:600;" id="practiceTitle"></div>
       <div class="muted" id="practiceTip" style="margin-top:4px;"></div>
@@ -606,6 +615,25 @@
         <button class="primary" id="practiceCheckBtn" onclick="checkPractice()">Проверить</button>
         <button class="ghost" id="practiceNextBtn" style="display:none;" onclick="nextPractice()">Дальше</button>
         <button class="ghost" onclick="closePractice()">Закрыть</button>
+      </div>
+    </div>
+    <div id="inputPanel" style="display:none;">
+      <div style="font-weight:600;" id="inputTitle"></div>
+      <div class="muted" id="inputSetting" style="margin-top:4px;"></div>
+      <div class="choice-row" style="margin-top:8px;">
+        <button class="ghost" type="button" id="inputPlayAll" onclick="playDialogue()">▶ Слушать весь диалог</button>
+        <button class="ghost" type="button" id="inputSlow" onclick="toggleSlow()">Медленно: выкл</button>
+        <button class="ghost" type="button" id="inputRuBtn" onclick="toggleInputRu()">Показать перевод</button>
+      </div>
+      <div class="muted" id="inputTtsNote" style="display:none;">Озвучка недоступна в этом браузере — читай диалог глазами.</div>
+      <div id="inputLines" style="margin-top:8px;"></div>
+      <div id="inputCards"></div>
+      <div id="inputQuestion" style="margin-top:10px;"></div>
+      <div class="practice-feedback" id="inputFeedback"></div>
+      <div class="choice-row" style="margin-top:8px;">
+        <button class="ghost" id="inputNextBtn" style="display:none;" onclick="nextInput()">Дальше</button>
+        <button class="ghost" id="inputToPractice" style="display:none;" onclick="inputToPractice()">К упражнениям</button>
+        <button class="ghost" onclick="closeInput()">Закрыть</button>
       </div>
     </div>
     <div id="programList" style="margin-top:10px;"></div>
@@ -1179,9 +1207,11 @@ async function loadProgram(placement) {
   if (!data.units.length) { box.textContent = 'Для этого языка программы пока нет.'; return; }
   const start = placement && placement.language === lang ? placement.start_unit : null;
   const unlocked = (placement && placement.language === lang && placement.unlocked) || [];
-  let done = {};
-  try { done = (await api('/api/practice/' + encodeURIComponent(document.getElementById('userId').value))).practice || {}; }
-  catch (err) { console.error(err); }
+  let done = {}, inputDone = {};
+  try {
+    const prog = await api('/api/practice/' + encodeURIComponent(document.getElementById('userId').value));
+    done = prog.practice || {}; inputDone = prog.input || {};
+  } catch (err) { console.error(err); }
   data.units.forEach((u, i) => {
     const row = document.createElement('div');
     row.className = 'program-unit';
@@ -1211,6 +1241,16 @@ async function loadProgram(placement) {
       note.textContent = evText;
       row.appendChild(note);
     }
+    if ((data.input || []).includes(u.id)) {
+      const heard = inputDone[u.id];
+      const b = document.createElement('button');
+      b.className = 'ghost';
+      b.type = 'button';
+      b.textContent = heard ? 'Диалог ✓' : 'Диалог';
+      b.title = 'Послушать диалог урока и заметить новые формы';
+      b.onclick = () => openInput(u.id);
+      row.appendChild(b);
+    }
     if ((data.practice || []).includes(u.id)) {
       const p = done[u.id];
       if (p) {
@@ -1231,6 +1271,183 @@ async function loadProgram(placement) {
   });
 }
 
+// --- Input + noticing (roadmap C.3 slice 2): dialogue, browser TTS, highlights after the meaning question
+let INPUT = null;
+let INPUT_SLOW = false;
+
+function ttsVoice(variant) {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = speechSynthesis.getVoices();
+  const lang = (variant || 'es-ES').toLowerCase();
+  return voices.find(v => v.lang.toLowerCase().replace('_', '-') === lang)
+    || voices.find(v => v.lang.toLowerCase().startsWith(lang.split('-')[0])) || null;
+}
+
+function speakInput(text, onend) {
+  if (!('speechSynthesis' in window)) { if (onend) onend(); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = (INPUT && INPUT.data.variant) || 'es-ES';
+  const v = ttsVoice(u.lang);
+  if (v) u.voice = v;
+  u.rate = INPUT_SLOW ? 0.7 : 0.95;
+  if (onend) u.onend = onend;
+  speechSynthesis.speak(u);
+}
+
+function playDialogue() {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  INPUT.data.lines.forEach(l => speakInput(l.text));
+}
+
+function toggleSlow() {
+  INPUT_SLOW = !INPUT_SLOW;
+  document.getElementById('inputSlow').textContent = 'Медленно: ' + (INPUT_SLOW ? 'вкл' : 'выкл');
+}
+
+function toggleInputRu() {
+  const show = document.getElementById('inputRuBtn').textContent.startsWith('Показать');
+  document.querySelectorAll('#inputLines .ru').forEach(el => el.style.display = show ? '' : 'none');
+  document.getElementById('inputRuBtn').textContent = show ? 'Скрыть перевод' : 'Показать перевод';
+}
+
+async function openInput(unitId) {
+  let data;
+  const user = document.getElementById('userId').value;
+  try { data = await api('/api/curriculum/' + placementLang() + '/units/' + unitId + '/input?user_id=' + encodeURIComponent(user)); }
+  catch (err) { console.error(err); return; }
+  closePractice();
+  INPUT = { unit: unitId, data, i: 0, results: [] };
+  const panel = document.getElementById('inputPanel');
+  panel.classList.remove('noticing');
+  panel.style.display = '';
+  document.getElementById('inputTitle').textContent = 'Диалог: ' + data.title_ru + ' — «' + data.title_target + '»';
+  document.getElementById('inputSetting').textContent = data.setting_ru + ' Сначала послушай или прочитай и ответь на вопрос по смыслу.';
+  document.getElementById('inputTtsNote').style.display = 'speechSynthesis' in window ? 'none' : '';
+  document.getElementById('inputPlayAll').disabled = !('speechSynthesis' in window);
+  document.getElementById('inputRuBtn').textContent = 'Показать перевод';
+  const box = document.getElementById('inputLines');
+  box.innerHTML = '';
+  data.lines.forEach(l => {
+    const row = document.createElement('div');
+    row.className = 'input-line';
+    const play = document.createElement('button');
+    play.type = 'button'; play.className = 'ghost'; play.textContent = '▶'; play.title = 'Послушать';
+    play.disabled = !('speechSynthesis' in window);
+    play.onclick = () => { speechSynthesis.cancel(); speakInput(l.text); };
+    const who = document.createElement('span');
+    who.className = 'who'; who.textContent = l.who + ':';
+    const text = document.createElement('span');
+    l.parts.forEach(p => {
+      const s = document.createElement('span');
+      s.textContent = p.text;
+      if (p.grammar) { s.className = 'input-mark'; s.dataset.grammar = p.grammar; }
+      text.appendChild(s);
+    });
+    const ru = document.createElement('span');
+    ru.className = 'ru'; ru.textContent = l.ru; ru.style.display = 'none';
+    text.appendChild(ru);
+    row.appendChild(play); row.appendChild(who); row.appendChild(text);
+    box.appendChild(row);
+  });
+  document.getElementById('inputCards').innerHTML = '';
+  document.getElementById('inputToPractice').style.display = 'none';
+  renderInputQuestion();
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeInput() {
+  document.getElementById('inputPanel').style.display = 'none';
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  INPUT = null;
+}
+
+function renderInputCards() {
+  const box = document.getElementById('inputCards');
+  box.innerHTML = '';
+  const intro = document.createElement('div');
+  intro.className = 'muted';
+  intro.style.marginTop = '8px';
+  intro.textContent = 'Теперь посмотри на выделенные формы — это тема урока:';
+  box.appendChild(intro);
+  INPUT.data.grammar.forEach(g => {
+    const c = document.createElement('div');
+    c.className = 'input-card';
+    const h = document.createElement('div'); h.style.fontWeight = '600'; h.textContent = g.label_ru;
+    const t = document.createElement('div'); t.textContent = g.tip_ru;
+    const ex = document.createElement('div'); ex.className = 'muted'; ex.textContent = g.examples.join(' · ');
+    c.appendChild(h); c.appendChild(t); c.appendChild(ex);
+    g.transfer.forEach(r => {
+      const d = document.createElement('div');
+      d.style.marginTop = '4px';
+      const lang = { ru: 'русском', en: 'английском', it: 'итальянском' }[r.source] || r.source;
+      d.textContent = (r.kind === 'bridge' ? 'Как в ' + lang : 'Сравни с ' + lang.replace(/ом$/, 'им')) + ': ' + r.note;
+      c.appendChild(d);
+    });
+    box.appendChild(c);
+  });
+}
+
+function renderInputQuestion() {
+  const q = INPUT.data.questions[INPUT.i];
+  const box = document.getElementById('inputQuestion');
+  box.innerHTML = '';
+  document.getElementById('inputFeedback').innerHTML = '';
+  document.getElementById('inputNextBtn').style.display = 'none';
+  const head = document.createElement('div');
+  head.className = 'muted';
+  head.textContent = (q.focus === 'meaning' ? 'По смыслу' : 'Про форму') + ' · вопрос ' + (INPUT.i + 1) + ' из ' + INPUT.data.questions.length;
+  const text = document.createElement('div');
+  text.style.fontWeight = '600'; text.textContent = q.question_ru;
+  const row = document.createElement('div');
+  row.className = 'choice-row';
+  q.options.forEach(o => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = o;
+    b.onclick = () => answerInput(q, o, b, row);
+    row.appendChild(b);
+  });
+  box.appendChild(head); box.appendChild(text); box.appendChild(row);
+}
+
+async function answerInput(q, choice, btn, row) {
+  const r = await api('/api/curriculum/' + placementLang() + '/units/' + INPUT.unit + '/input/check', 'POST',
+    { question_id: q.id, choice });
+  [...row.children].forEach(c => { c.disabled = true; c.classList.toggle('on', c === btn); });
+  const fb = document.getElementById('inputFeedback');
+  fb.innerHTML = '';
+  const line = (t, cls) => { const d = document.createElement('div'); d.textContent = t; if (cls) d.className = cls; fb.appendChild(d); };
+  line(r.correct ? 'Верно!' : 'Правильный ответ: ' + r.answer, r.correct ? 'practice-ok' : '');
+  line(r.explain_ru, 'muted');
+  if (r.note_ru) line(r.note_ru, 'muted');
+  INPUT.results.push({ question_id: q.id, correct: r.correct });
+  if (q.focus === 'meaning') { document.getElementById('inputPanel').classList.add('noticing'); renderInputCards(); }
+  const last = INPUT.i + 1 >= INPUT.data.questions.length;
+  document.getElementById('inputNextBtn').style.display = '';
+  document.getElementById('inputNextBtn').textContent = last ? 'Итог' : 'Дальше';
+}
+
+async function nextInput() {
+  INPUT.i += 1;
+  if (INPUT.i < INPUT.data.questions.length) { renderInputQuestion(); return; }
+  const s = await api('/api/curriculum/' + placementLang() + '/units/' + INPUT.unit + '/input/finish', 'POST',
+    { user_id: document.getElementById('userId').value, results: INPUT.results });
+  document.getElementById('inputQuestion').innerHTML = '';
+  document.getElementById('inputNextBtn').style.display = 'none';
+  const fb = document.getElementById('inputFeedback');
+  fb.innerHTML = '';
+  [(s.meaning_ok ? 'Смысл понял. ' : '') + 'Вопросы про форму: ' + s.form_right + ' из ' + s.form_total + '.', s.next_ru]
+    .forEach(t => { const d = document.createElement('div'); d.textContent = t; fb.appendChild(d); });
+  document.getElementById('inputToPractice').style.display = '';
+  loadPlacement(document.getElementById('userId').value);
+}
+
+function inputToPractice() {
+  const unit = INPUT.unit;
+  closeInput();
+  openPractice(unit);
+}
+
 // --- Controlled practice (roadmap C.3 slice 1): checked on the server, no LLM ------------
 let PRACTICE = null;
 
@@ -1238,6 +1455,7 @@ async function openPractice(unitId) {
   let data;
   try { data = await api('/api/curriculum/' + placementLang() + '/units/' + unitId + '/practice'); }
   catch (err) { console.error(err); return; }
+  if (INPUT) closeInput();
   PRACTICE = { unit: unitId, data, i: 0, attempt: 1, results: [], built: [] };
   document.getElementById('practiceTitle').textContent = 'Упражнения: ' + data.title_ru;
   document.getElementById('practicePanel').style.display = '';
@@ -1632,8 +1850,12 @@ async function saveProfile() {
 
 function applyProfileToQuickForm(p) {
   if (!p) return;
+  const changed = document.getElementById('targetLanguage').value !== p.target_language
+    || document.getElementById('level').value !== p.level;
   document.getElementById('targetLanguage').value = p.target_language;
   document.getElementById('level').value = p.level;
+  // the program may have loaded with the form defaults before the profile arrived (race on page load)
+  if (changed) loadPlacement(document.getElementById('userId').value);
   document.getElementById('interests').value = (p.interests || []).join(', ');
   const native = (p.languages || []).find(l => l.level === 'L1');
   const nativeSel = document.getElementById('nativeLanguage');

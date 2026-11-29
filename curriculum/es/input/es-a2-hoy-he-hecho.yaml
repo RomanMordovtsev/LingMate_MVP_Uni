@@ -1,0 +1,60 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-hoy-he-hecho
+setting_ru: "Вторая половина дня, коридор университета. Однокурсница Лусия спрашивает, как прошёл твой день. На улице дождь."
+lines:
+  - who: Lucía
+    es: "¡Hola! ¿Qué tal? ¿Qué has hecho hoy?"
+    ru: "Привет! Как дела? Что ты сегодня делал?"
+    notice: [{text: "has hecho", grammar: perfecto_hoy}]
+  - who: Tú
+    es: "Uf, hoy he tenido un día muy largo. Esta mañana he ido a clase y después he trabajado en la biblioteca."
+    ru: "Уф, у меня сегодня был очень длинный день. Утром ходил на занятия, потом работал в библиотеке."
+    notice: [{text: "he tenido", grammar: perfecto_hoy}, {text: "he ido", grammar: perfecto_hoy}, {text: "he trabajado", grammar: perfecto_hoy}]
+  - who: Lucía
+    es: "¿Y has comido algo?"
+    ru: "А ты что-нибудь ел?"
+    notice: [{text: "has comido", grammar: perfecto_hoy}]
+  - who: Tú
+    es: "No, todavía no he comido."
+    ru: "Нет, я ещё не обедал."
+    notice: [{text: "no he comido", grammar: perfecto_hoy}]
+  - who: Lucía
+    es: "¡Vamos a la cafetería! ¿Tienes paraguas? Está lloviendo."
+    ru: "Пошли в кафе! У тебя есть зонт? Идёт дождь."
+  - who: Tú
+    es: "¡Ay, no! Se me ha olvidado el paraguas en casa."
+    ru: "Ой, нет! Я забыл зонт дома."
+    notice: [{text: "Se me ha olvidado", grammar: se_me_accidental}]
+  - who: Lucía
+    es: "No pasa nada, yo tengo uno grande."
+    ru: "Ничего страшного, у меня большой."
+  - who: Tú
+    es: "Gracias. Hoy no es mi día: esta mañana también se me han olvidado las llaves."
+    ru: "Спасибо. Сегодня не мой день: утром я ещё и ключи забыл."
+    notice: [{text: "se me han olvidado", grammar: se_me_accidental}]
+  - who: Lucía
+    es: "¡Qué día! Venga, te invito a un café."
+    ru: "Ну и денёк! Давай, угощаю тебя кофе."
+questions:
+  - id: hoy-in-meaning
+    focus: meaning
+    question_ru: "Почему Лусия говорит, что у неё большой зонт?"
+    options: ["Ты забыл свой зонт дома", "Твой зонт сломался", "Лусия идёт домой"]
+    answer: "Ты забыл свой зонт дома"
+    explain_ru: "«Se me ha olvidado el paraguas en casa» — зонт остался дома."
+  - id: hoy-in-perfecto
+    focus: form
+    grammar: perfecto_hoy
+    question_ru: "Почему «hoy he tenido», а не «hoy tuve»?"
+    options: ["В Испании про «сегодня» обычно говорят через he + причастие", "Это будущее время", "Так говорят только в Латинской Америке"]
+    answer: "В Испании про «сегодня» обычно говорят через he + причастие"
+    explain_ru: "Hoy, esta mañana, esta semana — отрезок, который ещё не закончился → pretérito perfecto: he tenido, he ido."
+  - id: hoy-in-se-me
+    focus: form
+    grammar: se_me_accidental
+    question_ru: "Почему «se me han olvidado las llaves» — с han?"
+    options: ["Глагол согласуется с «las llaves» (мн. ч.)", "Потому что «я» — во множественном числе", "Это ошибка, нужно ha"]
+    answer: "Глагол согласуется с «las llaves» (мн. ч.)"
+    explain_ru: "В «se me ha olvidado» подлежащее — забытая вещь, а me — «у меня». Ключи во множественном → han."
+transfer:
+  se_me_accidental: [ru_es.clitic, it_es.pronomi]

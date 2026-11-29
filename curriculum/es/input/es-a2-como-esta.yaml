@@ -1,0 +1,63 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-como-esta
+setting_ru: "Ты смотришь квартиру, которую сдают. Хозяйка показывает комнаты (на «ты» — она сама так начала)."
+lines:
+  - who: Casera
+    es: "Pasa, pasa. Este es el piso. ¿Qué te parece?"
+    ru: "Проходи. Вот квартира. Как тебе?"
+  - who: Tú
+    es: "Es muy luminoso, pero está un poco sucio."
+    ru: "Очень светлая, но немного грязная."
+    notice: [{text: "Es muy luminoso", grammar: ser_estar_estado}, {text: "está un poco sucio", grammar: ser_estar_estado}]
+  - who: Casera
+    es: "Sí, perdona, el último inquilino se fue ayer. Mañana va a estar limpio."
+    ru: "Да, извини, прошлый жилец съехал вчера. Завтра будет чисто."
+    notice: [{text: "estar limpio", grammar: ser_estar_estado}]
+  - who: Tú
+    es: "¿Cómo es la habitación?"
+    ru: "А какая комната?"
+    notice: [{text: "Cómo es", grammar: ser_estar_estado}]
+  - who: Casera
+    es: "Es pequeña, pero tranquila. Mira, la ventana está abierta y no se oye nada."
+    ru: "Маленькая, но тихая. Смотри, окно открыто, и ничего не слышно."
+    notice: [{text: "Es pequeña", grammar: ser_estar_estado}, {text: "está abierta", grammar: estar_participio}]
+  - who: Tú
+    es: "¿Y la calefacción? ¿Está encendida?"
+    ru: "А отопление? Включено?"
+    notice: [{text: "Está encendida", grammar: estar_participio}]
+  - who: Casera
+    es: "No, ahora está apagada. Y la lavadora está rota, pero el lunes viene el técnico."
+    ru: "Нет, сейчас выключено. И стиральная машина сломана, но в понедельник придёт мастер."
+    notice: [{text: "está apagada", grammar: estar_participio}, {text: "está rota", grammar: estar_participio}]
+  - who: Tú
+    es: "Vale. ¿Y el contrato? ¿Ya está listo?"
+    ru: "Понятно. А договор? Уже готов?"
+    notice: [{text: "está listo", grammar: estar_participio}]
+  - who: Casera
+    es: "Sí, ya está preparado. Lo firmamos cuando quieras."
+    ru: "Да, уже подготовлен. Подпишем, когда захочешь."
+    notice: [{text: "está preparado", grammar: estar_participio}]
+questions:
+  - id: como-in-meaning
+    focus: meaning
+    question_ru: "Что в квартире сломано?"
+    options: ["Стиральная машина", "Окно", "Отопление"]
+    answer: "Стиральная машина"
+    explain_ru: "«La lavadora está rota» — в понедельник придёт мастер."
+  - id: como-in-ser-estar
+    focus: form
+    grammar: ser_estar_estado
+    question_ru: "Почему «es muy luminoso», но «está un poco sucio»?"
+    options: ["Светлая — свойство квартиры (ser), грязная — состояние сейчас (estar)", "Это одно и то же, можно как угодно", "После pero всегда estar"]
+    answer: "Светлая — свойство квартиры (ser), грязная — состояние сейчас (estar)"
+    explain_ru: "Ser — какой предмет сам по себе (luminoso, pequeña); estar — в каком он состоянии сейчас (sucio, abierta). Завтра будет чисто → va a estar limpio."
+  - id: como-in-participio
+    focus: form
+    grammar: estar_participio
+    question_ru: "Почему «la lavadora está rota», а не «roto»?"
+    options: ["Причастие согласуется с la lavadora (ж. р.)", "После está всегда окончание -a", "Rota — это глагол в настоящем времени"]
+    answer: "Причастие согласуется с la lavadora (ж. р.)"
+    explain_ru: "estar + причастие работает как прилагательное: la lavadora está rota, el contrato está listo, la ventana está abierta."
+transfer:
+  ser_estar_estado: [ru_es.ser_estar, en_es.to_be, it_es.stare]
+  estar_participio: [ru_es.ser_estar]

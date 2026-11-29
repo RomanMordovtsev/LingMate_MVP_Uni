@@ -48,3 +48,15 @@ class PracticeResult(BaseModel):
 class PracticeFinishRequest(BaseModel):
     user_id: str
     results: List[PracticeResult] = []
+
+class InputCheckRequest(BaseModel):
+    question_id: str
+    choice: Optional[str] = None
+
+class InputResult(BaseModel):
+    question_id: str
+    correct: bool = False
+
+class InputFinishRequest(BaseModel):
+    user_id: str
+    results: List[InputResult] = []

@@ -5,7 +5,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from core.models import (UserSettings, ChatRequest, LessonStartRequest, LessonMessageRequest, PlacementRequest,
-                         PracticeCheckRequest, PracticeFinishRequest)
+                         PracticeCheckRequest, PracticeFinishRequest,
+                         InputCheckRequest, InputFinishRequest)
 from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
@@ -15,6 +16,7 @@ from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
 from core import placement as placement_test
 from core import practice
+from core import lesson_input
 
 from dotenv import load_dotenv
 
@@ -262,7 +264,8 @@ def curriculum_map(language: str, done: str = "", level: str | None = None):
     done_ids = [d for d in done.split(",") if d]
     return {"language": language, "units": [u.summary() for u in units],
             "next": [u.id for u in next_units(units, done_ids, level=level)],
-            "practice": [u.id for u in units if practice.practice_for(language, u.id)]}
+            "practice": [u.id for u in units if practice.practice_for(language, u.id)],
+            "input": [u.id for u in units if lesson_input.input_for(language, u.id)]}
 
 
 @app.get("/api/curriculum/{language}/units/{unit_id}")
@@ -315,9 +318,47 @@ def practice_finish(language: str, unit_id: str, req: PracticeFinishRequest):
     return summary
 
 
+def _input_set(language: str, unit_id: str):
+    unit = get_unit(language, unit_id)
+    inp = lesson_input.input_for(language, unit_id) if unit else None
+    if inp is None:
+        raise HTTPException(status_code=404, detail="No dialogue for this unit")
+    return unit, inp
+
+
+@app.get("/api/curriculum/{language}/units/{unit_id}/input")
+def input_get(language: str, unit_id: str, user_id: str | None = None):
+    """Input + noticing (roadmap C.3 slice 2): dialogue with target-form spans, questions without
+    the key, rule cards with the contrast for the learner's known languages (from the profile)."""
+    unit, inp = _input_set(language, unit_id)
+    return lesson_input.public(inp, unit, store.get_settings(user_id) if user_id else None)
+
+
+@app.post("/api/curriculum/{language}/units/{unit_id}/input/check")
+def input_check(language: str, unit_id: str, req: InputCheckRequest):
+    """Comprehension / noticing answer: shown at once, never logged as an error (not production)."""
+    _, inp = _input_set(language, unit_id)
+    q = inp.by_id().get(req.question_id)
+    if q is None:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return lesson_input.check(q, req.choice)
+
+
+@app.post("/api/curriculum/{language}/units/{unit_id}/input/finish")
+def input_finish(language: str, unit_id: str, req: InputFinishRequest):
+    """Stored under settings["input"][unit_id] (additive): the dialogue step was done."""
+    unit, inp = _input_set(language, unit_id)
+    summary = lesson_input.summarize(inp, [r.model_dump() for r in req.results])
+    settings = store.get_settings(req.user_id) or {"user_id": req.user_id, "target_language": language}
+    settings.setdefault("input", {})[unit.id] = lesson_input.record(summary)
+    store.save_settings(req.user_id, settings)
+    return summary
+
+
 @app.get("/api/practice/{user_id}")
 def practice_progress(user_id: str):
-    return {"practice": (store.get_settings(user_id) or {}).get("practice", {})}
+    settings = store.get_settings(user_id) or {}
+    return {"practice": settings.get("practice", {}), "input": settings.get("input", {})}
 
 
 def _placement_bank(language: str):
