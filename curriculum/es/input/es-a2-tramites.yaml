@@ -1,0 +1,61 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-tramites
+setting_ru: "Ты пришёл в ayuntamiento (мэрию) по записи, чтобы встать на учёт по месту жительства (empadronarse). Сотрудница говорит на usted."
+lines:
+  - who: Funcionaria
+    es: "Buenos días. ¿En qué le puedo ayudar?"
+    ru: "Доброе утро. Чем могу вам помочь?"
+  - who: Tú
+    es: "Buenos días. Quería empadronarme. Tengo cita a las diez."
+    ru: "Доброе утро. Я хотел бы зарегистрироваться по месту жительства. У меня запись на десять."
+  - who: Funcionaria
+    es: "Muy bien. ¿Me puede decir su nombre completo?"
+    ru: "Хорошо. Назовите, пожалуйста, ваше полное имя."
+    notice: [{text: "su nombre", grammar: su_usted}]
+  - who: Tú
+    es: "Iván Petrov. ¿Se lo deletreo?"
+    ru: "Иван Петров. Продиктовать по буквам?"
+  - who: Funcionaria
+    es: "Sí, por favor, el apellido. ¿Y cuál es su dirección?"
+    ru: "Да, пожалуйста, фамилию. А какой у вас адрес?"
+    notice: [{text: "cuál es", grammar: cual_es}, {text: "su dirección", grammar: su_usted}]
+  - who: Tú
+    es: "Vivo en la calle Mayor, número doce, tercero izquierda."
+    ru: "Я живу на улице Майор, дом двенадцать, четвёртый этаж (третий по-испански), квартира слева."
+  - who: Funcionaria
+    es: "¿Cuál es el código postal?"
+    ru: "Какой почтовый индекс?"
+    notice: [{text: "Cuál es", grammar: cual_es}]
+  - who: Tú
+    es: "Cero, uno, cero, cero, uno."
+    ru: "Ноль, один, ноль, ноль, один."
+  - who: Funcionaria
+    es: "Perfecto. Necesito también su pasaporte y su contrato de alquiler."
+    ru: "Отлично. Мне нужны ещё ваш паспорт и договор аренды."
+    notice: [{text: "su pasaporte", grammar: su_usted}, {text: "su contrato", grammar: su_usted}]
+  - who: Tú
+    es: "Aquí los tiene. ¿Me puede ayudar con este formulario?"
+    ru: "Вот, пожалуйста. Вы можете помочь мне с этим бланком?"
+questions:
+  - id: tramites-in-meaning
+    focus: meaning
+    question_ru: "Какие документы попросила сотрудница?"
+    options: ["Паспорт и договор аренды", "Только паспорт", "Банковскую карту и паспорт"]
+    answer: "Паспорт и договор аренды"
+    explain_ru: "«Necesito también su pasaporte y su contrato de alquiler»."
+  - id: tramites-in-cual
+    focus: form
+    grammar: cual_es
+    question_ru: "Почему «¿Cuál es su dirección?», а не «¿Qué es su dirección?»?"
+    options: ["Данные (адрес, телефон, индекс) спрашивают через ¿Cuál es…?", "¿Qué es…? звучит вежливее", "Разницы нет"]
+    answer: "Данные (адрес, телефон, индекс) спрашивают через ¿Cuál es…?"
+    explain_ru: "¿Qué es…? — просьба дать определение («что это такое?»). Для данных из анкеты — ¿Cuál es…?"
+  - id: tramites-in-su
+    focus: form
+    grammar: su_usted
+    question_ru: "Что значит «su pasaporte» в устах сотрудницы?"
+    options: ["Ваш паспорт (на «вы»)", "Его паспорт — другого человека", "Мой паспорт"]
+    answer: "Ваш паспорт (на «вы»)"
+    explain_ru: "С usted притяжательное — su / sus: su nombre, sus apellidos. Тот же su значит и «его / её», смысл понятен из ситуации."
+transfer:
+  su_usted: [ru_es.tu_usted]

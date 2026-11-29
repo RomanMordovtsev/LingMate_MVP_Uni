@@ -1,0 +1,60 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-en-casa
+setting_ru: "Вечер, съёмная квартира. Дома холодно. Сначала разговор с соседкой по квартире, потом с соседом в лифте."
+lines:
+  - who: Tú
+    es: "Oye, hace frío. ¿Pones la calefacción?"
+    ru: "Слушай, холодно. Включишь отопление?"
+    notice: [{text: "Pones", grammar: poner_quitar}, {text: "la calefacción", grammar: genero_no_o_a}]
+  - who: Compañera
+    es: "Ya está puesta, pero el radiador de mi habitación está frío."
+    ru: "Оно уже включено, но батарея в моей комнате холодная."
+    notice: [{text: "puesta", grammar: poner_quitar}, {text: "el radiador", grammar: genero_no_o_a}]
+  - who: Tú
+    es: "Creo que la calefacción no funciona bien. Voy a preguntar a un vecino."
+    ru: "Кажется, отопление плохо работает. Спрошу у соседа."
+  - who: Vecino
+    es: "¡Hola! ¿Bajas?"
+    ru: "Привет! Вниз?"
+  - who: Tú
+    es: "Sí, a la baja, gracias."
+    ru: "Да, на первый, спасибо."
+    notice: [{text: "a la baja", grammar: genero_no_o_a}]
+  - who: Vecino
+    es: "Yo voy al garaje."
+    ru: "А я в гараж."
+    notice: [{text: "al garaje", grammar: genero_no_o_a}]
+  - who: Tú
+    es: "Oye, ¿sabes si quitan la calefacción por la noche?"
+    ru: "Слушай, не знаешь, отопление на ночь выключают?"
+    notice: [{text: "quitan", grammar: poner_quitar}]
+  - who: Vecino
+    es: "Sí, la quitan a las once. Es calefacción central."
+    ru: "Да, выключают в одиннадцать. Отопление центральное."
+    notice: [{text: "la quitan", grammar: poner_quitar}]
+  - who: Tú
+    es: "Vale, gracias. ¿Me aguantas la puerta? Llevo muchas cosas."
+    ru: "Понял, спасибо. Придержишь дверь? У меня много вещей."
+questions:
+  - id: casa-in-meaning
+    focus: meaning
+    question_ru: "Почему в комнате у соседки холодно?"
+    options: ["Батарея в её комнате холодная", "Отопление выключили утром", "У неё открыто окно"]
+    answer: "Батарея в её комнате холодная"
+    explain_ru: "«El radiador de mi habitación está frío» — батарея холодная, хотя отопление включено."
+  - id: casa-in-genero
+    focus: form
+    grammar: genero_no_o_a
+    question_ru: "Почему «la calefacción», хотя слово не на -a?"
+    options: ["Слова на -ción — женского рода", "Потому что «отопление» в русском женского рода", "Перед согласной всегда la"]
+    answer: "Слова на -ción — женского рода"
+    explain_ru: "Все слова на -ción женского рода: la calefacción, la dirección. А el radiador, el garaje — мужского."
+  - id: casa-in-quitar
+    focus: form
+    grammar: poner_quitar
+    question_ru: "Что значит «la quitan a las once»?"
+    options: ["Её выключают в одиннадцать", "Её включают в одиннадцать", "Её чинят в одиннадцать"]
+    answer: "Её выключают в одиннадцать"
+    explain_ru: "В быту в Испании poner = включить, quitar = выключить (отопление, музыку, телевизор)."
+transfer:
+  genero_no_o_a: [ru_es.gender_mismatch, ru_es.gender_numbers_floors]
