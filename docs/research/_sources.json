@@ -1,6 +1,6 @@
 {
  "root": "D:\\Downloads\\Обучение",
- "note": "Files already distilled into docs/research (state 2026-11-22). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments.",
+ "note": "Files already distilled into docs/research (state 2026-11-29). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments.",
  "processed": [
   {
    "path": "Morphosyntax/Assignments/Assignment_1_The_Acquisition_of_Morphosyntax.docx",
@@ -973,6 +973,86 @@
   {
    "path": "Syllabus Design/Материалы/Van den Branden (2016).pdf",
    "size": 3989992
+  },
+  {
+   "path": "Research Methods/Материалы/2009Agustin_Terrazas.pdf",
+   "size": 197477
+  },
+  {
+   "path": "Research Methods/Материалы/560227.pdf",
+   "size": 166209
+  },
+  {
+   "path": "Research Methods/Материалы/analysing qualitative data.pptx",
+   "size": 46776
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Boers et al_2026 [figurative idiom interpretation].pdf",
+   "size": 680154
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Corpus_Linguistics_and_the_Description_of_English_----_(1_Corpus_linguistics).pdf",
+   "size": 1091379
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Donzelli_2026 [Lexicon].pdf",
+   "size": 4324322
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Fernández-Fontecha et al._2024 [L2 EFL  L3 EFL learners a distributional semantic analysis].pdf",
+   "size": 782754
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Intro to the course.pdf",
+   "size": 3339941
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Kamenetski et al_2025 [Slavic aspect semantics].pdf",
+   "size": 1628975
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Liu et al_2026 [lexical attrition].pdf",
+   "size": 1924775
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Nishide_2026 [Black and White  or  White and Black The Processing of L1 L2 binomials].pdf",
+   "size": 1106588
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Rubric_Oral Presentations.pdf",
+   "size": 97043
+  },
+  {
+   "path": "Semantic Analysis/Материалы/SemADL_Handout1_Unit1_SS.pdf",
+   "size": 333038
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Unit 1.1 - 26-27.pdf",
+   "size": 2000821
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Unit 1.2 - 26-27.pdf",
+   "size": 1329549
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Unit 2 -26-27.pdf",
+   "size": 1251688
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Zhao  Shirai_2026 [ultimate attainment verb-noun collocations and AoA].pdf",
+   "size": 722822
+  },
+  {
+   "path": "Semantic Analysis/Transcripts/How_healthy_living_nearly_killed_me.docx",
+   "size": 16953
+  },
+  {
+   "path": "Semantic Analysis/Transcripts/My_year_of_living_biblically.docx",
+   "size": 20270
+  },
+  {
+   "path": "Semantic Analysis/Transcripts/Sex_determination_More_complicated_than_you_thought.docx",
+   "size": 16100
   }
  ],
  "excluded": [
@@ -985,6 +1065,24 @@
    "path": "Syllabus Design/Материалы/Travelling_in_English_TBLT.pptx",
    "size": 482695,
    "reason": "Roman's own group project (Mordovtsev & Li)"
+  },
+  {
+   "path": "Pragmatics/Saying No - simulator.zip",
+   "size": 8876071,
+   "reason": "Roman's own project (refusal simulator)"
+  },
+  {
+   "path": "Pragmatics/Saying No (for Google Drive)/",
+   "reason": "Roman's own project (simulator HTML, audio, avatars); whole folder"
+  },
+  {
+   "path": "Pragmatics/Saying No Everything/",
+   "reason": "Roman's own project (simulator, Voice Studio, characters); whole folder"
+  },
+  {
+   "path": "Research Methods/Материалы/Presentation/Diary_Study_Review_fixed.pptx",
+   "size": 7340060,
+   "reason": "Roman's own presentation"
   }
  ]
 }
