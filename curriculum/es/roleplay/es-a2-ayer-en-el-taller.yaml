@@ -1,0 +1,30 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-ayer-en-el-taller
+bot_role: "dependienta de un taller de arreglos de ropa y mochilas"
+learner_role_ru: "Ты клиент: вчера сдал рюкзак в ремонт (сломалась молния), сегодня пришёл забрать."
+setting: "Un pequeño taller de arreglos en el centro de {city}. Hay un mostrador y muchas bolsas con tickets."
+default_city: "una ciudad de España"
+address: usted
+goal_ru: "Объясни, что ты вчера оставил и что с ним было. Узнай, готов ли рюкзак, когда его можно забрать и сколько это стоит."
+outcome: "The customer has explained what they left yesterday and found out when the backpack will be ready and how much it costs."
+bot_knows:
+  - "La mochila todavía no está lista: falta coser la cremallera."
+  - "Estará lista mañana a partir de las seis de la tarde."
+  - "El arreglo cuesta 12 euros; se paga al recogerla."
+  - "Sin el resguardo hace falta el nombre del cliente."
+opening: "Buenas tardes. Dígame."
+chunks:
+  - "Ayer les dejé una mochila para arreglar."
+  - "Vengo a recoger la mochila que dejé ayer."
+  - "¿Ya está lista?"
+  - "¿Cuánto le debo?"
+  - "Aquí tiene el resguardo."
+targets:
+  - id: indefinido
+    grammar: indefinido_ayer
+    label: "dejé, traje, fui — ayer"
+    patterns: ["deje", "traje", "lleve", "fui", "vine", "pague", "dijo", "dijeron", "rompio"]
+  - id: dejar_recoger
+    grammar: dejar_traer_llevar
+    label: "dejar / traer / llevar / recoger"
+    patterns: ["dejar", "dejo", "traer", "traigo", "llevar", "llevo", "recoger", "recojo", "vengo a"]

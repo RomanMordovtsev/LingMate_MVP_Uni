@@ -1,0 +1,28 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-en-casa
+bot_role: "casero (dueño del piso), al teléfono"
+learner_role_ru: "Ты снимаешь квартиру: в твоей комнате не греет батарея. Звонишь хозяину."
+setting: "Un piso de alquiler en {city}, en noviembre. Hace frío en casa."
+default_city: "una ciudad de España"
+address: mixed
+goal_ru: "Объясни, что не работает и где. Узнай, когда придёт мастер и что делать пока (можно ли включить/выключить что-то)."
+outcome: "The tenant has explained the heating problem and agreed on when the technician comes and what to do in the meantime."
+bot_knows:
+  - "El técnico puede ir el jueves por la mañana, entre las nueve y las once."
+  - "La caldera está en la cocina; a veces hay que quitarla y volver a ponerla."
+  - "Hay una estufa en el trastero, en la planta baja; la llave está en el cajón de la entrada."
+opening: "¿Sí? ¿Dígame?"
+chunks:
+  - "La calefacción no funciona."
+  - "El radiador de mi habitación está frío."
+  - "¿Pones la calefacción?"
+  - "Sí, a la baja."
+targets:
+  - id: genero
+    grammar: genero_no_o_a
+    label: "la calefacción, el radiador, la habitación"
+    patterns: ["la calefaccion", "el radiador", "la caldera", "la habitacion", "mi habitacion", "la baja", "la llave", "la estufa"]
+  - id: poner_quitar
+    grammar: poner_quitar
+    label: "poner / quitar la calefacción"
+    patterns: ["pongo", "pones", "pone", "poner", "puesto", "ponga", "quito", "quitas", "quita", "quitar", "quitado"]

@@ -1,0 +1,28 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-en-el-bar
+bot_role: "camarero joven de un bar de pintxos"
+learner_role_ru: "Ты клиент: зашёл в бар после занятий."
+setting: "Un bar de pintxos en {city}, a media tarde. Hay mucha gente en la barra."
+default_city: "una ciudad de España"
+address: tu
+goal_ru: "Закажи кофе так, как тебе нравится (молоко, на месте или с собой), возьми пинчо и рассчитайся. Узнай, какое молоко у них есть."
+outcome: "The customer has ordered a coffee with a milk choice and something to eat, said whether it is to stay or to take away, and has paid or asked for the bill."
+bot_knows:
+  - "Hoy no queda leche de avena; hay de soja y sin lactosa."
+  - "El pintxo de tortilla cuesta 2,50 €; el café, 1,60 €."
+  - "Se paga en la barra; se puede pagar con tarjeta."
+opening: "¡Hola! ¿Qué te pongo?"
+chunks:
+  - "¿Me pones un café con leche?"
+  - "¿Para tomar aquí o para llevar?"
+  - "¿Tenéis leche de avena?"
+  - "¿Me cobras, por favor?"
+targets:
+  - id: me_pones
+    grammar: poner_pedir
+    label: "¿Me pones…?"
+    patterns: ["me pones", "me pone", "pongame", "ponme"]
+  - id: tu_camarero
+    grammar: tu_usted_servicio
+    label: "tú con el camarero: ¿tenéis…?, ¿me cobras?"
+    patterns: ["me cobras", "teneis", "tienes", "me traes", "me das"]

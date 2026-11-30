@@ -60,3 +60,7 @@ class InputResult(BaseModel):
 class InputFinishRequest(BaseModel):
     user_id: str
     results: List[InputResult] = []
+
+
+class RoleplayRequest(BaseModel):
+    user_id: str

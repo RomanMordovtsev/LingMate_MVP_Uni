@@ -1,0 +1,28 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-hoy-he-hecho
+bot_role: "compañera de clase del máster"
+learner_role_ru: "Ты студент: встретил однокурсницу после занятий."
+setting: "A la salida de la facultad en {city}, al final del día. Llueve un poco."
+default_city: "una ciudad de España"
+address: tu
+goal_ru: "Расскажи, что ты сделал сегодня (2–3 вещи), и что что-то забыл. Узнай, как прошёл её день и почему она спешит."
+outcome: "The learner has told at least two things they did today, mentioned something they forgot, and found out why the classmate is in a hurry."
+bot_knows:
+  - "Hoy he tenido una presentación y ha salido bien."
+  - "Tengo prisa porque se me ha olvidado recoger un paquete en Correos y cierra a las ocho."
+  - "Tengo un paraguas de sobra si el otro lo necesita."
+opening: "¡Hola! ¡Qué cara de cansado! ¿Qué tal? ¿Qué has hecho hoy?"
+chunks:
+  - "¿Qué has hecho hoy?"
+  - "Hoy he tenido un día muy largo."
+  - "Todavía no he comido."
+  - "Se me ha olvidado el paraguas."
+targets:
+  - id: perfecto
+    grammar: perfecto_hoy
+    label: "he + participio: he ido, he tenido"
+    patterns: ["he", "has", "hemos", "habeis"]
+  - id: se_me
+    grammar: se_me_accidental
+    label: "se me ha olvidado / se me ha caído"
+    patterns: ["se me", "se te", "se le", "se nos"]

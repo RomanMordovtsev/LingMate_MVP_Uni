@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-11-30 — C.3 slice 3: role-play hand-off (scheduled run)
+- Branch `agent/lesson-roleplay` → PR into `agent/dev`. No open PRs, no comments (#29, #30 merged). docs/feedback: nothing new after 2026-11-21. Notion: no new entries after 27.11 (all synced). Monday, ISO week 49 → ordinary day.
+- Task: the role-play step of the lesson (C.3), all 7 units. `curriculum/es/roleplay/*.yaml`: bar de pintxos (tú), compañera after class, taller de arreglos (usted), casero on the phone (mixed), rental viewing with an agent, bank account (usted), compañera eating before an exam. Each: outcome, hidden facts (info gap), opening line, unit chunks, form targets.
+- `core/roleplay.py`: schema + validation, lesson in SCENARIOS shape (`unit:<id>`) so the existing lesson turn + error log work unchanged; pre-task form tip from the learner's error log (morphosyntax §5); target matching without an LLM (sla §6: evidence of free production); summary in `settings.roleplay[unit]`. Grounding: syllabus-design §3, morphosyntax §3–5, sla §6.
+- Offline fallback for unit role-plays answers in Spanish («Vale, entiendo. ¿Y qué más?») and closes on «gracias» etc. — so offline «Задача выполнена» means only «the learner closed», not a checked outcome.
+- Tests: 349 → 363. Playwright (no keys, fresh DB, profile city Vitoria-Gasteiz): unit 3 role-play from «Программа» (city in the setting, tip, chunks, chips ✓ after «ayer les dejé…» / «vengo a recoger…», closes on «muchas gracias», button «Ролевая игра ✓»); unit 1 via practice → «К ролевой игре» (tip chosen from practice slips), «Quiero una Coca-Cola» → no chip, «¿Me pones…?» → chip, «Закончить разговор» → summary with «пока не прозвучало»; 390 px no horizontal scroll; no console errors. Found and fixed: one word *dejé* lit both targets of unit 3 (patterns overlapped); legacy «Начни новый сверху» banner after a unit role-play.
+- Open for Roman: live check with Gemini / local model — does it keep the role, reveal hidden facts only when asked, finish on the outcome; naturalness of the 7 tasks.
+
 ## 2026-11-29 — C.3 slice 2: input dialogue + noticing step (scheduled run)
 - Branch `agent/lesson-input` → PR into `agent/dev`. No open PRs, no comments (#27, #28 merged). docs/feedback: nothing new after 2026-11-21. Notion: no new entries after 27.11. Sunday, ISO week 48 → ordinary day.
 - Task: the input + noticing step of the lesson (C.3), for all 7 units (uniform, as Roman asked on 28.11). `curriculum/es/input/*.yaml`: short es-ES dialogue per unit (bar, classmate after classes, repair shop, flat + lift, rental viewing, empadronamiento, lunch before an exam) built on the unit's chunks; spans of target forms; 1 meaning + 2 form questions; transfer rules per grammar point.

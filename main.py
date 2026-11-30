@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 
 from core.models import (UserSettings, ChatRequest, LessonStartRequest, LessonMessageRequest, PlacementRequest,
                          PracticeCheckRequest, PracticeFinishRequest,
-                         InputCheckRequest, InputFinishRequest)
+                         InputCheckRequest, InputFinishRequest, RoleplayRequest)
 from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
@@ -17,6 +17,7 @@ from core.curriculum import curriculum, get_unit, next_units
 from core import placement as placement_test
 from core import practice
 from core import lesson_input
+from core import roleplay
 
 from dotenv import load_dotenv
 
@@ -231,7 +232,26 @@ def lesson_message(req: LessonMessageRequest):
     log_error(req.user_id, result, mode="lesson", message=req.message, settings=settings,
               scenario_id=lesson.get("scenario_id"))
 
+    if roleplay.is_unit_lesson(lesson):
+        # Curriculum role-play (C.3 slice 3): which of the unit's forms the learner used, no LLM.
+        result["targets_new"] = roleplay.track(lesson, req.message)
+        result["targets_used"] = lesson["targets_used"]
+        store.save_active_lesson(req.user_id, lesson)
+        if result.get("should_finish"):
+            result["roleplay_summary"] = _finish_roleplay(req.user_id, lesson, finished=True)
+
     return result
+
+
+def _finish_roleplay(user_id: str, lesson: dict, *, finished: bool) -> dict:
+    """Post-task summary, stored under settings["roleplay"][unit_id] (additive)."""
+    summary = roleplay.summarize(lesson, finished)
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    prev = settings.get("roleplay", {}).get(lesson["unit_id"])
+    if finished or not (prev and prev.get("outcome_reached")):
+        settings.setdefault("roleplay", {})[lesson["unit_id"]] = roleplay.record(summary)
+        store.save_settings(user_id, settings)
+    return summary
 
 
 @app.get("/api/progress/{user_id}")
@@ -265,7 +285,8 @@ def curriculum_map(language: str, done: str = "", level: str | None = None):
     return {"language": language, "units": [u.summary() for u in units],
             "next": [u.id for u in next_units(units, done_ids, level=level)],
             "practice": [u.id for u in units if practice.practice_for(language, u.id)],
-            "input": [u.id for u in units if lesson_input.input_for(language, u.id)]}
+            "input": [u.id for u in units if lesson_input.input_for(language, u.id)],
+            "roleplay": [u.id for u in units if roleplay.roleplay_for(language, u.id)]}
 
 
 @app.get("/api/curriculum/{language}/units/{unit_id}")
@@ -355,10 +376,36 @@ def input_finish(language: str, unit_id: str, req: InputFinishRequest):
     return summary
 
 
+@app.post("/api/curriculum/{language}/units/{unit_id}/roleplay/start")
+def roleplay_start(language: str, unit_id: str, req: RoleplayRequest):
+    """Role-play hand-off (roadmap C.3 slice 3): pre-task card + the unit's task as the active
+    lesson; the turns then go through /api/lesson/message like any scenario."""
+    unit = get_unit(language, unit_id)
+    rp = roleplay.roleplay_for(language, unit_id) if unit else None
+    if rp is None:
+        raise HTTPException(status_code=404, detail="No role-play for this unit")
+    settings = store.get_settings(req.user_id)
+    if not settings:
+        raise HTTPException(status_code=400, detail="Сначала нажми Save settings")
+    lesson = roleplay.build_lesson(rp, unit, settings, store.get_errors(req.user_id))
+    store.save_active_lesson(req.user_id, lesson)
+    return roleplay.public_intro(lesson)
+
+
+@app.post("/api/curriculum/{language}/units/{unit_id}/roleplay/finish")
+def roleplay_finish(language: str, unit_id: str, req: RoleplayRequest):
+    """The learner ends the role-play before the outcome: stored as «tried» (never overwrites a reached outcome)."""
+    lesson = store.get_active_lesson(req.user_id)
+    if not roleplay.is_unit_lesson(lesson) or lesson.get("unit_id") != unit_id:
+        raise HTTPException(status_code=400, detail="Нет активной ролевой игры этого урока")
+    return _finish_roleplay(req.user_id, lesson, finished=False)
+
+
 @app.get("/api/practice/{user_id}")
 def practice_progress(user_id: str):
     settings = store.get_settings(user_id) or {}
-    return {"practice": settings.get("practice", {}), "input": settings.get("input", {})}
+    return {"practice": settings.get("practice", {}), "input": settings.get("input", {}),
+            "roleplay": settings.get("roleplay", {})}
 
 
 def _placement_bank(language: str):
