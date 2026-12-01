@@ -39,22 +39,20 @@ def test_step_status_roleplay_needs_the_outcome():
     assert next_step(_steps(["done", "done", "done"])) is None
 
 
-def test_split_never_exceeds_goal_but_keeps_one_step_per_session():
-    steps = _steps(["todo"] * 3)
-    assert split_sessions(steps, 10, 10) == [["input"], ["practice"], ["roleplay"]]
-    assert split_sessions(steps, 15, 15) == [["input", "practice"], ["roleplay"]]
+def test_split_reaches_the_goal_with_whole_steps_and_no_cap():
+    steps = _steps(["todo"] * 3)          # 6, 7, 8 minutes
+    assert split_sessions(steps, 10, 10) == [["input", "practice"], ["roleplay"]]
+    assert split_sessions(steps, 13, 13) == [["input", "practice"], ["roleplay"]]
     assert split_sessions(steps, 30, 30) == [["input", "practice", "roleplay"]]
-    # goal smaller than any step: still one whole step per day, never cut
+    # goal smaller than any step: one whole step per day, never cut
     assert split_sessions(steps, 5, 5) == [["input"], ["practice"], ["roleplay"]]
-    # today partly used: only what still fits, the rest goes to the next days
-    assert split_sessions(steps, 15, 7) == [["input"], ["practice", "roleplay"]]
-    # already practised today, the next step does not fit the rest of the goal → nothing more today
-    assert split_sessions(steps, 10, 3) == [[], ["input"], ["practice"], ["roleplay"]]
+    # 3 minutes of today's goal left: one more whole step reaches it
+    assert split_sessions(steps, 10, 3) == [["input"], ["practice", "roleplay"]]
 
 
 def test_goal_met_today_leaves_today_empty():
     steps = _steps(["done", "todo", "todo"])
-    assert split_sessions(steps, 10, 0) == [[], ["practice"], ["roleplay"]]
+    assert split_sessions(steps, 10, 0) == [[], ["practice", "roleplay"]]
     assert split_sessions(_steps(["done"] * 3), 10, 0) == []
 
 
@@ -83,8 +81,8 @@ def test_current_unit_continues_where_left_off():
 def test_plan_on_real_units():
     u1, u2 = UNITS[0], UNITS[1]
     p = plan(UNITS, CONTENTS, {"daily_goal_minutes": 10}, today=TODAY)
-    assert p["unit"] == u1 and p["next_step"] == "input" and p["today"] == ["input"]
-    assert sum(len(x) for x in p["later"]) == 2 and not p["goal_met"]
+    assert p["unit"] == u1 and p["next_step"] == "input" and p["today"] == ["input", "practice"]
+    assert p["later"] == [["roleplay"]] and not p["goal_met"]
 
     settings = {"daily_goal_minutes": 10, "target_language": "es",
                 "placement": {"language": "es", "start_unit": u2},
@@ -120,7 +118,7 @@ def test_api_follows_the_steps(client):
     uid = "flow-user"
     main.store.save_settings(uid, {"user_id": uid, "target_language": "es", "daily_goal_minutes": 10})
     r = client.get(f"/api/lesson-flow/{uid}?tz_offset=-60").json()
-    assert r["unit"] == UNITS[0] and r["today"] == ["input"] and r["unit_title"]
+    assert r["unit"] == UNITS[0] and r["today"] == ["input", "practice"] and r["unit_title"]
     assert [s["step"] for s in r["steps"]] == ["input", "practice", "roleplay"]
 
     inp = lesson_input.input_for("es", UNITS[0])
@@ -129,6 +127,6 @@ def test_api_follows_the_steps(client):
     r = client.get(f"/api/lesson-flow/{uid}?tz_offset=-60").json()
     assert r["next_step"] == "practice" and r["minutes_today"] > 0
     assert r["steps_by_unit"][UNITS[0]][0]["status"] == "done"
-    # 10-minute goal: the dialogue (~7 min) leaves no room for practice today → next session
-    assert r["today"] == [] or r["today"] == ["practice"]
+    # 10-minute goal is a minimum: after the dialogue (~8 min) practice still belongs to today
+    assert r["today"] == ["practice"] and not r["goal_met"]
     assert client.get("/api/lesson-flow/nobody").json()["unit"] == UNITS[0]

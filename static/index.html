@@ -1237,8 +1237,8 @@ function flowTeaserText(f) {
   if (!f.next_step) return '';
   const later = (f.later || [])[0];
   if (f.today.length) return 'Дальше по плану на сегодня: ' + f.today.map(st => stepLabel(f, st)).join(' → ') + '.';
-  return 'На сегодня по плану всё ✓ (' + f.minutes_today + ' из ' + f.daily_goal + ' мин). '
-    + 'В следующий раз: ' + (later || [f.next_step]).map(st => stepLabel(f, st)).join(' → ') + ' — а если хочется, можно и сейчас.';
+  return 'Цель на сегодня выполнена ✓ (' + f.minutes_today + ' из ' + f.daily_goal + ' мин). '
+    + 'Дальше по уроку: ' + stepLabel(f, f.next_step) + ' — можно сразу, ограничения нет.';
 }
 
 async function appendFlowTeaser(box) {
@@ -1268,14 +1268,15 @@ function renderLessonToday(f, titles) {
     box.appendChild(b);
   } else {
     box.appendChild(el('div', flowTeaserText(f)));
-    const b = el('button', 'Ещё шаг: ' + stepLabel(f, f.next_step), 'ghost');
+    const b = el('button', 'Дальше: ' + stepLabel(f, f.next_step), 'primary');
     b.type = 'button';
     b.onclick = () => openStep(f.unit, f.next_step);
     box.appendChild(b);
   }
-  const rest = f.today.length ? (f.later || []) : (f.later || []).slice(1);
+  const rest = (f.today.length ? (f.later || []) : (f.later || []).slice(1)).flat();
   if (rest.length) {
-    box.appendChild(el('div', (f.today.length ? 'В следующие разы: ' : 'Потом: ') + rest.map(ss => ss.map(st => stepLabel(f, st)).join(' + ')).join(', затем ') + '.', 'muted'));
+    box.appendChild(el('div', 'Остальное в уроке: ' + rest.map(st => stepLabel(f, st)).join(' → ')
+      + '. Цель — это минимум на день: можно пройти всё сразу или разложить по дням.', 'muted'));
   }
 }
 

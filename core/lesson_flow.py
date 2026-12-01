@@ -2,9 +2,11 @@
 
 A unit is taught as one tutor lesson in a fixed order of steps:
 dialogue (input + noticing) → controlled practice → role-play (task).
-The lesson takes 15–25 min, so it is split into daily sessions that never ask
-for more than the learner's own daily goal (engagement.md rule 1), with at
+The lesson takes 15–25 min, so it is split into daily sessions that reach the
+learner's own daily goal (engagement.md rule 1: the learner sets it), with at
 least one whole step per session (a step is never cut in the middle).
+The daily goal is a minimum, not a cap (Roman 2026-12-01): «today» is what reaches
+the goal; the UI always offers the next step right away, with no upper limit.
 
 Pure functions, no I/O: the step records come from settings["input" |
 "practice" | "roleplay"][unit_id] written by the step endpoints.
@@ -75,20 +77,20 @@ def next_step(steps: List[dict]) -> Optional[str]:
 
 
 def split_sessions(steps: List[dict], daily_goal: int, budget_today: int) -> List[List[str]]:
-    """Remaining steps (in order) packed greedily into sessions: today's budget first, then the
-    full daily goal per day. A fresh day's session holds ≥ 1 step even if it is longer than the
-    goal; once the learner has practised today, nothing beyond the rest of the goal is proposed,
-    so today may be empty (engagement.md rule 1: never more than they chose)."""
+    """Remaining steps (in order) packed into sessions. The daily goal is a minimum (Roman
+    2026-12-01): a session takes whole steps until it reaches the goal (today: what is left of
+    it), so it may run longer, never shorter. Today is empty once the goal is met; the UI still
+    offers the next step at once, with no upper limit."""
     remaining = [s for s in steps if s["status"] != "done"]
     sessions: List[List[str]] = []
-    budget, fresh_day = budget_today, budget_today >= daily_goal
+    budget = budget_today
     while remaining:
         cur, used = [], 0
-        while remaining and (used + remaining[0]["minutes"] <= budget or (not cur and fresh_day)):
+        while remaining and used < budget:
             used += remaining[0]["minutes"]
             cur.append(remaining.pop(0)["step"])
         sessions.append(cur)
-        budget, fresh_day = daily_goal, True
+        budget = daily_goal
     return sessions
 
 
