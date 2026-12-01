@@ -1,0 +1,29 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-como-esta
+bot_role: "agente inmobiliario que enseña un piso de alquiler"
+learner_role_ru: "Ты ищешь квартиру: пришёл на просмотр и говоришь с агентом прямо в квартире."
+setting: "Visita a un piso de alquiler en {city}. El piso está vacío; en la cocina hay una ventana rota."
+default_city: "una ciudad de España"
+address: usted
+goal_ru: "Опиши, какая квартира (какая она и в каком состоянии сейчас), спроси про то, что сломано, и узнай цену, этаж и что входит в аренду."
+outcome: "The learner has described the flat (what it is like and its current state), asked about the broken window, and found out the rent and what is included."
+bot_knows:
+  - "El alquiler es de 750 euros al mes; la calefacción central está incluida, la luz no."
+  - "Es un tercero sin ascensor."
+  - "La ventana de la cocina está rota; el dueño la arregla antes del 1 de enero, cuando el piso está disponible."
+  - "El piso está amueblado, menos el salón."
+opening: "Buenas tardes, pase, pase. Bueno, este es el piso. ¿Qué le parece?"
+chunks:
+  - "¿Cómo es el piso?"
+  - "Está roto / Está rota."
+  - "Es muy luminoso, pero está un poco sucio."
+  - "¿Está encendida la luz?"
+targets:
+  - id: ser_estar
+    grammar: ser_estar_estado
+    label: "es luminoso, pero está sucio"
+    patterns: ["es muy", "es pequeno", "es pequena", "es grande", "es luminoso", "es oscuro", "es caro", "es bonito", "es tranquilo", "esta limpio", "esta limpia", "esta sucio", "esta sucia", "esta muy"]
+  - id: estar_participio
+    grammar: estar_participio
+    label: "está roto, está incluida, está amueblado"
+    patterns: ["esta roto", "esta rota", "esta abierto", "esta abierta", "esta cerrado", "esta cerrada", "esta encendida", "esta encendido", "esta incluida", "esta incluido", "esta amueblado", "esta amueblada", "esta listo", "esta lista", "estan listas", "estan rotas", "estan incluidos"]

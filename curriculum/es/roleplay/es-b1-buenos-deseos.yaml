@@ -1,0 +1,28 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-b1-buenos-deseos
+bot_role: "compañera de clase que está comiendo en la cafetería de la universidad"
+learner_role_ru: "Ты однокурсник: подходишь к однокурснице в университетской столовой."
+setting: "La cafetería de la universidad en {city}, a la hora de comer. Tu compañera está comiendo."
+default_city: "una ciudad de España"
+address: tu
+goal_ru: "Пожелай приятного аппетита, узнай, как у неё дела, и пожелай ей того, что подходит по ситуации (у неё кое-что будет сегодня, и ей нездоровится)."
+outcome: "The learner has wished her a good meal, found out about her exam and her cold, and wished her luck and a quick recovery."
+bot_knows:
+  - "Tiene un examen de fonética a las cuatro y está nerviosa."
+  - "Está un poco resfriada desde ayer."
+  - "Esta noche quiere descansar y no salir."
+opening: "¡Hola! Siéntate si quieres, estoy terminando."
+chunks:
+  - "¡Que aproveche!"
+  - "Gracias, igualmente."
+  - "¡Que te mejores!"
+  - "Espero que todo salga bien."
+targets:
+  - id: que_subj
+    grammar: que_subjuntivo_deseo
+    label: "¡Que aproveche! / ¡Que te mejores!"
+    patterns: ["que aproveche", "que aproveches", "que te mejores", "que te vaya", "que tengas", "que descanses", "que salga"]
+  - id: espero_que
+    grammar: esperar_que
+    label: "espero que + subjuntivo / ojalá"
+    patterns: ["espero que", "ojala", "eso espero"]

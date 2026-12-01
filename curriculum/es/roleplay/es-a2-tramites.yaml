@@ -1,0 +1,28 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-tramites
+bot_role: "empleada de una oficina bancaria"
+learner_role_ru: "Ты недавно переехал и хочешь открыть счёт в банке."
+setting: "Una oficina bancaria en {city}, por la mañana. Tienes cita previa."
+default_city: "una ciudad de España"
+address: usted
+goal_ru: "Дай свои данные (имя, адрес, почта) и сам спроси сотрудницу: какие документы нужны, есть ли комиссия и какое расписание офиса. Говори на usted."
+outcome: "The learner has given their data and found out which documents are needed, whether there is a fee, and the office hours."
+bot_knows:
+  - "Para abrir la cuenta hace falta el pasaporte o el NIE y el certificado de empadronamiento."
+  - "La cuenta no tiene comisión si se domicilia la nómina o si el cliente tiene menos de 30 años; si no, 5 euros al mes."
+  - "La oficina abre de lunes a viernes de 8:30 a 14:00."
+opening: "Buenos días, siéntese. ¿En qué le puedo ayudar?"
+chunks:
+  - "¿Cuál es su dirección?"
+  - "Vivo en la calle Mayor, número doce, tercero izquierda."
+  - "¿Se lo deletreo?"
+  - "¿Me puede ayudar con este formulario?"
+targets:
+  - id: cual_es
+    grammar: cual_es
+    label: "¿Cuál es…? (el horario, la comisión)"
+    patterns: ["cual es", "cuales son"]
+  - id: usted
+    grammar: su_usted
+    label: "usted: ¿me puede…?, su…"
+    patterns: ["usted", "me puede", "puede", "podria", "su", "sus"]

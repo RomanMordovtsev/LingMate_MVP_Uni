@@ -74,6 +74,11 @@ OUTPUT FORMAT:
 # supported target language. Used by SYSTEM_LESSON via {completion_phrases}
 # and by a post-processing heuristic to force should_finish when the
 # model misses the cue.
+UNIT_FALLBACK_REPLIES = {
+    "es": ["Vale, entiendo. ¿Y qué más?", "¡Perfecto! Hasta luego, ¡que vaya bien!"],
+    "en": ["Okay, I see. What else?", "Perfect! See you, take care!"],
+}
+
 LESSON_USER_CLOSERS = {
     "en": ["thanks", "thank you", "that's all", "that's it", "no, thank you", "i'm good", "bye", "goodbye", "see you"],
     "es": ["gracias", "muchas gracias", "eso es todo", "nada más", "no, gracias", "está bien así", "adiós", "hasta luego"],
@@ -495,6 +500,20 @@ class LLMService:
     ) -> Dict[str, Any]:
         text = message.strip().lower()
         scenario_id = lesson.get("scenario_id", "")
+
+        if scenario_id.startswith("unit:"):
+            # Curriculum role-play without a model (C.3 slice 3): stay in the target language,
+            # keep the learner talking, close on their closing phrase. No corrections offline.
+            lang = lesson.get("target_language", "es")
+            done = _contains_any(message, LESSON_USER_CLOSERS.get(lang, LESSON_USER_CLOSERS["en"]))
+            replies = UNIT_FALLBACK_REPLIES.get(lang, UNIT_FALLBACK_REPLIES["en"])
+            return {
+                "roleplay_reply": replies[1] if done else replies[0],
+                "correction": None,
+                "vocab": [],
+                "progress_note": "Offline role-play turn.",
+                "should_finish": done,
+            }
 
         if scenario_id == "coffee_shop":
             if any(x in text for x in ["hello", "hi", "good morning", "good afternoon"]):

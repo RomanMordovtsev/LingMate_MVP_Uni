@@ -207,6 +207,11 @@
     #practiceBuilt { min-height: 2.2em; padding: 6px; border: 1px dashed var(--line); border-radius: 8px; margin-bottom: 8px; }
     .practice-feedback { margin-top: 8px; line-height: 1.5; }
     .practice-ok { color: #067647; font-weight: 600; }
+    .rp-tip { margin-top: 8px; padding: 8px; border-radius: 10px; background: #fff8e1; }
+    .rp-label { margin-top: 8px; font-weight: 600; }
+    .rp-targets .chip { display: inline-block; margin: 2px 6px 2px 0; }
+    .rp-targets .rp-on { background: #d1fadf; }
+    .rp-targets .rp-new { box-shadow: 0 0 0 2px #12b76a; }
     #inputPanel { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
     .input-line { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; line-height: 1.5; }
     .input-line .who { font-weight: 600; flex: none; }
@@ -602,7 +607,7 @@
   <!-- Curriculum map (roadmap C.1): units in course order, start unit from the placement test. -->
   <div class="dashboard-box" id="programCard" style="margin-top:18px;">
     <h3>Программа</h3>
-    <div class="muted" id="programIntro">Уроки по порядку. Отмечено, с чего начать по тесту уровня и что, похоже, ты уже знаешь. В каждом уроке: сначала диалог, потом упражнения; остальные части урока появятся скоро.</div>
+    <div class="muted" id="programIntro">Уроки по порядку. Отмечено, с чего начать по тесту уровня и что, похоже, ты уже знаешь. В каждом уроке: диалог, упражнения, потом ролевая игра с Юдзи.</div>
     <div id="practicePanel" style="display:none;">
       <div style="font-weight:600;" id="practiceTitle"></div>
       <div class="muted" id="practiceTip" style="margin-top:4px;"></div>
@@ -1044,6 +1049,7 @@ async function sendFreeTalk() {
 }
 
 async function startLesson() {
+  UNIT_RP = null;
   const scenarioId = document.getElementById('scenarioSelect').value;
   const data = await api('/api/lesson/start', 'POST', {
     user_id: document.getElementById('userId').value,
@@ -1112,10 +1118,14 @@ async function sendLesson() {
     if (data.roleplay_reply) {
       speak(toText(data.roleplay_reply));
     }
+    if (UNIT_RP && data.targets_used) renderRoleplayTargets(data.targets_used, data.targets_new || []);
+    if (data.roleplay_summary) renderRoleplaySummary(data.roleplay_summary);
 
     // Lesson completion: lock input and show a banner so the learner clearly
     // sees the scenario is done and can start a new one.
-    if (data.should_finish === true) {
+    if (data.should_finish === true && UNIT_RP) {
+      document.getElementById('lessonInput').disabled = true;
+    } else if (data.should_finish === true) {
       const completionDiv = document.createElement('div');
       completionDiv.className = 'msg bot';
       completionDiv.style.background = '#d1fadf';
@@ -1207,10 +1217,11 @@ async function loadProgram(placement) {
   if (!data.units.length) { box.textContent = 'Для этого языка программы пока нет.'; return; }
   const start = placement && placement.language === lang ? placement.start_unit : null;
   const unlocked = (placement && placement.language === lang && placement.unlocked) || [];
-  let done = {}, inputDone = {};
+  let done = {}, inputDone = {}, rpDone = {};
+  ROLEPLAY_UNITS = data.roleplay || [];
   try {
     const prog = await api('/api/practice/' + encodeURIComponent(document.getElementById('userId').value));
-    done = prog.practice || {}; inputDone = prog.input || {};
+    done = prog.practice || {}; inputDone = prog.input || {}; rpDone = prog.roleplay || {};
   } catch (err) { console.error(err); }
   data.units.forEach((u, i) => {
     const row = document.createElement('div');
@@ -1267,8 +1278,108 @@ async function loadProgram(placement) {
       b.onclick = () => openPractice(u.id);
       row.appendChild(b);
     }
+    if ((data.roleplay || []).includes(u.id)) {
+      const rp = rpDone[u.id];
+      const b = document.createElement('button');
+      b.className = 'ghost';
+      b.type = 'button';
+      b.textContent = rp && rp.outcome_reached ? 'Ролевая игра ✓' : 'Ролевая игра';
+      b.title = 'Живой разговор с Юдзи: задача из жизни и формы этого урока';
+      b.onclick = () => startUnitRoleplay(u.id);
+      row.appendChild(b);
+    }
     box.appendChild(row);
   });
+}
+
+// --- Role-play hand-off (roadmap C.3 slice 3): pre-task card, the unit's task in the lesson chat,
+// which of the unit's forms the learner used (matched on the server, no LLM), post-task summary.
+let UNIT_RP = null;
+let ROLEPLAY_UNITS = [];
+
+function el(tag, text, cls) {
+  const d = document.createElement(tag);
+  if (text != null) d.textContent = text;
+  if (cls) d.className = cls;
+  return d;
+}
+
+async function startUnitRoleplay(unitId) {
+  const user = document.getElementById('userId').value;
+  let data;
+  try {
+    data = await api('/api/curriculum/' + placementLang() + '/units/' + unitId + '/roleplay/start', 'POST', { user_id: user });
+  } catch (err) { console.error(err); alert('Сначала сохрани настройки (Save settings).'); return; }
+  UNIT_RP = { unit: unitId, data, finished: false };
+  closePractice(); closeInput();
+  const intro = document.getElementById('lessonIntro');
+  intro.style.display = 'block';
+  intro.innerHTML = '';
+  intro.appendChild(el('strong', 'Ролевая игра: ' + data.title));
+  intro.appendChild(el('div', data.learner_role_ru));
+  const goal = el('div'); goal.appendChild(el('b', 'Задача: ')); goal.appendChild(document.createTextNode(data.goal)); intro.appendChild(goal);
+  intro.appendChild(el('div', data.situation, 'muted'));
+  const tip = el('div', null, 'rp-tip');
+  tip.appendChild(el('b', 'Перед началом: ' + data.form_tip.label_ru));
+  tip.appendChild(el('div', data.form_tip.tip_ru));
+  if (data.form_tip.from_errors) tip.appendChild(el('div', 'Выбрано по твоим ошибкам — на это стоит обратить внимание.', 'muted'));
+  intro.appendChild(tip);
+  intro.appendChild(el('div', uiLabel('key_phrases') + ':', 'rp-label'));
+  const ul = el('ul');
+  data.key_phrases.forEach(k => { const li = el('li'); li.appendChild(el('b', k.phrase)); li.appendChild(document.createTextNode(' — ' + k.meaning)); ul.appendChild(li); });
+  intro.appendChild(ul);
+  intro.appendChild(el('div', 'Формы урока — попробуй использовать сам:', 'rp-label'));
+  intro.appendChild(el('div', null, 'rp-targets'));
+  const row = el('div', null, 'choice-row');
+  const fin = el('button', 'Закончить разговор', 'ghost'); fin.type = 'button'; fin.id = 'rpFinishBtn';
+  fin.onclick = finishUnitRoleplay;
+  row.appendChild(fin);
+  intro.appendChild(row);
+  renderRoleplayTargets([], []);
+  document.getElementById('lessonBox').innerHTML = '';
+  document.getElementById('lessonInput').disabled = false;
+  data.example_dialogue.forEach(m => appendMessage('lessonBox', 'bot', m.text));
+  if (data.example_dialogue[0]) speak(data.example_dialogue[0].text);
+  intro.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderRoleplayTargets(used, fresh) {
+  const box = document.querySelector('#lessonIntro .rp-targets');
+  if (!box || !UNIT_RP) return;
+  box.innerHTML = '';
+  UNIT_RP.data.targets.forEach(t => {
+    const on = used.includes(t.id);
+    const c = el('span', (on ? '✓ ' : '○ ') + t.label, 'chip' + (on ? ' rp-on' : ''));
+    if (fresh.includes(t.id)) c.classList.add('rp-new');
+    box.appendChild(c);
+  });
+}
+
+function renderRoleplaySummary(s) {
+  if (!UNIT_RP || UNIT_RP.finished) return;
+  UNIT_RP.finished = true;
+  const box = document.getElementById('lessonBox');
+  const d = el('div', null, 'msg bot rp-summary');
+  d.appendChild(el('b', s.outcome_reached ? 'Задача выполнена!' : 'Разговор закончен.'));
+  d.appendChild(el('div', 'Реплик: ' + s.turns + '.'));
+  if (s.used.length) d.appendChild(el('div', 'Использовал сам: ' + s.used.map(t => t.label).join('; ')));
+  if (s.not_yet.length) d.appendChild(el('div', 'Пока не прозвучало: ' + s.not_yet.map(t => t.label).join('; ')));
+  d.appendChild(el('div', s.next_ru, 'muted'));
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  const fin = document.getElementById('rpFinishBtn');
+  if (fin) fin.style.display = 'none';
+  loadPlacement(document.getElementById('userId').value);
+}
+
+async function finishUnitRoleplay() {
+  if (!UNIT_RP) return;
+  try {
+    const s = await api('/api/curriculum/' + placementLang() + '/units/' + UNIT_RP.unit + '/roleplay/finish', 'POST',
+      { user_id: document.getElementById('userId').value });
+    renderRoleplaySummary(s);
+    document.getElementById('lessonInput').disabled = true;
+  } catch (err) { console.error(err); }
 }
 
 // --- Input + noticing (roadmap C.3 slice 2): dialogue, browser TTS, highlights after the meaning question
@@ -1575,6 +1686,14 @@ async function nextPractice() {
    s.weak.length ? 'Стоит повторить: ' + s.weak.map(w => w.label_ru).join('; ') + '.' : 'Все темы урока получились — отлично!',
    s.next_ru].forEach(t => { const d = document.createElement('div'); d.textContent = t; fb.appendChild(d); });
   document.getElementById('practiceNextBtn').style.display = 'none';
+  if (ROLEPLAY_UNITS.includes(PRACTICE.unit)) {
+    const unit = PRACTICE.unit;
+    const b = document.createElement('button');
+    b.className = 'primary'; b.type = 'button'; b.style.marginTop = '8px';
+    b.textContent = 'К ролевой игре';
+    b.onclick = () => { closePractice(); startUnitRoleplay(unit); };
+    fb.appendChild(b);
+  }
   loadPlacement(document.getElementById('userId').value);
   loadErrors(document.getElementById('userId').value);
 }
