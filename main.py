@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,6 +19,7 @@ from core import placement as placement_test
 from core import practice
 from core import lesson_input
 from core import roleplay
+from core import lesson_flow
 
 from dotenv import load_dotenv
 
@@ -406,6 +408,26 @@ def practice_progress(user_id: str):
     settings = store.get_settings(user_id) or {}
     return {"practice": settings.get("practice", {}), "input": settings.get("input", {}),
             "roleplay": settings.get("roleplay", {})}
+
+
+@app.get("/api/lesson-flow/{user_id}")
+def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 0):
+    """One lesson flow (roadmap C.3 slice 4): the current unit, its steps dialogue → practice →
+    role-play, and today's steps within the learner's daily goal (later steps go to next sessions).
+    `tz_offset` = JS getTimezoneOffset() so «today» is the learner's local day."""
+    settings = store.get_settings(user_id) or {}
+    language = language or settings.get("target_language") or "es"
+    settings = {**settings, "target_language": language}
+    units = curriculum(language)
+    contents = {u.id: {"input": lesson_input.input_for(language, u.id),
+                       "practice": practice.practice_for(language, u.id),
+                       "roleplay": roleplay.roleplay_for(language, u.id)} for u in units}
+    tz_offset = min(max(tz_offset, -900), 900)
+    today = (datetime.now(timezone.utc) - timedelta(minutes=tz_offset)).date()
+    result = lesson_flow.plan([u.id for u in units], contents, settings, today=today, tz_offset_min=tz_offset)
+    unit = get_unit(language, result["unit"]) if result["unit"] else None
+    result["unit_title"] = unit.title_ru if unit else None
+    return {"language": language, **result}
 
 
 def _placement_bank(language: str):

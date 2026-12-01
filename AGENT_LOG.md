@@ -4,6 +4,16 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-01 — C.3 slice 4: one lesson flow + daily-session split (scheduled run)
+- Branch `agent/lesson-flow` → PR into `agent/dev`. No open PRs, no comments (#31 merged). docs/feedback: nothing new after 2026-11-21. Notion: no new entries after 27.11 (page last edited 27.11, all synced). Tuesday, ISO week 49 → ordinary day.
+- Task: the three lesson steps (dialogue, practice, role-play) existed as separate buttons; now one tutor lesson with a plan per day. `core/lesson_flow.py` (pure) + `GET /api/lesson-flow/{user}`: current unit, step statuses, today's steps within the learner's daily goal, later sessions. Grounding: engagement.md rules 1 (never more than chosen) and 6 (session shape: wrap-up + teaser), syllabus-design §3 (task cycle order).
+- Decisions (reversible, no schema change; reads existing `settings.input|practice|roleplay`): time estimates from content size (units come out 20–23 min); a fresh day always gets ≥ 1 whole step, even if longer than a 5–10 min goal; steps can still be done in any order (role-play first is allowed, the plan just shows what is left).
+- UI: block «Сегодня» at the top of «Программа»; wrap-up line after dialogue / practice / role-play summaries («На сегодня по плану всё ✓ (8 из 10 мин). В следующий раз: Упражнения — а если хочется, можно и сейчас»).
+- Tests: 363 → 378. Playwright (no keys, fresh DB, profile ru+en, Vitoria-Gasteiz): goal 10 → «Диалог (~8 мин)» today, then «Упражнения», then «Ролевая игра»; after the dialogue: goal met, «Ещё шаг» opens practice; goal 30 → all three today; role-play first with «Perdona, ¿puedo?» / «¿Me pones una Coca-Cola, por favor?» / «Muchas gracias» → outcome, summary + «Дальше по плану на сегодня: Диалог → Упражнения»; 390 px no horizontal scroll; no console errors. Found and fixed: duplicated «завтра» line and a calendar promise («через 2 дн.») where sessions are practice days.
+- Open for Roman: are the time estimates realistic for him; should a 10-minute goal split a unit over 3 days or allow one longer day.
+- Follow-up 2026-12-01 (Roman in the session: estimates realistic; «незачем накладывать ограничения на урок максимальное»): the daily goal is now a minimum, not a cap — a session takes whole steps until the goal is reached (10-min goal: dialogue + practice today, role-play next time), and after the goal the next step is a primary «Дальше: …» button («можно сразу, ограничения нет»). Also fixed: «цель выполнена» was shown at 8 of 10 min. Tests stay 378; Playwright re-run, no console errors.
+- Roman confirmed (2026-12-01): «goal = minimum, no cap» is a general rule → written into roadmap 2.1 and 2.2.
+
 ## 2026-11-30 — C.3 slice 3: role-play hand-off (scheduled run)
 - Branch `agent/lesson-roleplay` → PR into `agent/dev`. No open PRs, no comments (#29, #30 merged). docs/feedback: nothing new after 2026-11-21. Notion: no new entries after 27.11 (all synced). Monday, ISO week 49 → ordinary day.
 - Task: the role-play step of the lesson (C.3), all 7 units. `curriculum/es/roleplay/*.yaml`: bar de pintxos (tú), compañera after class, taller de arreglos (usted), casero on the phone (mixed), rental viewing with an agent, bank account (usted), compañera eating before an exam. Each: outcome, hidden facts (info gap), opening line, unit chunks, form targets.
