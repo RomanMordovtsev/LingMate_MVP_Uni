@@ -200,6 +200,10 @@
 
     .program-unit { padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06); line-height: 1.5; }
     .program-unit .chip { display: inline-block; margin: 2px 0 2px 8px; vertical-align: middle; line-height: 1.2; }
+    .lesson-today { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,0.035); line-height: 1.5; }
+    .lesson-today button { width: auto; padding: 6px 14px; margin-top: 6px; }
+    .program-steps { font-size: 0.92em; }
+    .program-current { background: rgba(0,0,0,0.025); }
     .program-start { border-left: 3px solid var(--accent-2); padding-left: 8px; }
     .program-unit button.ghost { width: auto; padding: 6px 12px; margin-top: 6px; }
     #practicePanel { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
@@ -641,6 +645,7 @@
         <button class="ghost" onclick="closeInput()">Закрыть</button>
       </div>
     </div>
+    <div id="lessonToday" class="lesson-today" style="display:none;"></div>
     <div id="programList" style="margin-top:10px;"></div>
   </div>
 
@@ -1203,6 +1208,77 @@ function renderPlacementResult(r) {
   document.getElementById('placementStartBtn').textContent = 'Пройти тест ещё раз';
 }
 
+// --- One lesson flow (roadmap C.3 slice 4): dialogue → practice → role-play, split into daily
+// sessions within the learner's own daily goal (engagement.md rules 1 and 6).
+let LESSON_FLOW = null;
+const STEP_MARK = { done: ' ✓', tried: ' (начата)', todo: '' };
+
+async function fetchLessonFlow() {
+  const user = encodeURIComponent(document.getElementById('userId').value);
+  try {
+    LESSON_FLOW = await api('/api/lesson-flow/' + user + '?language=' + placementLang() + '&tz_offset=' + new Date().getTimezoneOffset());
+  } catch (err) { console.error(err); LESSON_FLOW = null; }
+  return LESSON_FLOW;
+}
+
+function stepLabel(f, step) {
+  const s = (f.steps || []).find(x => x.step === step);
+  return s ? s.label_ru + ' (~' + s.minutes + ' мин)' : step;
+}
+
+function openStep(unitId, step) {
+  if (step === 'input') openInput(unitId);
+  else if (step === 'practice') openPractice(unitId);
+  else if (step === 'roleplay') startUnitRoleplay(unitId);
+}
+
+function flowTeaserText(f) {
+  if (!f || !f.unit) return '';
+  if (!f.next_step) return '';
+  const later = (f.later || [])[0];
+  if (f.today.length) return 'Дальше по плану на сегодня: ' + f.today.map(st => stepLabel(f, st)).join(' → ') + '.';
+  return 'На сегодня по плану всё ✓ (' + f.minutes_today + ' из ' + f.daily_goal + ' мин). '
+    + 'В следующий раз: ' + (later || [f.next_step]).map(st => stepLabel(f, st)).join(' → ') + ' — а если хочется, можно и сейчас.';
+}
+
+async function appendFlowTeaser(box) {
+  const f = await fetchLessonFlow();
+  const t = flowTeaserText(f);
+  if (t && box) box.appendChild(el('div', t, 'muted'));
+}
+
+function renderLessonToday(f, titles) {
+  const box = document.getElementById('lessonToday');
+  box.innerHTML = '';
+  if (!f) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  if (!f.unit) {
+    box.appendChild(el('div', f.units_done.length ? 'Все уроки программы пройдены по шагам ✓ Скоро добавим новые.' : 'Уроков с шагами пока нет.'));
+    return;
+  }
+  const head = el('div'); head.appendChild(el('b', 'Сегодня: «' + (titles[f.unit] || f.unit_title) + '»'));
+  head.appendChild(document.createTextNode(' · урок ~' + f.lesson_minutes + ' мин, твоя цель — ' + f.daily_goal + ' мин в день'));
+  box.appendChild(head);
+  box.appendChild(el('div', 'Шаги: ' + f.steps.map(s => s.label_ru + STEP_MARK[s.status]).join(' → '), 'muted'));
+  if (f.today.length) {
+    box.appendChild(el('div', 'План на сегодня: ' + f.today.map(st => stepLabel(f, st)).join(' → ')));
+    const b = el('button', f.steps.some(s => s.status !== 'todo') ? 'Продолжить урок' : 'Начать урок', 'primary');
+    b.type = 'button';
+    b.onclick = () => openStep(f.unit, f.today[0]);
+    box.appendChild(b);
+  } else {
+    box.appendChild(el('div', flowTeaserText(f)));
+    const b = el('button', 'Ещё шаг: ' + stepLabel(f, f.next_step), 'ghost');
+    b.type = 'button';
+    b.onclick = () => openStep(f.unit, f.next_step);
+    box.appendChild(b);
+  }
+  const rest = f.today.length ? (f.later || []) : (f.later || []).slice(1);
+  if (rest.length) {
+    box.appendChild(el('div', (f.today.length ? 'В следующие разы: ' : 'Потом: ') + rest.map(ss => ss.map(st => stepLabel(f, st)).join(' + ')).join(', затем ') + '.', 'muted'));
+  }
+}
+
 // --- Curriculum map (roadmap C.1) --------------------------------------------
 async function loadProgram(placement) {
   const box = document.getElementById('programList');
@@ -1223,6 +1299,9 @@ async function loadProgram(placement) {
     const prog = await api('/api/practice/' + encodeURIComponent(document.getElementById('userId').value));
     done = prog.practice || {}; inputDone = prog.input || {}; rpDone = prog.roleplay || {};
   } catch (err) { console.error(err); }
+  const flow = await fetchLessonFlow();
+  const titles = {}; data.units.forEach(u => { titles[u.id] = u.title_ru; });
+  renderLessonToday(flow, titles);
   data.units.forEach((u, i) => {
     const row = document.createElement('div');
     row.className = 'program-unit';
@@ -1242,6 +1321,14 @@ async function loadProgram(placement) {
     chip.textContent = status;
     head.appendChild(chip);
     row.appendChild(head); row.appendChild(sub);
+    const ust = flow && flow.steps_by_unit ? flow.steps_by_unit[u.id] : null;
+    const done3 = ust && ust.every(s => s.status === 'done');
+    if (ust && (done3 || ust.some(s => s.status === 'tried'))) {
+      row.appendChild(el('div', (done3 ? 'Урок пройден по шагам ✓ ' : 'Шаги: ')
+        + ust.map(s => ({ input: 'Диалог', practice: 'Упражнения', roleplay: 'Ролевая игра' })[s.step] + STEP_MARK[s.status]).join(' → '),
+        'muted program-steps'));
+    }
+    if (flow && flow.unit === u.id) row.classList.add('program-current');
     const evidence = placement && placement.language === lang && placement.unit_evidence;
     const ev = evidence ? evidence[u.id] : null;
     const evText = ev === 'untested' && status !== 'позже' ? 'В тесте этой темы не было — проверим в начале урока.'
@@ -1369,6 +1456,7 @@ function renderRoleplaySummary(s) {
   box.scrollTop = box.scrollHeight;
   const fin = document.getElementById('rpFinishBtn');
   if (fin) fin.style.display = 'none';
+  appendFlowTeaser(d).then(() => { box.scrollTop = box.scrollHeight; });
   loadPlacement(document.getElementById('userId').value);
 }
 
@@ -1550,6 +1638,7 @@ async function nextInput() {
   [(s.meaning_ok ? 'Смысл понял. ' : '') + 'Вопросы про форму: ' + s.form_right + ' из ' + s.form_total + '.', s.next_ru]
     .forEach(t => { const d = document.createElement('div'); d.textContent = t; fb.appendChild(d); });
   document.getElementById('inputToPractice').style.display = '';
+  await appendFlowTeaser(fb);
   loadPlacement(document.getElementById('userId').value);
 }
 
@@ -1694,6 +1783,7 @@ async function nextPractice() {
     b.onclick = () => { closePractice(); startUnitRoleplay(unit); };
     fb.appendChild(b);
   }
+  await appendFlowTeaser(fb);
   loadPlacement(document.getElementById('userId').value);
   loadErrors(document.getElementById('userId').value);
 }
