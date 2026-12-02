@@ -645,6 +645,15 @@
         <button class="ghost" onclick="closeInput()">Закрыть</button>
       </div>
     </div>
+    <div id="reviewPanel" style="display:none;">
+      <div style="font-weight:600;">Разминка: повторяем прошлые уроки</div>
+      <div class="muted" id="reviewCounter" style="margin-top:4px;"></div>
+      <div id="reviewFront" style="margin-top:8px;"></div>
+      <div id="reviewPrompt" style="font-weight:600;margin-top:4px;"></div>
+      <input id="reviewInput" placeholder="Напиши по-испански" style="margin-top:8px;">
+      <div class="practice-feedback" id="reviewFeedback"></div>
+      <div class="choice-row" style="margin-top:8px;" id="reviewActions"></div>
+    </div>
     <div id="lessonToday" class="lesson-today" style="display:none;"></div>
     <div id="programList" style="margin-top:10px;"></div>
   </div>
@@ -1259,6 +1268,18 @@ function renderLessonToday(f, titles) {
   const head = el('div'); head.appendChild(el('b', 'Сегодня: «' + (titles[f.unit] || f.unit_title) + '»'));
   head.appendChild(document.createTextNode(' · урок ~' + f.lesson_minutes + ' мин, твоя цель — ' + f.daily_goal + ' мин в день'));
   box.appendChild(head);
+  const rv = f.review || {};
+  if (rv.due > 0) {
+    const w = el('div', 'Разминка: ' + rv.warmup + ' ' + cardsWord(rv.warmup) + ' (~' + rv.warmup_minutes + ' мин) — повторим фразы и задания из прошлых уроков'
+      + (rv.due > rv.warmup ? ' (к повторению всего ' + rv.due + ')' : '') + '.');
+    box.appendChild(w);
+    const rb = el('button', 'Разминка', f.today.length ? 'ghost' : 'primary');
+    rb.type = 'button';
+    rb.onclick = () => openReview();
+    box.appendChild(rb);
+  } else if (rv.reviewed_today) {
+    box.appendChild(el('div', 'Разминка сегодня ✓ (' + rv.reviewed_today + ' ' + cardsWord(rv.reviewed_today) + ').', 'muted'));
+  }
   box.appendChild(el('div', 'Шаги: ' + f.steps.map(s => s.label_ru + STEP_MARK[s.status]).join(' → '), 'muted'));
   if (f.today.length) {
     box.appendChild(el('div', 'План на сегодня: ' + f.today.map(st => stepLabel(f, st)).join(' → ')));
@@ -1278,6 +1299,138 @@ function renderLessonToday(f, titles) {
     box.appendChild(el('div', 'Остальное в уроке: ' + rest.map(st => stepLabel(f, st)).join(' → ')
       + '. Цель — это минимум на день: можно пройти всё сразу или разложить по дням.', 'muted'));
   }
+}
+
+// --- Warm-up review (roadmap C.3 slice 5 / 3.1): due SRS cards from earlier lessons, RU → ES recall.
+// Strict check (Roman 2026-12-02): typed or spoken answer, the server sets the grade; feedback
+// follows the learner's stage. engagement.md rule 6: 1–2 min warm-up, counted toward the goal.
+let REVIEW = null;
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+function cardsWord(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'карточка';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'карточки';
+  return 'карточек';
+}
+
+function reviewBody(extra) {
+  return Object.assign({ language: placementLang(), tz_offset: new Date().getTimezoneOffset() }, extra);
+}
+
+async function openReview() {
+  const user = encodeURIComponent(document.getElementById('userId').value);
+  let q;
+  try { q = await api('/api/srs/' + user + '?language=' + placementLang() + '&tz_offset=' + new Date().getTimezoneOffset()); }
+  catch (err) { console.error(err); return; }
+  if (PRACTICE) closePractice();
+  if (INPUT) closeInput();
+  REVIEW = { cards: q.cards, i: 0, done: 0, right: 0, requeued: {}, due: q.due };
+  document.getElementById('reviewPanel').style.display = '';
+  renderReview();
+  document.getElementById('reviewPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function hideReview() {
+  document.getElementById('reviewPanel').style.display = 'none';
+  REVIEW = null;
+}
+
+function closeReview() {
+  hideReview();
+  loadPlacement(document.getElementById('userId').value);
+}
+
+function reviewButton(text, cls, fn) {
+  const b = el('button', text, cls); b.type = 'button'; b.style.width = 'auto'; b.onclick = fn; return b;
+}
+
+function renderReview() {
+  const acts = document.getElementById('reviewActions');
+  const fb = document.getElementById('reviewFeedback');
+  const inp = document.getElementById('reviewInput');
+  acts.innerHTML = ''; fb.innerHTML = ''; inp.value = '';
+  if (REVIEW.i >= REVIEW.cards.length) { finishReview(); return; }
+  const c = REVIEW.cards[REVIEW.i];
+  inp.style.display = ''; inp.disabled = false;
+  inp.placeholder = SpeechRec ? 'Напиши по-испански или нажми «Сказать»' : 'Напиши по-испански';
+  document.getElementById('reviewCounter').textContent = 'Карточка ' + (REVIEW.i + 1) + ' из ' + REVIEW.cards.length
+    + (c.kind === 'exercise' ? ' · из твоих упражнений' : ' · фраза урока');
+  document.getElementById('reviewFront').textContent = c.kind === 'exercise' ? c.front_ru : 'Как сказать: «' + c.front_ru + '»';
+  document.getElementById('reviewPrompt').textContent = c.prompt || '';
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitReview(inp.value, 'typed'); } };
+  acts.appendChild(reviewButton('Проверить', 'on', () => submitReview(inp.value, 'typed')));
+  if (SpeechRec) acts.appendChild(reviewButton('🎤 Сказать', 'ghost', listenReview));
+  acts.appendChild(reviewButton('Не помню', 'ghost', () => submitReview('', 'typed')));
+  acts.appendChild(reviewButton('Закрыть', 'ghost', closeReview));
+  inp.focus();
+}
+
+function listenReview() {
+  const rec = new SpeechRec();
+  rec.lang = 'es-ES'; rec.interimResults = false; rec.maxAlternatives = 1;
+  const fb = document.getElementById('reviewFeedback');
+  fb.textContent = 'Слушаю… скажи фразу по-испански.';
+  let heard = false;
+  rec.onresult = e => { heard = true; const t = e.results[0][0].transcript; document.getElementById('reviewInput').value = t; submitReview(t, 'spoken'); };
+  rec.onerror = e => { fb.textContent = 'Микрофон недоступен (' + e.error + '). Можно написать ответ.'; };
+  rec.onend = () => { if (!heard && fb.textContent.startsWith('Слушаю')) fb.textContent = 'Не расслышал — попробуй ещё раз или напиши.'; };
+  try { rec.start(); } catch (err) { console.error(err); }
+}
+
+async function submitReview(response, mode) {
+  const c = REVIEW.cards[REVIEW.i];
+  const inp = document.getElementById('reviewInput');
+  let r;
+  try { r = await api('/api/srs/' + encodeURIComponent(document.getElementById('userId').value) + '/review', 'POST',
+    reviewBody({ card_id: c.id, response, mode })); }
+  catch (err) { console.error(err); return; }
+  REVIEW.due = r.due; REVIEW.done += 1;
+  if (r.grade !== 'again') REVIEW.right += 1;
+  if (r.grade === 'again' && !REVIEW.requeued[c.id]) { REVIEW.requeued[c.id] = true; REVIEW.cards.push(c); }
+  inp.disabled = true;
+  const fb = document.getElementById('reviewFeedback');
+  fb.innerHTML = '';
+  if (mode === 'spoken' && r.response) fb.appendChild(el('div', 'Распознано: «' + r.response + '»', 'muted'));
+  const head = { correct: 'Верно!', accent: 'Почти верно', wrong: 'Пока не так', unknown: 'Ничего, вот ответ' }[r.result];
+  fb.appendChild(el('div', head, r.result === 'correct' ? 'practice-ok' : ''));
+  const ans = el('div'); ans.appendChild(el('b', r.answer));
+  const play = reviewButton('▶', 'ghost', () => { if ('speechSynthesis' in window) { speechSynthesis.cancel(); speakInput(r.answer); } });
+  play.style.marginLeft = '8px'; play.style.padding = '2px 10px';
+  ans.appendChild(play);
+  fb.appendChild(ans);
+  if (r.note_ru) fb.appendChild(el('div', r.note_ru, 'muted'));
+  const d = r.diff ? renderCorrection({ diff: r.diff, corrected: r.answer }) : null;
+  if (d) fb.appendChild(d);
+  if (r.stage === 'later') fb.appendChild(el('div', r.stage_note_ru, 'rp-tip'));
+  if (r.grammar_ru && r.tip_ru) fb.appendChild(el('div', r.grammar_ru + ': ' + r.tip_ru, 'rp-tip'));
+  else if (r.explain_ru) fb.appendChild(el('div', r.explain_ru, 'muted'));
+  if (r.grade === 'again') fb.appendChild(el('div', 'Карточка вернётся в конце разминки.', 'muted'));
+  const acts = document.getElementById('reviewActions');
+  acts.innerHTML = '';
+  if (r.result === 'wrong' && mode === 'spoken') acts.appendChild(reviewButton('🎤 Ещё раз', 'ghost', listenReview));
+  const next = reviewButton('Дальше', 'on', () => { REVIEW.i += 1; renderReview(); });
+  acts.appendChild(next);
+  next.focus();
+}
+
+function finishReview() {
+  document.getElementById('reviewInput').style.display = 'none';
+  ['reviewFront', 'reviewPrompt'].forEach(id => document.getElementById(id).textContent = '');
+  document.getElementById('reviewCounter').textContent = 'Разминка готова ✓';
+  const fb = document.getElementById('reviewFeedback');
+  fb.innerHTML = '';
+  fb.appendChild(el('div', 'Повторено: ' + REVIEW.done + ' ' + cardsWord(REVIEW.done) + ', верно: ' + REVIEW.right + '. Повторение с перерывами запоминается надёжнее, чем зубрёжка за раз — карточки вернутся через день, потом реже.'));
+  if (REVIEW.due > 0) fb.appendChild(el('div', 'Ещё к повторению: ' + REVIEW.due + ' — можно сейчас или в следующий раз.', 'muted'));
+  const acts = document.getElementById('reviewActions');
+  acts.innerHTML = '';
+  const f = LESSON_FLOW;
+  const step = f && (f.today[0] || f.next_step);
+  if (step) acts.appendChild(reviewButton('К уроку: ' + stepLabel(f, step), 'primary', () => {
+    document.getElementById('reviewPanel').style.display = 'none'; REVIEW = null;
+    loadPlacement(document.getElementById('userId').value); openStep(f.unit, step); }));
+  if (REVIEW.due > 0) acts.appendChild(reviewButton('Ещё карточки', 'ghost', openReview));
+  acts.appendChild(reviewButton('Закрыть', 'ghost', closeReview));
 }
 
 // --- Curriculum map (roadmap C.1) --------------------------------------------
@@ -1517,6 +1670,7 @@ async function openInput(unitId) {
   try { data = await api('/api/curriculum/' + placementLang() + '/units/' + unitId + '/input?user_id=' + encodeURIComponent(user)); }
   catch (err) { console.error(err); return; }
   closePractice();
+  hideReview();
   INPUT = { unit: unitId, data, i: 0, results: [] };
   const panel = document.getElementById('inputPanel');
   panel.classList.remove('noticing');
@@ -1657,6 +1811,7 @@ async function openPractice(unitId) {
   try { data = await api('/api/curriculum/' + placementLang() + '/units/' + unitId + '/practice'); }
   catch (err) { console.error(err); return; }
   if (INPUT) closeInput();
+  hideReview();
   PRACTICE = { unit: unitId, data, i: 0, attempt: 1, results: [], built: [] };
   document.getElementById('practiceTitle').textContent = 'Упражнения: ' + data.title_ru;
   document.getElementById('practicePanel').style.display = '';

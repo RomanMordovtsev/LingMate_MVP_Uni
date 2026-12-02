@@ -118,12 +118,15 @@ def current_unit(unit_ids: List[str], steps_by_unit: Dict[str, List[dict]],
 
 
 def plan(unit_ids: List[str], contents_by_unit: Dict[str, Dict[str, object]], settings: dict,
-         *, today: date, tz_offset_min: int = 0) -> dict:
-    """Today's lesson plan: current unit, its steps, today's steps and the following sessions."""
+         *, today: date, tz_offset_min: int = 0, extra_minutes_today: int = 0) -> dict:
+    """Today's lesson plan: current unit, its steps, today's steps and the following sessions.
+    `extra_minutes_today` = other study done today that counts toward the goal (warm-up review,
+    Roman 2026-12-02: «разминка — тоже часть занятий»)."""
     settings = settings or {}
     daily_goal = int(settings.get("daily_goal_minutes") or 10)
     steps_by_unit = {u: unit_steps(u, contents_by_unit.get(u, {}), settings) for u in unit_ids}
-    done_today = minutes_done_today([s for st in steps_by_unit.values() for s in st], today, tz_offset_min)
+    done_today = (minutes_done_today([s for st in steps_by_unit.values() for s in st], today, tz_offset_min)
+                  + max(0, int(extra_minutes_today)))
     budget = max(0, daily_goal - done_today)
     placement = settings.get("placement")
     if placement and placement.get("language") not in (None, settings.get("target_language")):

@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 
 from core.models import (UserSettings, ChatRequest, LessonStartRequest, LessonMessageRequest, PlacementRequest,
                          PracticeCheckRequest, PracticeFinishRequest,
-                         InputCheckRequest, InputFinishRequest, RoleplayRequest)
+                         InputCheckRequest, InputFinishRequest, RoleplayRequest, SrsReviewRequest)
 from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
@@ -20,6 +20,7 @@ from core import practice
 from core import lesson_input
 from core import roleplay
 from core import lesson_flow
+from core import srs
 
 from dotenv import load_dotenv
 
@@ -424,10 +425,79 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
                        "roleplay": roleplay.roleplay_for(language, u.id)} for u in units}
     tz_offset = min(max(tz_offset, -900), 900)
     today = (datetime.now(timezone.utc) - timedelta(minutes=tz_offset)).date()
-    result = lesson_flow.plan([u.id for u in units], contents, settings, today=today, tz_offset_min=tz_offset)
+    reviews = _reviews_today(settings, language, today)
+    result = lesson_flow.plan([u.id for u in units], contents, settings, today=today, tz_offset_min=tz_offset,
+                              extra_minutes_today=srs.minutes_for_reviews(reviews))
     unit = get_unit(language, result["unit"]) if result["unit"] else None
     result["unit_title"] = unit.title_ru if unit else None
+    cards = _srs_cards(language, settings, tz_offset)
+    result["review"] = srs.summary(cards, _srs_states(settings, language), today, reviews)
     return {"language": language, **result}
+
+
+def _local_today(tz_offset: int):
+    tz_offset = min(max(tz_offset, -900), 900)
+    return tz_offset, (datetime.now(timezone.utc) - timedelta(minutes=tz_offset)).date()
+
+
+def _srs_cards(language: str, settings: dict, tz_offset: int) -> list:
+    return [c for u in curriculum(language)
+            for c in srs.unit_cards(u, practice.practice_for(language, u.id), settings, tz_offset)]
+
+
+def _srs_states(settings: dict, language: str) -> dict:
+    return (settings.get("srs") or {}).get(language) or {}
+
+
+def _reviews_today(settings: dict, language: str, today) -> int:
+    return int(((settings.get("srs_log") or {}).get(language) or {}).get(today.isoformat(), 0))
+
+
+def _learner_level(settings: dict, language: str):
+    """Placement level for this language if there is one, else the profile level."""
+    p = settings.get("placement") or {}
+    if p.get("language") == language and p.get("level"):
+        return p["level"]
+    return settings.get("level") if settings.get("target_language") in (None, language) else None
+
+
+@app.get("/api/srs/{user_id}")
+def srs_queue(user_id: str, language: str = "es", tz_offset: int = 0, limit: int = srs.WARMUP_SIZE):
+    """Review queue (roadmap C.3 slice 5 / 3.1): due cards from the learner's lessons. `limit` is
+    the warm-up size; the learner can ask for more (no cap, Roman 2026-12-01)."""
+    tz_offset, today = _local_today(tz_offset)
+    settings = store.get_settings(user_id) or {}
+    cards, states = _srs_cards(language, settings, tz_offset), _srs_states(settings, language)
+    q = srs.queue(cards, states, today)
+    return {"language": language, **srs.summary(cards, states, today, _reviews_today(settings, language, today)),
+            "cards": [srs.public(c) for c in q[:max(1, min(limit, 50))]]}
+
+
+def _srs_card(user_id: str, req: SrsReviewRequest):
+    tz_offset, today = _local_today(req.tz_offset)
+    settings = store.get_settings(user_id) or {}
+    card = next((c for c in _srs_cards(req.language, settings, tz_offset) if c["id"] == req.card_id), None)
+    if card is None:
+        raise HTTPException(status_code=404, detail="Card not in the learner's deck")
+    return settings, card, today, tz_offset
+
+
+@app.post("/api/srs/{user_id}/review")
+def srs_review(user_id: str, req: SrsReviewRequest):
+    """Strict check of the typed / spoken answer; the server sets the grade (Roman 2026-12-02)
+    → next due day in settings["srs"][language]; the review counts toward today's goal."""
+    settings, card, today, tz_offset = _srs_card(user_id, req)
+    mode = req.mode if req.mode in ("typed", "spoken") else "typed"
+    res = srs.check(card, req.response, mode, _learner_level(settings, req.language))
+    states = settings.setdefault("srs", {}).setdefault(req.language, {})
+    states[card["id"]] = srs.schedule(states.get(card["id"]), res["grade"], today)
+    log = settings.setdefault("srs_log", {}).setdefault(req.language, {})
+    log[today.isoformat()] = int(log.get(today.isoformat(), 0)) + 1
+    settings.setdefault("user_id", user_id)
+    store.save_settings(user_id, settings)
+    cards = _srs_cards(req.language, settings, tz_offset)
+    return {"card_id": card["id"], **res, "state": states[card["id"]],
+            **srs.summary(cards, states, today, log[today.isoformat()])}
 
 
 def _placement_bank(language: str):

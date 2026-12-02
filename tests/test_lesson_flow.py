@@ -130,3 +130,10 @@ def test_api_follows_the_steps(client):
     # 10-minute goal is a minimum: after the dialogue (~8 min) practice still belongs to today
     assert r["today"] == ["practice"] and not r["goal_met"]
     assert client.get("/api/lesson-flow/nobody").json()["unit"] == UNITS[0]
+
+
+def test_extra_minutes_count_toward_the_goal():
+    base = plan(UNITS, CONTENTS, {"daily_goal_minutes": 10}, today=TODAY)
+    more = plan(UNITS, CONTENTS, {"daily_goal_minutes": 10}, today=TODAY, extra_minutes_today=10)
+    assert base["minutes_today"] == 0 and not base["goal_met"]
+    assert more["minutes_today"] == 10 and more["goal_met"] and more["today"] == []

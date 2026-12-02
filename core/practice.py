@@ -241,12 +241,13 @@ def summarize(ps: PracticeSet, results: Iterable[dict], unit: Unit) -> dict:
     labels = {g.id: g.label_ru for g in unit.grammar}
     return {"unit": ps.unit, "total": len(ps.exercises), "answered": len(seen),
             "first_try": len(first_try), "with_help": len(with_help), "revealed": len(revealed),
+            "missed": [e.id for e in ps.exercises if e.id in with_help or e.id in revealed],  # → SRS cards
             "weak": [{"grammar": g, "label_ru": labels[g]} for g in labels if g in weak_ids],
             "status": "practised",   # never "done": that needs free production (sla §6, C.4)
             "next_ru": "Теперь попробуй это в живом разговоре с Юдзи — там и проверим, как получается без подсказок."}
 
 
 def record(summary: dict, now: Optional[datetime] = None) -> dict:
-    return {**{k: summary[k] for k in ("total", "answered", "first_try", "with_help", "revealed", "status")},
+    return {**{k: summary[k] for k in ("total", "answered", "first_try", "with_help", "revealed", "missed", "status")},
             "weak": [w["grammar"] for w in summary["weak"]],
             "at": (now or datetime.now(timezone.utc)).isoformat(timespec="seconds")}

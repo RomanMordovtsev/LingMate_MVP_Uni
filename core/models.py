@@ -62,5 +62,13 @@ class InputFinishRequest(BaseModel):
     results: List[InputResult] = []
 
 
+class SrsReviewRequest(BaseModel):
+    language: str = "es"
+    card_id: str
+    response: Optional[str] = None    # typed or recognised answer; empty = «не помню»
+    mode: str = "typed"               # typed | spoken (browser speech recognition)
+    tz_offset: int = 0                # JS getTimezoneOffset()
+
+
 class RoleplayRequest(BaseModel):
     user_id: str
