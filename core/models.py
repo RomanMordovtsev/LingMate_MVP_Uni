@@ -62,5 +62,13 @@ class InputFinishRequest(BaseModel):
     results: List[InputResult] = []
 
 
+class SrsReviewRequest(BaseModel):
+    language: str = "es"
+    card_id: str
+    grade: Optional[str] = None       # again | hard | good (review); omitted for a check
+    response: Optional[str] = None    # typed recall (optional)
+    tz_offset: int = 0                # JS getTimezoneOffset()
+
+
 class RoleplayRequest(BaseModel):
     user_id: str

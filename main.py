@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 
 from core.models import (UserSettings, ChatRequest, LessonStartRequest, LessonMessageRequest, PlacementRequest,
                          PracticeCheckRequest, PracticeFinishRequest,
-                         InputCheckRequest, InputFinishRequest, RoleplayRequest)
+                         InputCheckRequest, InputFinishRequest, RoleplayRequest, SrsReviewRequest)
 from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
@@ -20,6 +20,7 @@ from core import practice
 from core import lesson_input
 from core import roleplay
 from core import lesson_flow
+from core import srs
 
 from dotenv import load_dotenv
 
@@ -427,7 +428,64 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
     result = lesson_flow.plan([u.id for u in units], contents, settings, today=today, tz_offset_min=tz_offset)
     unit = get_unit(language, result["unit"]) if result["unit"] else None
     result["unit_title"] = unit.title_ru if unit else None
+    cards = _srs_cards(language, settings, tz_offset)
+    result["review"] = srs.summary(cards, _srs_states(settings, language), today)
     return {"language": language, **result}
+
+
+def _local_today(tz_offset: int):
+    tz_offset = min(max(tz_offset, -900), 900)
+    return tz_offset, (datetime.now(timezone.utc) - timedelta(minutes=tz_offset)).date()
+
+
+def _srs_cards(language: str, settings: dict, tz_offset: int) -> list:
+    return [c for u in curriculum(language)
+            for c in srs.unit_cards(u, practice.practice_for(language, u.id), settings, tz_offset)]
+
+
+def _srs_states(settings: dict, language: str) -> dict:
+    return (settings.get("srs") or {}).get(language) or {}
+
+
+@app.get("/api/srs/{user_id}")
+def srs_queue(user_id: str, language: str = "es", tz_offset: int = 0, limit: int = srs.WARMUP_SIZE):
+    """Review queue (roadmap C.3 slice 5 / 3.1): due cards from the learner's lessons. `limit` is
+    the warm-up size; the learner can ask for more (no cap, Roman 2026-12-01)."""
+    tz_offset, today = _local_today(tz_offset)
+    settings = store.get_settings(user_id) or {}
+    cards, states = _srs_cards(language, settings, tz_offset), _srs_states(settings, language)
+    q = srs.queue(cards, states, today)
+    return {"language": language, **srs.summary(cards, states, today),
+            "cards": [srs.public(c) for c in q[:max(1, min(limit, 50))]]}
+
+
+def _srs_card(user_id: str, req: SrsReviewRequest):
+    tz_offset, today = _local_today(req.tz_offset)
+    settings = store.get_settings(user_id) or {}
+    card = next((c for c in _srs_cards(req.language, settings, tz_offset) if c["id"] == req.card_id), None)
+    if card is None:
+        raise HTTPException(status_code=404, detail="Card not in the learner's deck")
+    return settings, card, today, tz_offset
+
+
+@app.post("/api/srs/{user_id}/check")
+def srs_check(user_id: str, req: SrsReviewRequest):
+    _, card, _, _ = _srs_card(user_id, req)
+    return srs.check(card, req.response)
+
+
+@app.post("/api/srs/{user_id}/review")
+def srs_review(user_id: str, req: SrsReviewRequest):
+    """Self-grade (again | hard | good) → next due day, stored in settings["srs"][language]."""
+    settings, card, today, tz_offset = _srs_card(user_id, req)
+    if req.grade not in srs.GRADES:
+        raise HTTPException(status_code=422, detail="grade must be again | hard | good")
+    states = settings.setdefault("srs", {}).setdefault(req.language, {})
+    states[card["id"]] = srs.schedule(states.get(card["id"]), req.grade, today)
+    settings.setdefault("user_id", user_id)
+    store.save_settings(user_id, settings)
+    cards = _srs_cards(req.language, settings, tz_offset)
+    return {"card_id": card["id"], "state": states[card["id"]], **srs.summary(cards, states, today)}
 
 
 def _placement_bank(language: str):
