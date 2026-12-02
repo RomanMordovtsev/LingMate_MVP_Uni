@@ -425,11 +425,13 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
                        "roleplay": roleplay.roleplay_for(language, u.id)} for u in units}
     tz_offset = min(max(tz_offset, -900), 900)
     today = (datetime.now(timezone.utc) - timedelta(minutes=tz_offset)).date()
-    result = lesson_flow.plan([u.id for u in units], contents, settings, today=today, tz_offset_min=tz_offset)
+    reviews = _reviews_today(settings, language, today)
+    result = lesson_flow.plan([u.id for u in units], contents, settings, today=today, tz_offset_min=tz_offset,
+                              extra_minutes_today=srs.minutes_for_reviews(reviews))
     unit = get_unit(language, result["unit"]) if result["unit"] else None
     result["unit_title"] = unit.title_ru if unit else None
     cards = _srs_cards(language, settings, tz_offset)
-    result["review"] = srs.summary(cards, _srs_states(settings, language), today)
+    result["review"] = srs.summary(cards, _srs_states(settings, language), today, reviews)
     return {"language": language, **result}
 
 
@@ -447,6 +449,18 @@ def _srs_states(settings: dict, language: str) -> dict:
     return (settings.get("srs") or {}).get(language) or {}
 
 
+def _reviews_today(settings: dict, language: str, today) -> int:
+    return int(((settings.get("srs_log") or {}).get(language) or {}).get(today.isoformat(), 0))
+
+
+def _learner_level(settings: dict, language: str):
+    """Placement level for this language if there is one, else the profile level."""
+    p = settings.get("placement") or {}
+    if p.get("language") == language and p.get("level"):
+        return p["level"]
+    return settings.get("level") if settings.get("target_language") in (None, language) else None
+
+
 @app.get("/api/srs/{user_id}")
 def srs_queue(user_id: str, language: str = "es", tz_offset: int = 0, limit: int = srs.WARMUP_SIZE):
     """Review queue (roadmap C.3 slice 5 / 3.1): due cards from the learner's lessons. `limit` is
@@ -455,7 +469,7 @@ def srs_queue(user_id: str, language: str = "es", tz_offset: int = 0, limit: int
     settings = store.get_settings(user_id) or {}
     cards, states = _srs_cards(language, settings, tz_offset), _srs_states(settings, language)
     q = srs.queue(cards, states, today)
-    return {"language": language, **srs.summary(cards, states, today),
+    return {"language": language, **srs.summary(cards, states, today, _reviews_today(settings, language, today)),
             "cards": [srs.public(c) for c in q[:max(1, min(limit, 50))]]}
 
 
@@ -468,24 +482,22 @@ def _srs_card(user_id: str, req: SrsReviewRequest):
     return settings, card, today, tz_offset
 
 
-@app.post("/api/srs/{user_id}/check")
-def srs_check(user_id: str, req: SrsReviewRequest):
-    _, card, _, _ = _srs_card(user_id, req)
-    return srs.check(card, req.response)
-
-
 @app.post("/api/srs/{user_id}/review")
 def srs_review(user_id: str, req: SrsReviewRequest):
-    """Self-grade (again | hard | good) → next due day, stored in settings["srs"][language]."""
+    """Strict check of the typed / spoken answer; the server sets the grade (Roman 2026-12-02)
+    → next due day in settings["srs"][language]; the review counts toward today's goal."""
     settings, card, today, tz_offset = _srs_card(user_id, req)
-    if req.grade not in srs.GRADES:
-        raise HTTPException(status_code=422, detail="grade must be again | hard | good")
+    mode = req.mode if req.mode in ("typed", "spoken") else "typed"
+    res = srs.check(card, req.response, mode, _learner_level(settings, req.language))
     states = settings.setdefault("srs", {}).setdefault(req.language, {})
-    states[card["id"]] = srs.schedule(states.get(card["id"]), req.grade, today)
+    states[card["id"]] = srs.schedule(states.get(card["id"]), res["grade"], today)
+    log = settings.setdefault("srs_log", {}).setdefault(req.language, {})
+    log[today.isoformat()] = int(log.get(today.isoformat(), 0)) + 1
     settings.setdefault("user_id", user_id)
     store.save_settings(user_id, settings)
     cards = _srs_cards(req.language, settings, tz_offset)
-    return {"card_id": card["id"], "state": states[card["id"]], **srs.summary(cards, states, today)}
+    return {"card_id": card["id"], **res, "state": states[card["id"]],
+            **srs.summary(cards, states, today, log[today.isoformat()])}
 
 
 def _placement_bank(language: str):

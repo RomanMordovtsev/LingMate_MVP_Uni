@@ -10,7 +10,11 @@ settings["srs"][language][card_id] (additive, no schema change). Two card source
 
 A card enters the deck on the day its source step was done and is first due the *next* local day
 (multilingual-education §4: spacing beats cramming; a same-day re-test would be massed practice).
-Scheduling is SM-2-lite with three self-grades (again / hard / good), local days only.
+Scheduling is SM-2-lite with three grades (again / hard / good), local days only. The grade is set by
+the server from the learner's typed or spoken answer (Roman 2026-12-02: strict check, no self-grading).
+Feedback follows the learner's stage (morphosyntax §10, sla §5–6: correct what they are ready for):
+a card of the learner's level or below gets the full explanation; a card above it still marks the
+error, but says the topic is studied properly later in the course (Roman 2026-12-02).
 Warm-up = the first WARMUP_SIZE due cards (engagement.md rule 6: 1–2 min); it is not a cap — the
 learner can always ask for more due cards (Roman 2026-12-01: the daily goal is a minimum).
 Pure functions, no I/O except loading the curriculum content through its own loaders.
@@ -18,6 +22,7 @@ Pure functions, no I/O except loading the curriculum content through its own loa
 from __future__ import annotations
 
 import hashlib
+import math
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
 
@@ -31,6 +36,8 @@ MIN_EASE = 1.3
 WARMUP_SIZE = 5            # ≈ 1–2 min (engagement.md rule 6)
 SECONDS_PER_CARD = 20
 SOURCE_STEPS = ("input", "practice", "roleplay")
+LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
+OPTIONAL_TAIL = ("por favor",)   # a polite tail the card may or may not have is not an error
 
 
 def _sha(text: str) -> str:
@@ -48,7 +55,8 @@ def unit_cards(unit, practice_set, settings: dict, tz_offset_min: int = 0) -> Li
     if not met:
         return []
     first = min(met)
-    cards = [{"id": chunk_card_id(unit.id, c.es), "kind": "chunk", "unit": unit.id,
+    base = {"unit": unit.id, "level": unit.level, "unit_title_ru": unit.title_ru}
+    cards = [{**base, "id": chunk_card_id(unit.id, c.es), "kind": "chunk",
               "front_ru": c.ru, "answer": c.es, "intro": first} for c in unit.chunks]
     prec = (settings.get("practice") or {}).get(unit.id) or {}
     missed = prec.get("missed") or []
@@ -60,9 +68,12 @@ def unit_cards(unit, practice_set, settings: dict, tz_offset_min: int = 0) -> Li
             if not ex:
                 continue
             front = ex.prompt if ex.kind == "order" else ex.prompt.replace(GAP, "…")
-            cards.append({"id": f"ex:{unit.id}:{ex.id}", "kind": "exercise", "unit": unit.id,
+            g = next(g for g in unit.grammar if g.id == ex.grammar)
+            cards.append({**base, "id": f"ex:{unit.id}:{ex.id}", "kind": "exercise",
+                          "grammar_ru": g.label_ru, "tip_ru": g.tip_ru,
                           "front_ru": ex.instruction_ru, "prompt": front,
                           "answer": ex.full(ex.answers[0]),
+                          "template": ex.prompt if ex.kind in ("gap", "choose") else None,
                           "accept": [ex.full(a) for a in ex.answers] + (list(ex.answers) if ex.kind in ("gap", "choose") else []),
                           "explain_ru": ex.explain_ru, "intro": pday})
     # a chunk with the same sentence as one of the learner's missed exercises is covered by that card
@@ -109,41 +120,84 @@ def queue(cards: Iterable[dict], states: Dict[str, dict], today: date) -> List[d
 
 
 def public(card: dict) -> dict:
-    """What the client shows: the front, and the answer for self-grading after the attempt."""
-    out = {k: card[k] for k in ("id", "kind", "unit", "front_ru", "answer") if k in card}
-    for k in ("prompt", "explain_ru"):
+    """What the client shows before the attempt: the front only (the answer comes with the check)."""
+    out = {k: card[k] for k in ("id", "kind", "unit", "level", "front_ru") if k in card}
+    if card.get("prompt"):
+        out["prompt"] = card["prompt"]
+    return out
+
+
+def _core(text: str) -> str:
+    t = normalize(text)
+    for tail in OPTIONAL_TAIL:
+        t = " ".join(t.replace(tail, " ").split())
+    return t
+
+
+def level_rank(level: Optional[str]) -> int:
+    return LEVELS.index(level) if level in LEVELS else -1
+
+
+def stage_feedback(card: dict, learner_level: Optional[str]) -> dict:
+    """Full explanation for a card at or below the learner's level; above it, a short «later» note
+    (the error is still shown: serious errors are pointed out, the rule is studied later)."""
+    ahead = level_rank(learner_level) >= 0 and level_rank(card.get("level")) > level_rank(learner_level)
+    if ahead:
+        return {"stage": "later",
+                "stage_note_ru": f"Это тема уровня {card['level']} — пока запомни фразу целиком. "
+                                 f"Подробно разберём позже в курсе, в уроке «{card.get('unit_title_ru', '')}»."}
+    out = {"stage": "now"}
+    for k in ("explain_ru", "grammar_ru", "tip_ru"):
         if card.get(k):
             out[k] = card[k]
     return out
 
 
-def check(card: dict, response: Optional[str]) -> dict:
-    """Compare a typed recall with the answer (optional — the learner may just say it aloud).
-    Suggests a grade; the learner decides (self-grading)."""
+def check(card: dict, response: Optional[str], mode: str = "typed",
+          learner_level: Optional[str] = None) -> dict:
+    """Strict check of a typed or spoken recall; the server sets the grade (Roman 2026-12-02).
+    typed: exact → good, accent / tilde only → hard (in Spanish they change the word), else again.
+    spoken: speech recognition writes accents itself, so an accent-only mismatch counts as right;
+    it checks that a recogniser understood the phrase, not fine phonetics (that is roadmap 6.2).
+    Empty answer («не помню») → again, the answer is shown."""
     response = (response or "").strip()
     answer = card["answer"]
-    if not response:
-        return {"result": "shown", "answer": answer, "suggested": None}
-    got = normalize(response)
     accept = card.get("accept") or [answer]
-    if any(got == normalize(a) for a in accept):
-        return {"result": "correct", "answer": answer, "suggested": "good"}
-    near = next((a for a in accept if _strip_marks(got) == _strip_marks(normalize(a))), None)
+    out = {"answer": answer, "mode": mode, "response": response}
+    if not response:
+        return {**out, "result": "unknown", "grade": "again", **stage_feedback(card, learner_level)}
+    got = _core(response)
+    if any(got == _core(a) for a in accept):
+        return {**out, "result": "correct", "grade": "good"}
+    near = next((a for a in accept if _strip_marks(got) == _strip_marks(_core(a))), None)
+    tpl = card.get("template")
+    fixed = normalize(tpl.replace(GAP, " ")).split() if tpl else []
+    if tpl and not all(w in got.split() for w in fixed):    # only the gap was typed: diff the whole sentence
+        response = tpl.replace(GAP, response)
+        if near and not all(w in _core(near).split() for w in fixed):
+            near = tpl.replace(GAP, near)
+    if near and mode == "spoken":
+        return {**out, "result": "correct", "grade": "good"}
     if near:
-        return {"result": "accent", "answer": answer, "suggested": "good",
-                "note_ru": "Почти! Проверь ударение или тильду.",
+        return {**out, "result": "accent", "grade": "hard",
+                "note_ru": "Почти! Ударение или тильда не на месте — в испанском они меняют слово.",
                 "diff": correction_diff(response, near)}
-    return {"result": "different", "answer": answer, "suggested": "again",
-            "note_ru": "Сравни со своим вариантом. Если смысл тот же и фраза естественная — смело ставь «Помню».",
-            "diff": correction_diff(response, answer)}
+    note = ("Распознано не так — попробуй сказать ещё раз чётче или напиши." if mode == "spoken"
+            else "Пока не совсем так — сравни со своим вариантом.")
+    return {**out, "result": "wrong", "grade": "again", "note_ru": note,
+            "diff": correction_diff(response, answer), **stage_feedback(card, learner_level)}
 
 
-def summary(cards: List[dict], states: Dict[str, dict], today: date) -> dict:
+def minutes_for_reviews(n: int) -> int:
+    return math.ceil(n * SECONDS_PER_CARD / 60) if n else 0
+
+
+def summary(cards: List[dict], states: Dict[str, dict], today: date, reviewed_today: int = 0) -> dict:
+    """`reviewed_today` = reviews logged today (settings.srs_log), counted toward the daily goal."""
     q = queue(cards, states, today)
-    reviewed_today = sum(1 for s in states.values() if s.get("last") == today.isoformat())
     out = {"deck": len(cards), "due": len(q), "warmup": min(WARMUP_SIZE, len(q)),
             "warmup_minutes": max(1, round(min(WARMUP_SIZE, len(q)) * SECONDS_PER_CARD / 60)) if q else 0,
-            "reviewed_today": reviewed_today,
+            "reviewed_today": reviewed_today, "minutes_today": minutes_for_reviews(reviewed_today),
             "next_due": min((due_day(c, states.get(c["id"])) for c in cards), default=None)}
     if out["next_due"]:
         out["next_due"] = out["next_due"].isoformat()

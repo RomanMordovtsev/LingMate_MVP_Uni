@@ -65,8 +65,8 @@ class InputFinishRequest(BaseModel):
 class SrsReviewRequest(BaseModel):
     language: str = "es"
     card_id: str
-    grade: Optional[str] = None       # again | hard | good (review); omitted for a check
-    response: Optional[str] = None    # typed recall (optional)
+    response: Optional[str] = None    # typed or recognised answer; empty = «не помню»
+    mode: str = "typed"               # typed | spoken (browser speech recognition)
     tz_offset: int = 0                # JS getTimezoneOffset()
 
 

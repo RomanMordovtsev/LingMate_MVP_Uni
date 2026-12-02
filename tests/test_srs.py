@@ -53,7 +53,7 @@ def test_missed_exercises_become_cards_without_the_gap():
     if ex.kind in ("gap", "choose"):
         assert srs.check(exc[0], ex.answers[0])["result"] == "correct"
     assert srs.check(exc[0], exc[0]["answer"])["result"] == "correct"
-    assert "accept" not in srs.public(exc[0])
+    assert not {"accept", "answer"} & set(srs.public(exc[0]))       # no answer before the attempt
     # no duplicate: the chunk with the same sentence is covered by the exercise card
     answers = [practice.normalize(c["answer"]) for c in cards]
     assert len(answers) == len(set(answers))
@@ -97,13 +97,36 @@ def test_again_today_goes_to_the_end_of_the_queue():
     assert q[-1]["id"] == first["id"] and len(q) == len(cards)
 
 
-def test_check_suggests_a_grade_but_the_learner_decides():
-    card = {"answer": "¿Me pones un café con leche?"}
-    assert srs.check(card, "")["suggested"] is None
-    assert srs.check(card, "me pones un café con leche")["result"] == "correct"
+def test_strict_check_sets_the_grade():
+    card = {"answer": "¿Me pones un café con leche?", "level": "A2"}
+    r = srs.check(card, "")
+    assert (r["result"], r["grade"], r["answer"]) == ("unknown", "again", card["answer"])
+    assert srs.check(card, "me pones un café con leche")["grade"] == "good"
+    assert srs.check(card, "¿Me pones un café con leche, por favor?")["grade"] == "good"   # polite tail
     r = srs.check(card, "me pones un cafe con leche")
-    assert r["result"] == "accent" and r["suggested"] == "good" and r["diff"]
-    assert srs.check(card, "quiero un café")["suggested"] == "again"
+    assert (r["result"], r["grade"]) == ("accent", "hard") and r["diff"]
+    # speech recognition writes accents itself: an accent-only mismatch is not the learner's error
+    assert srs.check(card, "me pones un cafe con leche", mode="spoken")["grade"] == "good"
+    r = srs.check(card, "quiero un café")
+    assert (r["result"], r["grade"]) == ("wrong", "again") and r["diff"]
+
+
+def test_feedback_follows_the_learners_stage():
+    b1 = get_unit("es", "es-b1-buenos-deseos")
+    s = {"input": {b1.id: {"at": "2026-12-01T10:00:00+00:00"}},
+         "practice": {b1.id: {"at": "2026-12-01T10:00:00+00:00",
+                              "missed": [practice.practice_for("es", b1.id).exercises[0].id]}}}
+    card = next(c for c in srs.unit_cards(b1, practice.practice_for("es", b1.id), s) if c["kind"] == "exercise")
+    now = srs.check(card, "algo distinto", learner_level="B1")
+    assert now["stage"] == "now" and now["tip_ru"] and now["explain_ru"]
+    later = srs.check(card, "algo distinto", learner_level="A2")
+    assert later["stage"] == "later" and "B1" in later["stage_note_ru"] and b1.title_ru in later["stage_note_ru"]
+    assert "tip_ru" not in later and later["diff"]           # the error is still pointed out
+    assert later["grade"] == "again"
+    assert srs.check(card, "", learner_level="A2")["stage"] == "later"     # «не помню» too
+    # only the gap word typed → the diff shows the whole sentence
+    words = [seg.get("text", "") for seg in later["diff"]]
+    assert len(" ".join(words).split()) >= len(card["answer"].split())
 
 
 def test_summary_warmup_is_small_but_due_is_complete():
@@ -123,24 +146,28 @@ def client(monkeypatch):
     return TestClient(main.app), main
 
 
-def test_api_queue_check_review(client):
+def test_api_review_is_strict_and_counts_toward_the_goal(client):
     c, main = client
-    main.store.save_settings("u1", {"user_id": "u1", "target_language": "es",
+    main.store.save_settings("u1", {"user_id": "u1", "target_language": "es", "daily_goal_minutes": 10,
                                     "input": {UNIT.id: {"at": "2026-11-01T10:00:00+00:00"}}})
     q = c.get("/api/srs/u1?language=es").json()
     assert q["due"] == len(UNIT.chunks) and len(q["cards"]) == srs.WARMUP_SIZE
     card = q["cards"][0]
-    assert set(card) >= {"id", "front_ru", "answer"}
-    r = c.post("/api/srs/u1/check", json={"card_id": card["id"], "response": card["answer"]}).json()
-    assert r["suggested"] == "good"
-    r = c.post("/api/srs/u1/review", json={"card_id": card["id"], "grade": "good"}).json()
-    assert r["state"]["interval"] == 1 and r["due"] == len(UNIT.chunks) - 1 and r["reviewed_today"] == 1
+    assert "answer" not in card
+    answer = next(x.es for x in UNIT.chunks if srs.chunk_card_id(UNIT.id, x.es) == card["id"])
+    r = c.post("/api/srs/u1/review", json={"card_id": card["id"], "response": answer}).json()
+    assert (r["result"], r["grade"], r["state"]["interval"]) == ("correct", "good", 1)
+    assert r["due"] == len(UNIT.chunks) - 1 and r["reviewed_today"] == 1
+    card2 = q["cards"][1]
+    r = c.post("/api/srs/u1/review", json={"card_id": card2["id"], "response": "", "mode": "spoken"}).json()
+    assert r["grade"] == "again" and r["answer"] and r["reviewed_today"] == 2
     stored = main.store.get_settings("u1")
     assert stored["srs"]["es"][card["id"]]["reps"] == 1 and stored["input"]      # other data kept
-    assert c.post("/api/srs/u1/review", json={"card_id": card["id"], "grade": "meh"}).status_code == 422
-    assert c.post("/api/srs/u1/review", json={"card_id": "chunk:x:1", "grade": "good"}).status_code == 404
+    assert c.post("/api/srs/u1/review", json={"card_id": "chunk:x:1"}).status_code == 404
     flow = c.get("/api/lesson-flow/u1?language=es").json()
-    assert flow["review"]["due"] == len(UNIT.chunks) - 1
+    assert flow["review"]["due"] == len(UNIT.chunks) - 1          # card2 is due again today
+    # 2 reviews ≈ 1 min of the daily goal (Roman 2026-12-02: the warm-up is part of the session)
+    assert flow["review"]["minutes_today"] == 1 and flow["minutes_today"] == 1
 
 
 def test_api_empty_deck(client):
