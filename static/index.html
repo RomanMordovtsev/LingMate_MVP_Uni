@@ -1047,6 +1047,7 @@ async function sendFreeTalk() {
 
     botText += modelLabel(data);
     appendMessage('freeTalkBox', 'bot', botText, correctionEl);
+    showMastered('freeTalkBox', data.mastered_new);
 
     if (data.reply) {
       speak(toText(data.reply));
@@ -1134,6 +1135,7 @@ async function sendLesson() {
     }
     if (UNIT_RP && data.targets_used) renderRoleplayTargets(data.targets_used, data.targets_new || []);
     if (data.roleplay_summary) renderRoleplaySummary(data.roleplay_summary);
+    showMastered('lessonBox', data.mastered_new);
 
     // Lesson completion: lock input and show a banner so the learner clearly
     // sees the scenario is done and can start a new one.
@@ -1250,6 +1252,24 @@ function flowTeaserText(f) {
     + 'Дальше по уроку: ' + stepLabel(f, f.next_step) + ' — можно сразу, ограничения нет.';
 }
 
+// Mastery (roadmap C.4): a unit is «освоен» only on evidence from free production, not by steps.
+function showMastered(boxId, list) {
+  if (!list || !list.length) return;
+  const box = document.getElementById(boxId);
+  list.forEach(m => box.appendChild(el('div', '🎉 Тема «' + m.title_ru + '» освоена: задача выполнена, и формы урока '
+    + 'прозвучали в твоей речи без ошибок. Теперь это твоё!', 'msg bot mastered-note')));
+  box.scrollTop = box.scrollHeight;
+}
+
+function masteryLine(m) {
+  if (!m) return '';
+  if (m.status === 'mastered') return 'Освоено ✓ — формы урока звучат в твоей речи без ошибок.';
+  if (m.status === 'review') return 'Повторить: ' + m.review_ru.join('; ') + '. Одна ролевая игра — и снова ✓.';
+  if ((m.status === 'lesson_done' || m.status === 'in_progress') && m.missing_ru.length)
+    return 'Чтобы тема стала освоенной: ' + m.missing_ru.join('; ') + '.';
+  return '';
+}
+
 async function appendFlowTeaser(box) {
   const f = await fetchLessonFlow();
   const t = flowTeaserText(f);
@@ -1281,6 +1301,14 @@ function renderLessonToday(f, titles) {
     box.appendChild(el('div', 'Разминка сегодня ✓ (' + rv.reviewed_today + ' ' + cardsWord(rv.reviewed_today) + ').', 'muted'));
   }
   box.appendChild(el('div', 'Шаги: ' + f.steps.map(s => s.label_ru + STEP_MARK[s.status]).join(' → '), 'muted'));
+  const ru = f.review_unit;
+  if (ru && ru.unit !== f.unit) {
+    box.appendChild(el('div', 'Вернёмся к пройденному: «' + (titles[ru.unit] || ru.title_ru) + '» — ' + ru.reasons_ru.join('; ') + '.'));
+    const b = el('button', 'Повторить в ролевой игре', 'ghost');
+    b.type = 'button';
+    b.onclick = () => startUnitRoleplay(ru.unit);
+    box.appendChild(b);
+  }
   if (f.today.length) {
     box.appendChild(el('div', 'План на сегодня: ' + f.today.map(st => stepLabel(f, st)).join(' → ')));
     const b = el('button', f.steps.some(s => s.status !== 'todo') ? 'Продолжить урок' : 'Начать урок', 'primary');
@@ -1434,7 +1462,9 @@ function finishReview() {
 }
 
 // --- Curriculum map (roadmap C.1) --------------------------------------------
+let PROGRAM_GEN = 0;
 async function loadProgram(placement) {
+  const gen = ++PROGRAM_GEN;   // several callers can overlap: only the latest call renders
   const box = document.getElementById('programList');
   const lang = placementLang();
   const known = (placement && placement.language === lang && placement.suggested_known) || [];
@@ -1454,6 +1484,8 @@ async function loadProgram(placement) {
     done = prog.practice || {}; inputDone = prog.input || {}; rpDone = prog.roleplay || {};
   } catch (err) { console.error(err); }
   const flow = await fetchLessonFlow();
+  if (gen !== PROGRAM_GEN) return;
+  box.innerHTML = '';
   const titles = {}; data.units.forEach(u => { titles[u.id] = u.title_ru; });
   renderLessonToday(flow, titles);
   data.units.forEach((u, i) => {
@@ -1483,6 +1515,10 @@ async function loadProgram(placement) {
         'muted program-steps'));
     }
     if (flow && flow.unit === u.id) row.classList.add('program-current');
+    const mst = flow && flow.mastery ? flow.mastery[u.id] : null;
+    const mLine = masteryLine(mst);
+    if (mLine) row.appendChild(el('div', mLine, 'muted program-mastery'));
+    if (mst && (mst.status === 'mastered' || mst.status === 'review')) chip.textContent = mst.status_ru;
     const evidence = placement && placement.language === lang && placement.unit_evidence;
     const ev = evidence ? evidence[u.id] : null;
     const evText = ev === 'untested' && status !== 'позже' ? 'В тесте этой темы не было — проверим в начале урока.'

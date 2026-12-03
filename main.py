@@ -21,6 +21,7 @@ from core import lesson_input
 from core import roleplay
 from core import lesson_flow
 from core import srs
+from core import mastery
 
 from dotenv import load_dotenv
 
@@ -181,6 +182,8 @@ def chat(req: ChatRequest):
     }
     store.save_progress_note(req.user_id, progress_note)
     log_error(req.user_id, result, mode="free_talk", message=req.message, settings=settings)
+    _record_free_use(req.user_id, req.message, result, mode="free_talk")
+    result["mastered_new"] = _update_mastery(req.user_id)
 
     return result
 
@@ -235,6 +238,9 @@ def lesson_message(req: LessonMessageRequest):
     log_error(req.user_id, result, mode="lesson", message=req.message, settings=settings,
               scenario_id=lesson.get("scenario_id"))
 
+    unit_rp = roleplay.is_unit_lesson(lesson)
+    _record_free_use(req.user_id, req.message, result, mode="roleplay" if unit_rp else "lesson",
+                     only_unit=lesson.get("unit_id") if unit_rp else None)
     if roleplay.is_unit_lesson(lesson):
         # Curriculum role-play (C.3 slice 3): which of the unit's forms the learner used, no LLM.
         result["targets_new"] = roleplay.track(lesson, req.message)
@@ -242,8 +248,55 @@ def lesson_message(req: LessonMessageRequest):
         store.save_active_lesson(req.user_id, lesson)
         if result.get("should_finish"):
             result["roleplay_summary"] = _finish_roleplay(req.user_id, lesson, finished=True)
+    result["mastered_new"] = _update_mastery(req.user_id)
 
     return result
+
+
+def _contents(language: str, units) -> dict:
+    return {u.id: {"input": lesson_input.input_for(language, u.id),
+                   "practice": practice.practice_for(language, u.id),
+                   "roleplay": roleplay.roleplay_for(language, u.id)} for u in units}
+
+
+def _record_free_use(user_id: str, message: str, result: dict, *, mode: str, only_unit: str | None = None) -> None:
+    """C.4: which unit forms the learner used in free production (role-play / chat) and whether the
+    turn's correction says they were wrong. Offline fallback = unchecked (no checker). In a unit
+    role-play only that unit counts (patterns of other units overlap, e.g. «me pones» / «pones»)."""
+    settings = store.get_settings(user_id) or {}
+    language = settings.get("target_language") or "es"
+    units = {u.id: u for u in curriculum(language) if only_unit in (None, u.id)}
+    hits = mastery.hits_by_unit(message, {u: roleplay.roleplay_for(language, u) for u in units})
+    if not hits:
+        return
+    corr = result.get("correction")
+    category = corr.get("error_category") if isinstance(corr, dict) else None
+    evidence = settings.setdefault("free_use", {}).setdefault(language, {})
+    for unit_id, grammar_ids in hits.items():
+        mastery.record_use(evidence, units[unit_id], grammar_ids, category,
+                           checked=result.get("source") != "fallback", now=datetime.now(), mode=mode)
+    store.save_settings(user_id, settings)
+
+
+def _mastery_overview(user_id: str, settings: dict, language: str, units) -> dict:
+    contents = _contents(language, units)
+    steps = {u.id: lesson_flow.unit_steps(u.id, contents[u.id], settings) for u in units}
+    persistent = [p["category"] for p in summarize(store.get_errors(user_id))["persistent"]]
+    return mastery.overview(units, steps, settings, language, persistent, datetime.now())
+
+
+def _update_mastery(user_id: str) -> list:
+    """Stamp units mastered for the first time; returns [{unit, title_ru}] for the UI."""
+    settings = store.get_settings(user_id) or {}
+    language = settings.get("target_language") or "es"
+    units = curriculum(language)
+    if not units:
+        return []
+    new = mastery.stamp_new(settings, language, _mastery_overview(user_id, settings, language, units), datetime.now())
+    if new:
+        store.save_settings(user_id, settings)
+    titles = {u.id: u.title_ru for u in units}
+    return [{"unit": u, "title_ru": titles[u]} for u in new]
 
 
 def _finish_roleplay(user_id: str, lesson: dict, *, finished: bool) -> dict:
@@ -420,9 +473,7 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
     language = language or settings.get("target_language") or "es"
     settings = {**settings, "target_language": language}
     units = curriculum(language)
-    contents = {u.id: {"input": lesson_input.input_for(language, u.id),
-                       "practice": practice.practice_for(language, u.id),
-                       "roleplay": roleplay.roleplay_for(language, u.id)} for u in units}
+    contents = _contents(language, units)
     tz_offset = min(max(tz_offset, -900), 900)
     today = (datetime.now(timezone.utc) - timedelta(minutes=tz_offset)).date()
     reviews = _reviews_today(settings, language, today)
@@ -432,6 +483,9 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
     result["unit_title"] = unit.title_ru if unit else None
     cards = _srs_cards(language, settings, tz_offset)
     result["review"] = srs.summary(cards, _srs_states(settings, language), today, reviews)
+    # C.4: mastery on evidence (not steps) + one earlier unit for spiral review.
+    result["mastery"] = _mastery_overview(user_id, settings, language, units)
+    result["review_unit"] = mastery.review_suggestion(units, result["mastery"])
     return {"language": language, **result}
 
 
