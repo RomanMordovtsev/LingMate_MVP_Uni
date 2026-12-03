@@ -37,10 +37,18 @@ Roman adds new situations at the top. Each agent run: fetch the page with the No
 | EN/RU "overhaul / капитальный ремонт" → *reforma integral* (flat, system), *revisión a fondo* (car); *la reforma* = flat renovation in Spain | lexical, transfer EN/RU | overhaul 22.11 |
 | RU adverbial «первыми» agreed like an adjective (*pagar primeros* → *primero*); formal *objetos* for shopping (→ *cosas*); offering vs apologising (*perdón* not needed) | agreement / lexical, transfer RU | checkout 27.11 |
 | EN news/academic adverbs (*allegedly*) → *presuntamente / supuestamente / al parecer*; *presumir* = to boast, not *to presume* | lexical, transfer EN | allegedly 19.11 |
+| RU imperfective for a finished there-and-back action («выходил») → *salía* instead of **he salido / he bajado**; purpose after motion verbs with *a* | tense_aspect, transfer RU | rubbish 03.12 |
 
 Note: many of Roman's errors come from **English** (C1), not Russian — the transfer map must allow any language in the repertoire as `transfer_source` (multilingual-education §1, morphosyntax §7).
 
 ## Situations (newest first)
+
+### 03.12.2026 — «Я выходил выбросить мусор» (taking out the rubbish)
+- Question (no utterance → synthetic eval case `syn-aspect-ru-basura`: *salía a tirar la basura* for a finished there-and-back action → **he salido / he bajado a tirar la basura**).
+- Chunks: **He bajado a tirar la basura.** (most typical in Spain: flat, containers downstairs), *He salido a tirar la basura.*, **Estaba tirando la basura.** (why you didn't answer: *Perdón, no te he cogido el móvil, estaba tirando la basura.*), on the way out *Voy a tirar la basura. / Bajo la basura.*
+- Aspect (RU → ES): RU imperfective «выходил» (went and came back) is a **finished** action → pretérito perfecto (*he bajado*, today, Spain) / indefinido (*bajé*, yesterday); imperfecto *tiraba* only for habit; *estaba tirando* = ongoing at a moment. Purpose after motion verbs with **a**: *salir a tirar, bajar a comprar, ir a ver*.
+- Vocabulary: *la basura, la bolsa de basura, el cubo de basura, el contenedor*; *reciclar*: contenedor amarillo (plástico y latas), azul (papel), verde (vidrio), marrón (orgánico), gris (resto); **tirar** = throw away / throw / pull (doors: TIRAR = pull, EMPUJAR = push).
+- Uses: aspect contrast drills 3.8 (RU imperfective ≠ imperfecto), unit `es-a2-hoy-he-hecho` (pretérito perfecto today), relocation pack 4.3 (home, neighbours, recycling), SRS chunks.
 
 ### 27.11.2026 — Letting people go first at the supermarket checkout
 - Said: «Perdón, podéis pagar primeros. Solo tenéis 2 objetos.» (understood; meaning and politeness were there) → eval case `roman-2026-11-27-checkout`.
