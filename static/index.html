@@ -1263,8 +1263,9 @@ function showMastered(boxId, list) {
 
 function masteryLine(m) {
   if (!m) return '';
-  if (m.status === 'mastered') return 'Освоено ✓ — формы урока звучат в твоей речи без ошибок.';
-  if (m.status === 'review') return 'Повторить: ' + m.review_ru.join('; ') + '. Одна ролевая игра — и снова ✓.';
+  if (m.status === 'mastered') return 'Освоено ✓ — формы урока звучат в твоей речи без ошибок, повторы по интервалам.';
+  if (m.status === 'review') return 'Повторить: ' + m.review_ru.join('; ') + '.'
+    + (m.review_kind === 'relearn' ? ' Пройдём урок ещё раз.' : ' Скажи эти формы в ролевой игре или в чате.');
   if ((m.status === 'lesson_done' || m.status === 'in_progress') && m.missing_ru.length)
     return 'Чтобы тема стала освоенной: ' + m.missing_ru.join('; ') + '.';
   return '';
@@ -1304,9 +1305,10 @@ function renderLessonToday(f, titles) {
   const ru = f.review_unit;
   if (ru && ru.unit !== f.unit) {
     box.appendChild(el('div', 'Вернёмся к пройденному: «' + (titles[ru.unit] || ru.title_ru) + '» — ' + ru.reasons_ru.join('; ') + '.'));
-    const b = el('button', 'Повторить в ролевой игре', 'ghost');
+    const relearn = ru.kind === 'relearn';
+    const b = el('button', relearn ? 'Повторить урок' : 'Повторить в ролевой игре', 'ghost');
     b.type = 'button';
-    b.onclick = () => startUnitRoleplay(ru.unit);
+    b.onclick = () => relearn ? openStep(ru.unit, 'input') : startUnitRoleplay(ru.unit);
     box.appendChild(b);
   }
   if (f.today.length) {
