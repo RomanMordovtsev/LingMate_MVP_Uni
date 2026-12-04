@@ -202,6 +202,9 @@
     .program-unit .chip { display: inline-block; margin: 2px 0 2px 8px; vertical-align: middle; line-height: 1.2; }
     .lesson-today { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,0.035); line-height: 1.5; }
     .lesson-today button { width: auto; padding: 6px 14px; margin-top: 6px; }
+    .tutor-memory { margin: 6px 0; font-style: italic; }
+    .week-plan { margin-top: 8px; }
+    .week-plan summary { cursor: pointer; font-weight: 600; }
     .program-steps { font-size: 0.92em; }
     .program-current { background: rgba(0,0,0,0.025); }
     .program-start { border-left: 3px solid var(--accent-2); padding-left: 8px; }
@@ -1289,6 +1292,8 @@ function renderLessonToday(f, titles) {
   const head = el('div'); head.appendChild(el('b', 'Сегодня: «' + (titles[f.unit] || f.unit_title) + '»'));
   head.appendChild(document.createTextNode(' · урок ~' + f.lesson_minutes + ' мин, твоя цель — ' + f.daily_goal + ' мин в день'));
   box.appendChild(head);
+  const mem = memoryText(f.memory, titles);
+  if (mem) box.appendChild(el('div', mem, 'tutor-memory'));
   const rv = f.review || {};
   if (rv.due > 0) {
     const w = el('div', 'Разминка: ' + rv.warmup + ' ' + cardsWord(rv.warmup) + ' (~' + rv.warmup_minutes + ' мин) — повторим фразы и задания из прошлых уроков'
@@ -1329,6 +1334,68 @@ function renderLessonToday(f, titles) {
     box.appendChild(el('div', 'Остальное в уроке: ' + rest.map(st => stepLabel(f, st)).join(' → ')
       + '. Цель — это минимум на день: можно пройти всё сразу или разложить по дням.', 'muted'));
   }
+  renderWeekPlan(box, f.week, titles);
+}
+
+// --- Tutor memory + week plan (roadmap C.5): Yuji recalls the last session and proposes the week.
+// Sessions are practice days, not dates; the goal stays a minimum (Roman 2026-12-01), never guilt.
+function stepsByUnitText(steps, titles) {
+  const by = {};
+  steps.forEach(s => { (by[s.unit] = by[s.unit] || []).push(s.label_ru); });
+  return Object.keys(by).map(u => '«' + (titles[u] || u) + '» — ' + by[u].join(', ')).join('; ');
+}
+
+function sessionText(s) {
+  const parts = [];
+  if (s.steps.length) parts.push(stepsByUnitText(s.steps, MEMORY_TITLES));
+  if (s.reviews) parts.push('разминка ' + s.reviews + ' ' + cardsWord(s.reviews));
+  if (!parts.length) parts.push('разговор в чате');
+  return parts.join('; ');
+}
+
+let MEMORY_TITLES = {};
+function memoryText(m, titles) {
+  if (!m) return '';
+  MEMORY_TITLES = titles || {};
+  if (!m.study_days_total) return 'Юдзи: это наше первое занятие — начнём с короткого диалога, дальше пойдём по шагам.';
+  const out = [];
+  if (m.last) {
+    if (m.last.days_ago >= 4) out.push('Хорошо, что снова занимаемся!');
+    out.push('В прошлый раз (' + m.last.day_ru + '): ' + sessionText(m.last) + '.');
+    if (m.last.hard.length) out.push('Было трудно: ' + m.last.hard.map(h => h.label_ru).join(', ') + '.');
+  }
+  if (m.today) out.push('Сегодня уже: ' + sessionText(m.today) + '.');
+  return out.length ? 'Юдзи: ' + out.join(' ') : '';
+}
+
+function renderWeekPlan(box, w, titles) {
+  if (!w) return;
+  const d = document.createElement('details');
+  d.className = 'week-plan';
+  const fin = (w.finishes || []).map(x => '«' + (titles[x.unit] || x.title_ru) + '»');
+  const sum = document.createElement('summary');
+  sum.textContent = w.sessions.length
+    ? 'План на неделю: ' + w.sessions.length + ' ' + sessionsWord(w.sessions.length) + (fin.length ? ' · закончим ' + fin.join(', ') : '')
+    : 'План на неделю выполнен ✓';
+  d.appendChild(sum);
+  d.appendChild(el('div', 'Занятий на этой неделе: ' + w.study_days_this_week + ' из ' + w.sessions_per_week
+    + ' (1–2 дня отдыха в неделю — это нормально).', 'muted'));
+  w.sessions.forEach(s => {
+    const by = {};
+    s.items.forEach(it => { (by[it.unit] = by[it.unit] || []).push(it.label_ru); });
+    const txt = Object.keys(by).map(u => '«' + (titles[u] || u) + '»: ' + by[u].join(', ')).join('; ');
+    d.appendChild(el('div', 'Занятие ' + s.index + (s.today ? ' (сегодня)' : '') + ': ' + txt + ' (~' + s.minutes + ' мин)'));
+  });
+  if (!w.sessions.length) d.appendChild(el('div', 'Можно заниматься и дальше — ограничения нет.'));
+  else d.appendChild(el('div', 'Это план-минимум: можно идти быстрее, Юдзи подстроится.', 'muted'));
+  box.appendChild(d);
+}
+
+function sessionsWord(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'занятие';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'занятия';
+  return 'занятий';
 }
 
 // --- Warm-up review (roadmap C.3 slice 5 / 3.1): due SRS cards from earlier lessons, RU → ES recall.
