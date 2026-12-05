@@ -22,6 +22,7 @@ from core import roleplay
 from core import lesson_flow
 from core import srs
 from core import mastery
+from core import tutor_memory
 
 from dotenv import load_dotenv
 
@@ -486,6 +487,18 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
     # C.4: mastery on evidence (not steps) + one earlier unit for spiral review.
     result["mastery"] = _mastery_overview(user_id, settings, language, units)
     result["review_unit"] = mastery.review_suggestion(units, result["mastery"])
+    # C.5: Yuji remembers the last session and proposes the week's plan (derived, nothing new stored
+    # except the week's first plan snapshot for the weekly report, 5.2).
+    titles = {u.id: u.title_ru for u in units}
+    errors = store.get_errors(user_id)
+    steps = {u.id: lesson_flow.unit_steps(u.id, contents[u.id], settings) for u in units}
+    result["memory"] = tutor_memory.memory(settings, errors, language, titles, today=today, tz_offset_min=tz_offset)
+    result["week"] = tutor_memory.week_plan(
+        [u.id for u in units], steps, result["unit"], settings, errors, language, titles, today=today,
+        tz_offset_min=tz_offset, minutes_today=result["minutes_today"], review_unit=result["review_unit"])
+    raw = store.get_settings(user_id)
+    if raw and tutor_memory.snapshot(raw, language, result["week"], datetime.now().isoformat(timespec="seconds")):
+        store.save_settings(user_id, raw)
     return {"language": language, **result}
 
 
