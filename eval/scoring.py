@@ -137,6 +137,9 @@ def aggregate(scored: Iterable[Dict[str, Any]], latencies: Iterable[float] = ())
                                         len(gold_transfer_detected)),
         "transfer_source_filled": _ratio(sum(bool(s.get("predicted_transfer_source")) for s in flagged),
                                          len(flagged)),
+        # Yuji's voice (roadmap C.6): answered turns with a clear breach of docs/persona-yuji.md.
+        "tone_flagged": sum(1 for s in scored if s.get("tone_issues")),
+        "tone_flagged_rate": _ratio(sum(1 for s in scored if s.get("tone_issues")), len(scored)),
         "per_category": per_category,
         "latency_s": {
             "mean": round(statistics.mean(lat), 3) if lat else None,

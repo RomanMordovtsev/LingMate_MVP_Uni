@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional
 from .llm import LLMProvider, make_provider, make_provider_chain
 from .feedback import correction_contract, correction_diff, is_phantom_correction, normalize_correction
 from .pedagogy.l1_maps import prompt_hints, transfer_note
+from .persona import persona_prompt
 from .profile import profile_context
 
 # Transient provider errors worth one retry before falling back (docs/feedback/2026-11-05 §1).
@@ -28,8 +29,8 @@ _LONG_RETRY_S = 300.0
 _DEFAULT_QUOTA_PAUSE_S = 3600.0
 
 
-SYSTEM_FREE_TALK = """You are LingMate, an AI language tutor.
-You are not a generic assistant. You are a friendly language mentor.
+SYSTEM_FREE_TALK = """You are Yuji, the AI study buddy in LingMate, a language-learning app.
+You are not a generic assistant: you help the learner practise by talking with them.
 
 Rules:
 - The learner studies {target_language} and speaks {native_language}.
@@ -77,6 +78,19 @@ OUTPUT FORMAT:
 UNIT_FALLBACK_REPLIES = {
     "es": ["Vale, entiendo. ¿Y qué más?", "¡Perfecto! Hasta luego, ¡que vaya bien!"],
     "en": ["Okay, I see. What else?", "Perfect! See you, take care!"],
+}
+
+# Free talk without a model (no keys / provider down) for non-English targets: Yuji's voice
+# (docs/persona-yuji.md), honest that nothing is checked, varied so it does not repeat.
+FREE_TALK_FALLBACK = {
+    "es": [
+        "¡Hola! Ahora mismo estoy sin conexión con la IA, así que no puedo corregirte, "
+        "pero podemos charlar igual. ¿Qué tal tu día?",
+        "¡Qué interesante! Cuéntame un poco más, ¿vale?",
+        "Vale, te entiendo. ¿Y qué planes tienes para esta semana?",
+        "¡Me gusta! ¿Y dónde usas el español en tu día a día?",
+        "Ya veo. ¿Y eso cómo lo dirías con otras palabras?",
+    ],
 }
 
 LESSON_USER_CLOSERS = {
@@ -249,7 +263,8 @@ class LLMService:
             result["source"], result["model"] = "fallback", None
             return result
 
-        system_prompt = (SYSTEM_FREE_TALK.format(**settings) + correction_contract(settings)
+        system_prompt = (SYSTEM_FREE_TALK.format(**settings) + persona_prompt(settings)
+                         + correction_contract(settings)
                          + profile_context(settings) + prompt_hints(settings))
         user_prompt = json.dumps(
             {
@@ -284,7 +299,8 @@ class LLMService:
         system_prompt = SYSTEM_LESSON.format(
             completion_phrases=_completion_phrases_for(target_language),
             **settings,
-        ) + correction_contract(settings) + profile_context(settings) + prompt_hints(settings)
+        ) + persona_prompt(settings, mode="lesson") + correction_contract(settings) \
+            + profile_context(settings) + prompt_hints(settings)
         user_prompt = json.dumps(
             {
                 "lesson": lesson,
@@ -349,6 +365,18 @@ class LLMService:
     ) -> Dict[str, Any]:
         text = message.strip()
         lowered = text.lower()
+
+        replies = FREE_TALK_FALLBACK.get((settings or {}).get("target_language"))
+        if replies:
+            bot = [h.get("message") for h in history
+                   if h.get("sender") == "bot" and h.get("mode", "free_talk") == "free_talk"]
+            if not bot:
+                reply = replies[0]          # first turn: say honestly that nothing is checked
+            else:
+                rest = replies[1:]
+                i = (len(bot) + len(text)) % len(rest)
+                reply = rest[i] if rest[i] != bot[-1] else rest[(i + 1) % len(rest)]
+            return {"reply": reply, "correction": None, "vocab": [], "encouragement": ""}
 
         name_match = re.search(r"\bmy name is ([a-zA-Zа-яА-Я\-]+)\b", lowered)
         if name_match:
