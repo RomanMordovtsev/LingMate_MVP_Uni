@@ -50,6 +50,7 @@ from typing import Any, Dict, Iterable, List, Optional
 from core.checkers.languagetool import CheckerError, LanguageToolChecker, combine
 from core.llm.base import LLMProvider
 from core.llm_service import LLMService
+from core.persona import turn_tone_issues
 from eval.scoring import aggregate, score_case
 
 ROOT = Path(__file__).resolve().parent
@@ -193,7 +194,9 @@ def run(cases: List[Dict[str, Any]], provider: LLMProvider, *, retry_delay: floa
         failed = error is not None or (expect_model and out.get("source") == "fallback")
         row = score_case(case, out.get("correction"))
         row.update({"latency_s": round(elapsed, 3), "source": out.get("source"),
-                    "provider_failed": failed, "correction": out.get("correction")})
+                    "provider_failed": failed, "correction": out.get("correction"),
+                    # Yuji's voice (roadmap C.6): rule-based, only clear breaches of the guide.
+                    "tone_issues": [] if failed else turn_tone_issues(out)})
         if error:
             row["error"] = error
         if precheck is not None:
@@ -225,6 +228,12 @@ def run(cases: List[Dict[str, Any]], provider: LLMProvider, *, retry_delay: floa
 
 def _pct(x: Optional[float]) -> str:
     return "—" if x is None else f"{x * 100:.0f}%"
+
+
+def _tone(s: Dict[str, Any]) -> str:
+    if s.get("tone_flagged") is None:
+        return "—"
+    return f"{s['tone_flagged']} turns ({_pct(s.get('tone_flagged_rate'))})"
 
 
 def to_markdown(report: Dict[str, Any]) -> str:
@@ -260,6 +269,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"| Transfer source right | {_pct(s['transfer_accuracy'])} |",
         f"| Transfer flagged (gold transfer, detected) | {_pct(s['transfer_flagged_rate'])} |",
         f"| transfer_source filled when flagged | {_pct(s['transfer_source_filled'])} |",
+        f"| Tone issues (Yuji guide, C.6) | {_tone(s)} |",
         f"| Latency mean / median / max, s | {s['latency_s']['mean']} / {s['latency_s']['median']} / {s['latency_s']['max']} |",
         "", "## Per category", "", "| Category | P | R | tp | fp | fn |", "|---|---|---|---|---|---|",
     ]
@@ -273,6 +283,11 @@ def to_markdown(report: Dict[str, Any]) -> str:
             c = r.get("correction") or {}
             got = f"{c.get('original', '')} → {c.get('corrected', '')} [{c.get('error_category')}]" if c else "no correction"
             lines.append(f"- `{r['id']}` gold {r['gold_categories'] or 'none'}: {got}")
+    toned = [r for r in report["cases"] if r.get("tone_issues")]
+    if toned:
+        lines += ["", "## Tone issues (docs/persona-yuji.md)", ""]
+        lines += [f"- `{r['id']}`: " + ", ".join(f"{i['kind']} «{i['match']}»" for i in r["tone_issues"])
+                  for r in toned]
     failed = [r for r in report["cases"] if r.get("provider_failed")]
     if failed:
         lines += ["", "## Provider failures (not scored)", ""]
