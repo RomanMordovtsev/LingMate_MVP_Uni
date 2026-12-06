@@ -65,6 +65,9 @@ Pedagogy: `docs/research/` (morphosyntax.md, sla.md, syllabus-design.md, multili
 - [ ] **4.8 "Do it in real life" missions.** After a scenario, suggest a real-world mini-task (ask at the pharmacy, read a sign, greet a neighbour), then a short debrief chat. (multilingual-education §3)
 - [ ] **4.9 Intercultural notes** in scenarios (how things are done in Spain / Basque Country) with one reflection question. (multilingual-education §2)
 - [ ] **4.10 Speech-act lessons + pragmatic feedback.** Requests, refusals, apologies, suggestions/advice, compliments, disagreement: each with a small strategy set (head act + 3–5 modifiers), scenarios tagged with social distance / power / imposition, L1→L2 comparison → ranking task (auto-checked) → role-play → feedback on strategy and register ("you refused without thanks or a reason"), learner may choose how formal to sound. Adds a pragmatic layer to the RU→ES transfer map and a small pragmatic rubric to the eval. (pragmatics §3–8)
+- [ ] **4.11 Basque layer for the Vitoria-Gasteiz pack.** Signage and forms (*Udala*, *irteera*), greetings/thanks, what model D / *ikastola* mean; Spanish stays the target, Basque shown as a respected local language. (multilingual-education §11)
+- [ ] **4.12 Varieties are not errors.** Forms from other Spanish varieties (*ustedes* for *vosotros*, *seseo*, *carro*, *celular*) are accepted; at most a note "in Spain people usually say …" when the goal is Spain. Add eval cases. (multilingual-education §13)
+- [ ] **4.13 Code-switching eval cases.** Add mixed ES+RU / ES+EN learner turns and noisy ASR transcripts to the eval set; score that Yuji continues the conversation and does not "correct" the switch itself. (multilingual-education §12)
 
 ## Phase 5 — Measuring progress
 - [ ] **5.1 CEFR can-do tracker** (CEFR CV 2020 descriptors) with evidence from completed tasks. (syllabus-design §8, sla §3)

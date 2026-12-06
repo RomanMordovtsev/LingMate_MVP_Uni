@@ -1,6 +1,6 @@
 {
  "root": "D:\\Downloads\\Обучение",
- "note": "Files already distilled into docs/research (state 2026-11-29). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments.",
+ "note": "Files already distilled into docs/research (state 2026-12-06). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments.",
  "processed": [
   {
    "path": "Morphosyntax/Assignments/Assignment_1_The_Acquisition_of_Morphosyntax.docx",
@@ -352,11 +352,11 @@
   },
   {
    "path": "Multilingual Education/Материалы/03 Multilingual Education.pptx",
-   "size": 1506538
+   "size": 1598846
   },
   {
    "path": "Multilingual Education/Материалы/04 Foreign language learning.pptx",
-   "size": 1535864
+   "size": 1551755
   },
   {
    "path": "Multilingual Education/Материалы/09 Puebla, Fievet, Tsopanidi and Clahsen (2022).pdf",
@@ -1053,6 +1053,26 @@
   {
    "path": "Semantic Analysis/Transcripts/Sex_determination_More_complicated_than_you_thought.docx",
    "size": 16100
+  },
+  {
+   "path": "Multilingual Education/Материалы/05 The classroom as a multicultural space.pptx",
+   "size": 3623322
+  },
+  {
+   "path": "Multilingual Education/Материалы/06 Multilingualism and Sustainability.pptx",
+   "size": 1388727
+  },
+  {
+   "path": "Multilingual Education/Материалы/07 Multilingualism in the 21st century - the role of technology.pptx",
+   "size": 2375151
+  },
+  {
+   "path": "Multilingual Education/Материалы/Measurement of use of Basque in the street (Soziolinguistika Klusterra).pdf",
+   "size": 17095925
+  },
+  {
+   "path": "Multilingual Education/Материалы/PRINCIPIO Y RECOMENDACIONES USO IA_EHU.pdf",
+   "size": 570342
   }
  ],
  "excluded": [
@@ -1083,6 +1103,11 @@
    "path": "Research Methods/Материалы/Presentation/Diary_Study_Review_fixed.pptx",
    "size": 7340060,
    "reason": "Roman's own presentation"
+  },
+  {
+   "path": "Pragmatics/Saying No (for Google Drive).zip",
+   "size": 12628744,
+   "reason": "Roman's own project (refusal simulator), zipped copy"
   }
  ]
 }
