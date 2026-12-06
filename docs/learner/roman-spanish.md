@@ -39,9 +39,16 @@ Roman adds new situations at the top. Each agent run: fetch the page with the No
 | EN news/academic adverbs (*allegedly*) → *presuntamente / supuestamente / al parecer*; *presumir* = to boast, not *to presume* | lexical, transfer EN | allegedly 19.11 |
 | RU imperfective for a finished there-and-back action («выходил») → *salía* instead of **he salido / he bajado**; purpose after motion verbs with *a* | tense_aspect, transfer RU | rubbish 03.12 |
 
+Note (2026-12-05): not every error is transfer. *El matemática* — Russian «математика» is feminine too, so this is an intralingual slip, not Russian influence; word order Russian shares with English («абсолютно не интересные») is not English-only. The app now tags «влияние …» only with evidence (`core/pedagogy/transfer_check.py`).
+
 Note: many of Roman's errors come from **English** (C1), not Russian — the transfer map must allow any language in the repertoire as `transfer_source` (multilingual-education §1, morphosyntax §7).
 
 ## Situations (newest first)
+
+### 05.12.2026 — Free talk about his classes (manual app test, docs/feedback/2026-12-05)
+- Said: *El matematica…* → **La matemática / Las matemáticas** (gender + accent; not RU transfer: «математика» is feminine). *De cosas que son absolutamente no interesantes* → **de cosas que no son nada interesantes** (no … nada; RU «абсолютно не» order, also EN).
+- Eval cases `roman-2026-12-05-matematica`, `roman-2026-12-05-boring`.
+- Uses: unit `es-a2-como-esta` (adjectives), chunk *no es nada interesante / no me gusta nada*, SRS.
 
 ### 03.12.2026 — «Я выходил выбросить мусор» (taking out the rubbish)
 - Question (no utterance → synthetic eval case `syn-aspect-ru-basura`: *salía a tirar la basura* for a finished there-and-back action → **he salido / he bajado a tirar la basura**).
