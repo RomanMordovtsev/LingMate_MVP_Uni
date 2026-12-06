@@ -51,7 +51,7 @@ def test_full_object_kept():
            "error_category": "lexical", "cf_type": "explicit", "is_transfer": True,
            "transfer_source": "EN", "explanation": "«línea» — калька с английского line."}
     c = normalize_correction(raw)
-    assert c == {**raw, "transfer_source": "en"}
+    assert c == {**raw, "transfer_source": "en", "transfer_evidence": None}
 
 
 def test_legacy_string_becomes_explanation():

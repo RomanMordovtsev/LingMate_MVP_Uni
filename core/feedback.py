@@ -44,6 +44,7 @@ CORRECTION_CONTRACT = """CORRECTION (structured; feedback only about the learner
     "cf_type": one of {cf_types},
     "is_transfer": true if the error likely comes from another language the learner knows,
     "transfer_source": language code of that language (e.g. "en", "ru", "it") or null,
+    "transfer_evidence": "<the words in that language the error copies, e.g. \"apply\" for aplicar>" or null,
     "explanation": "<one short sentence in {native_language}>"}}
 - If is_transfer is true, transfer_source is REQUIRED: the code of the learner's language the error comes from (e.g. "en" for an English calque, "ru" for a missing article).
 - Missing accents (á é í ó ú ñ) and missing ¿ ¡ count as spelling_accent errors.
@@ -110,6 +111,7 @@ def normalize_correction(raw: Any) -> Optional[Dict[str, Any]]:
         "cf_type": cf_type if cf_type in CF_TYPES else "recast",
         "is_transfer": is_transfer,
         "transfer_source": source if is_transfer else None,
+        "transfer_evidence": _clean(raw.get("transfer_evidence")) or None if is_transfer else None,
         "explanation": explanation,
     }
 

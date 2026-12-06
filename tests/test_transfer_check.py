@@ -36,16 +36,36 @@ def test_word_order_shared_with_russian_goes_to_russian_not_english():
     assert r["is_transfer"] is False and r["transfer_check"]["reason"] == "no_rule"
 
 
-def test_map_confirms_and_lexical_without_rule_is_unverified():
+def test_lexical_needs_a_map_rule_or_a_copied_form():
     r = verify_transfer(_corr("la línea", "la cola", "lexical", "en"), ROMAN)
     assert r["transfer_check"]["status"] == "confirmed" and r["transfer_source"] == "en"
-    r = verify_transfer(_corr("aplicar al trabajo", "solicitar el trabajo", "lexical", "en"), ROMAN)
-    assert r["transfer_check"]["status"] == "unverified" and r["transfer_source"] == "en"
+    # not in the map: confirmed only when the learner's word has the form of the named source word
+    c = dict(_corr("asistir a mi amigo", "ayudar a mi amigo", "lexical", "en"), transfer_evidence="assist my friend")
+    r = verify_transfer(c, ROMAN)
+    assert r["transfer_check"]["basis"] == "form" and r["transfer_source"] == "en"
+    # no evidence, or evidence that does not match the learner's words → no tag (Roman 2026-12-06: no «maybe»)
+    assert verify_transfer(_corr("asistir a mi amigo", "ayudar a mi amigo", "lexical", "en"), ROMAN)["is_transfer"] is False
+    c = dict(_corr("tomar una decisión rápida", "decidir rápido", "lexical", "en"), transfer_evidence="quick")
+    assert verify_transfer(c, ROMAN)["is_transfer"] is False
+    # Russian: a cognate calque is confirmed by transliteration, a literal translation is not
+    c = dict(_corr("una reparación capital", "una reforma integral", "lexical", "ru"), transfer_evidence="капитальный ремонт")
+    assert verify_transfer(c, ROMAN)["transfer_check"]["basis"] == "form"
+    c = dict(_corr("dar un examen", "hacer un examen", "lexical", "ru"), transfer_evidence="сдавать экзамен")
+    assert verify_transfer(c, ROMAN)["is_transfer"] is False
     # a language the learner does not know (profile says so) cannot be the source
-    r = verify_transfer(_corr("aplicar al trabajo", "solicitar el trabajo", "lexical", "de"), ROMAN)
+    c = dict(_corr("aplicar al trabajo", "solicitar el trabajo", "lexical", "de"), transfer_evidence="applizieren")
+    r = verify_transfer(c, ROMAN)
     assert r["is_transfer"] is False and r["transfer_check"]["reason"] == "unknown_language"
     # no language profile yet: the claim is checked against the maps, not rejected outright
     assert verify_transfer(_corr("la línea", "la cola", "lexical", "en"), RU_ONLY)["transfer_source"] == "en"
+
+
+def test_evidence_kept_by_normaliser():
+    from core.feedback import normalize_correction
+    c = normalize_correction({"original": "aplicar", "corrected": "solicitar", "error_category": "lexical",
+                              "is_transfer": True, "transfer_source": "en", "transfer_evidence": "apply"})
+    assert c["transfer_evidence"] == "apply"
+    assert normalize_correction({"corrected": "x", "transfer_evidence": "apply"})["transfer_evidence"] is None
 
 
 def test_untouched_when_no_transfer_claimed():

@@ -13,14 +13,17 @@ shown only with evidence:
   gender in a known language → confirmed from that language.
 - every category: a rule of the transfer map (``core/pedagogy/l1_maps``) matches the
   correction (word markers, or a category-level contrast from the L1).
-- ``lexical`` without a map rule: calques and false friends are cross-linguistic by
-  nature but the map cannot list them all → kept as *unverified* («возможно, влияние…»).
-- otherwise the flag is removed (``is_transfer`` false, no source).
+- ``lexical`` without a map rule: the model must name the source-language words the error
+  copies (``transfer_evidence``); a false friend is confirmed when the learner's word has
+  their form (apply → *aplicar*). Roman 2026-12-06: always check, no «maybe» tags.
+- otherwise the flag is removed (``is_transfer`` false, no source); for gender the UI says
+  why («не из-за русского: род тот же»).
 
 The result is recorded in ``correction["transfer_check"]``:
-``{"status": "confirmed" | "unverified" | "rejected", "basis", "claimed", ...}``.
+``{"status": "confirmed" | "rejected", "basis", "claimed", ...}``.
 Pure, no I/O.
 """
+import difflib
 import re
 from typing import Any, Dict, List, Optional
 
@@ -126,6 +129,34 @@ def _gender_noun(original: str, corrected: str) -> Optional[str]:
     return found[0] if len(set(found)) == 1 else None
 
 
+_CYR = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+                ["a", "b", "v", "g", "d", "e", "e", "zh", "z", "i", "i", "k", "l", "m", "n", "o", "p", "r", "s",
+                 "t", "u", "f", "kh", "ts", "ch", "sh", "sch", "", "y", "", "e", "yu", "ya"]))
+
+
+def _shape(word: str) -> str:
+    """Spelling-neutral form for comparing words across languages (капитальный ~ capital)."""
+    w = "".join(_CYR.get(ch, ch) for ch in word)
+    for a, b in (("qu", "k"), ("c", "k"), ("x", "ks"), ("z", "s"), ("v", "b"), ("y", "i"), ("j", "i")):
+        w = w.replace(a, b)
+    return w
+
+
+def _looks_copied(evidence: str, original: str, corrected: str) -> bool:
+    """A word the correction replaced looks like a word of the named source language
+    (apply → *aplicar*, line → *línea*, капитальный → *capital*). Only the replaced words
+    count; a literal translation with different words (сдавать → *dar*) cannot be confirmed."""
+    ev = [_shape(w) for w in re.findall(r"[a-zа-яё]+", l1_maps.fold(evidence))]
+    kept = set(_WORD.findall(l1_maps.fold(corrected)))
+    changed = [_shape(w) for w in _WORD.findall(l1_maps.fold(original)) if w not in kept]
+    for a in (w for w in ev if len(w) >= 4):
+        for b in (w for w in changed if len(w) >= 4):
+            prefix = next((i for i in range(min(len(a), len(b)), 0, -1) if a[:i] == b[:i]), 0)
+            if prefix >= 4 or difflib.SequenceMatcher(None, a, b).ratio() >= 0.6:
+                return True
+    return False
+
+
 def _set(correction: Dict[str, Any], source: Optional[str], check: Dict[str, Any]) -> Dict[str, Any]:
     out = dict(correction)
     out["is_transfer"] = bool(source)
@@ -170,7 +201,10 @@ def verify_transfer(correction: Optional[Dict[str, Any]],
     if rule is not None:
         return _set(correction, rule.source, {"status": "confirmed", "basis": "map",
                                               "claimed": claimed, "rule_id": rule.id})
-    if category == "lexical" and claimed in known:
-        return _set(correction, claimed, {"status": "unverified", "basis": "model", "claimed": claimed})
+    evidence = str(correction.get("transfer_evidence") or "")
+    if category == "lexical" and claimed in known and _looks_copied(evidence, correction.get("original", ""), correction.get("corrected", "")):
+        # false friend / cognate: the learner's word has the form of the source-language word
+        return _set(correction, claimed, {"status": "confirmed", "basis": "form",
+                                          "claimed": claimed, "evidence": evidence})
     return _set(correction, None, {"status": "rejected", "basis": "map", "claimed": claimed,
                                    "reason": "no_rule" if claimed in known else "unknown_language"})

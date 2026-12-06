@@ -837,13 +837,16 @@ function transferLines(c) {
   return out;
 }
 
-// «влияние X» only when the server confirmed it (docs/feedback/2026-12-05 §1):
-// a calque the transfer map does not list is shown as «возможно, …».
+// Transfer is always checked on the server (docs/feedback/2026-12-05 §1, Roman 2026-12-06):
+// «влияние X» only when confirmed; when the check shows the L1 has the same gender, say so.
 function transferTag(c) {
-  if (!c || !c.is_transfer || !c.transfer_source) return '';
-  const lang = LANG_RU[c.transfer_source] || c.transfer_source;
-  const unverified = c.transfer_check && c.transfer_check.status === 'unverified';
-  return (unverified ? 'возможно, влияние ' : 'влияние ') + lang;
+  if (!c) return '';
+  const chk = c.transfer_check || {};
+  if (c.is_transfer && c.transfer_source && chk.status !== 'unverified')
+    return 'влияние ' + (LANG_RU[c.transfer_source] || c.transfer_source);
+  if (chk.status === 'rejected' && chk.reason === 'same_gender' && chk.claimed && LANG_RU[chk.claimed])
+    return 'не из-за ' + LANG_RU[chk.claimed] + ': там такой же род';
+  return '';
 }
 
 function formatCorrection(c) {
