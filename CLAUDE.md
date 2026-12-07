@@ -42,6 +42,8 @@ Ask (in the report and PR, and mark the roadmap item `[?]`) instead of guessing 
 - pedagogy in `docs/research/` is ambiguous for the feature;
 - something needs live testing with a real LLM or Roman's own judgement as a learner.
 
+Don't ask Roman about the **order or CEFR level of curriculum units and grammar points** (Roman 2026-12-07): decide it yourself from the PCIC (Instituto Cervantes), standard ELE textbooks (e.g. Aula Internacional, Frecuencias, Prisma) or developmental stages (`docs/research/`: morphosyntax §10, sla §9), cite what you used in the PR and in `curriculum/es/SOURCES.md`, and say in the report what you chose.
+
 ## Report format (final message of every run)
 Write it in Russian, short:
 - **Сделано:** 1–3 bullets + PR link
