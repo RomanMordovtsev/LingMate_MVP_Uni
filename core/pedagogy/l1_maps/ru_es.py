@@ -64,6 +64,16 @@ RULES = (
         corrected_markers=(r"\bno\b.*\b(nada|ningun\w*)\b",),
     ),
     TransferRule(
+        "ru_es.salfetki", _S, _T, "lexical", "«салфетки» → servilletas / pañuelos / toallitas",
+        "влажные салфетки, бумажная салфетка (для носа)", "las toallitas (húmedas), un pañuelo (de papel)",
+        {"ru": "Русское «салфетка» — одно слово на всё; в испанском разные: la servilleta — столовая, "
+               "el pañuelo (de papel) — для носа, las toallitas (húmedas) — влажные, el papel de cocina — "
+               "бумажные полотенца.",
+         "en": "Russian 'salfetka' covers several Spanish words: servilleta (table napkin), pañuelo "
+               "(tissue), toallitas (wet wipes)."},
+        original_markers=(r"\bservilletas?\s+(humedas?|mojadas?|de papel para)\b",),
+    ),
+    TransferRule(
         "ru_es.pensar_en", _S, _T, "preposition", "думать о → pensar en",
         "Я думаю о тебе", "Pienso en ti",
         {"ru": "«Думать о ком-то» — pensar en (не de/sobre): Pienso en ti. "
@@ -100,7 +110,8 @@ RULES = (
         "ru_es.aspect", _S, _T, "tense_aspect", "Вид глагола ≠ pretérito / imperfecto",
         "Я читал книгу (долго) / Я прочитал книгу", "Leía un libro / Leí el libro",
         {"ru": "Похоже на совершенный/несовершенный вид, но не 1:1: imperfecto — фон, привычка, описание "
-               "в прошлом; indefinido — законченное событие, даже долгое (Viví dos años en Madrid).",
+               "в прошлом; indefinido — законченное событие, даже долгое (Viví dos años en Madrid). "
+               "«Ходил, выходил» в смысле «сходил и вернулся» — тоже законченное: fui, he bajado (не iba, bajaba).",
          "en": "Like Russian aspect but not 1:1: imperfecto = background/habit; indefinido = completed event."},
         "Russian aspect does not map 1:1 onto pretérito indefinido vs imperfecto.",
     ),

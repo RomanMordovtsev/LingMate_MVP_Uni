@@ -117,10 +117,21 @@ items:
      source: "PCIC B1 Gramática: esperar + infinitivo (mismo sujeto)",
      stem: "Ahorro dinero porque espero ___ un coche este año.",
      options: ["que compro", "comprar", "comprando", "de comprar"], answer: "comprar"}
-  - {id: b1-mientras-imperfecto, level: B1, category: tense_aspect, topic_ru: "imperfecto vs indefinido (фон и событие)",
+  - {id: b1-mientras-imperfecto, level: B1, category: tense_aspect, grammar: imperfecto_fondo,
+     topic_ru: "imperfecto vs indefinido (фон и событие)",
      source: "PCIC B1 Gramática: contraste imperfecto / indefinido (acción en desarrollo interrumpida)",
      stem: "Mientras ___ la cena, sonó el teléfono.", options: ["preparé", "he preparado", "preparaba", "prepararé"],
      answer: "preparaba"}
+  - {id: b1-indefinido-ida, level: B1, category: tense_aspect, grammar: ida_y_vuelta,
+     topic_ru: "indefinido: съездил и вернулся (не imperfecto)",
+     source: "PCIC B1 Gramática: contraste imperfecto / indefinido (acción terminada frente a acción habitual)",
+     stem: "El verano pasado ___ a Portugal una semana con unos amigos.",
+     options: ["iba", "fui", "voy", "iré"], answer: "fui"}
+  - {id: b1-imperfecto-infancia, level: B1, category: tense_aspect, grammar: imperfecto_habito,
+     topic_ru: "imperfecto: привычка в прошлом",
+     source: "PCIC B1 Gramática: contraste imperfecto / indefinido (acción habitual en el pasado)",
+     stem: "Cuando era pequeña, mi abuela me ___ cuentos todas las noches.",
+     options: ["leyó", "leía", "ha leído", "lee"], answer: "leía"}
   - {id: b1-ser-evento, level: B1, category: ser_estar, topic_ru: "ser для событий (где проходит)",
      source: "PCIC B1 Gramática: ser para localizar eventos",
      stem: "La fiesta ___ en casa de Ana, en el centro.", options: ["está", "es", "hay", "tiene"], answer: "es"}

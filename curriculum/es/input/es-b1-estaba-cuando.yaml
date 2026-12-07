@@ -1,0 +1,70 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-b1-estaba-cuando
+setting_ru: "Твоя соседка по квартире Lucía звонила в дверь (забыла ключи), а ты не открыл. Наконец ты открываешь ей — на tú."
+lines:
+  - who: Lucía
+    es: "¡Por fin! Te he llamado al timbre tres veces."
+    ru: "Наконец-то! Я звонила в дверь три раза."
+  - who: Tú
+    es: "Perdona, no te he oído, he bajado a tirar la basura."
+    ru: "Извини, не услышал тебя, я спускался выбросить мусор."
+    notice: [{text: "he bajado", grammar: ida_y_vuelta}]
+  - who: Lucía
+    es: "¿Otra vez? Anoche tampoco cogiste el móvil. ¿Qué estabas haciendo?"
+    ru: "Опять? Вчера вечером ты тоже не взял трубку. Что ты делал?"
+    notice: [{text: "estabas haciendo", grammar: imperfecto_fondo}]
+  - who: Tú
+    es: "Estaba tirando la basura cuando me llamaste."
+    ru: "Я как раз выбрасывал мусор, когда ты позвонила."
+    notice: [{text: "Estaba tirando", grammar: imperfecto_fondo}, {text: "llamaste", grammar: imperfecto_fondo}]
+  - who: Lucía
+    es: "Ya. Y anoche, cuando llegué, la puerta del portal estaba abierta."
+    ru: "Понятно. А вчера, когда я пришла, дверь подъезда была открыта."
+    notice: [{text: "llegué", grammar: imperfecto_fondo}, {text: "estaba abierta", grammar: imperfecto_fondo}]
+  - who: Tú
+    es: "Sí, el vecino del tercero estaba sacando unas cajas."
+    ru: "Да, сосед с третьего как раз выносил какие-то коробки."
+    notice: [{text: "estaba sacando", grammar: imperfecto_fondo}]
+  - who: Lucía
+    es: "¿Y el sábado por la tarde? Tampoco estabas."
+    ru: "А в субботу вечером? Тебя тоже не было."
+  - who: Tú
+    es: "El sábado fui al gimnasio y volví a las nueve."
+    ru: "В субботу я ходил в спортзал и вернулся в девять."
+    notice: [{text: "fui", grammar: ida_y_vuelta}]
+  - who: Lucía
+    es: "Antes ibas por las mañanas, ¿no?"
+    ru: "Раньше ты ходил по утрам, да?"
+    notice: [{text: "ibas", grammar: imperfecto_habito}]
+  - who: Tú
+    es: "Sí, antes lo hacía todos los días, pero ahora tengo clase."
+    ru: "Да, раньше я ходил каждый день, но сейчас у меня занятия."
+    notice: [{text: "hacía", grammar: imperfecto_habito}]
+  - who: Lucía
+    es: "Bueno, la próxima vez llevo las llaves. ¡Y mañana te toca a ti la basura!"
+    ru: "Ну, в следующий раз возьму ключи. И завтра мусор выносишь ты!"
+questions:
+  - id: estaba-in-meaning
+    focus: meaning
+    question_ru: "Почему ты сегодня не открыл Lucía?"
+    options: ["Спускался выбросить мусор", "Был в спортзале", "Спал"]
+    answer: "Спускался выбросить мусор"
+    explain_ru: "«He bajado a tirar la basura» — спускался выбросить мусор (и уже вернулся). В спортзал он ходил в субботу."
+  - id: estaba-in-fondo
+    focus: form
+    grammar: imperfecto_fondo
+    question_ru: "Почему «estaba tirando», но «me llamaste»?"
+    options: ["estaba tirando — процесс в тот момент, llamaste — событие, которое его прервало", "Обе формы значат одно и то же", "llamaste — потому что на tú"]
+    answer: "estaba tirando — процесс в тот момент, llamaste — событие, которое его прервало"
+    explain_ru: "Фон → estaba + gerundio / imperfecto (estaba tirando, estaba abierta); событие посреди фона → indefinido (llamaste, llegué)."
+  - id: estaba-in-ida
+    focus: form
+    grammar: ida_y_vuelta
+    question_ru: "По-русски «я спускался выбросить мусор», «я ходил в спортзал» — несовершенный вид. Почему по-испански he bajado и fui?"
+    options: ["Он сходил и вернулся — действие закончено", "Потому что это привычка", "Так говорят только в Латинской Америке"]
+    answer: "Он сходил и вернулся — действие закончено"
+    explain_ru: "«Ходил, выходил» в смысле «сходил и вернулся» — законченное действие: he bajado (сегодня), fui (в субботу, вчера). Imperfecto ibas — только про привычку: antes ibas por las mañanas."
+transfer:
+  imperfecto_fondo: [ru_es.aspect, it_es.imperfetto]
+  ida_y_vuelta: [ru_es.aspect]
+  imperfecto_habito: [ru_es.aspect, it_es.imperfetto]

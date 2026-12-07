@@ -1,0 +1,62 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-b1-estaba-cuando
+exercises:
+  - id: estaba-preparando
+    kind: gap
+    grammar: imperfecto_fondo
+    instruction_ru: "Объясни, почему не ответил на звонок: ты как раз готовил ужин (preparar, yo)."
+    prompt: "No te contesté porque ___ la cena."
+    answers: ["estaba preparando", "preparaba"]
+    hint_ru: "Процесс в тот момент → estar в imperfecto + gerundio (-ando)."
+    explain_ru: "Фон, который шёл в момент звонка → estaba preparando (или preparaba). Сам звонок был бы indefinido: llamaste."
+  - id: estaba-sono
+    kind: choose
+    grammar: imperfecto_fondo
+    instruction_ru: "Что прервало процесс?"
+    prompt: "Anoche estaba tirando la basura cuando ___ el timbre."
+    options: ["sonó", "sonaba", "ha sonado"]
+    answers: ["sonó"]
+    hint_ru: "Звонок в дверь — одно событие, которое случилось посреди процесса."
+    explain_ru: "Процесс (фон) — estaba tirando; событие, которое его прервало, — indefinido: sonó (anoche — день закончился; про сегодня в Испании сказали бы ha sonado)."
+  - id: estaba-he-bajado
+    kind: choose
+    grammar: ida_y_vuelta
+    instruction_ru: "Сосед по квартире звонил в дверь минуту назад. Ты спускался к контейнерам и уже вернулся."
+    prompt: "Perdona, no te he oído, ___ a tirar la basura."
+    options: ["he bajado", "bajaba", "bajo"]
+    answers: ["he bajado"]
+    hint_ru: "Русское «спускался» здесь = сходил и вернулся, только что: законченное действие."
+    explain_ru: "Сходил и вернулся сегодня → pretérito perfecto: he bajado. Bajaba — «спускался (как раз в тот момент)» или «обычно спускался»."
+  - id: estaba-sali
+    kind: gap
+    grammar: ida_y_vuelta
+    instruction_ru: "Вчера ты выходил за хлебом и сразу вернулся (salir, yo)."
+    prompt: "Ayer ___ a comprar pan y volví enseguida."
+    answers: ["salí"]
+    hint_ru: "Вчера, сходил и вернулся → законченное действие, у yo ударение на окончании."
+    explain_ru: "Ayer + законченная прогулка туда и обратно → indefinido: salí (не salía, хотя по-русски «выходил»)."
+  - id: estaba-bajaba-nino
+    kind: choose
+    grammar: imperfecto_habito
+    instruction_ru: "Расскажи, что ты обычно делал в детстве."
+    prompt: "De niño siempre ___ la basura con mi padre."
+    options: ["bajaba", "bajé", "he bajado"]
+    answers: ["bajaba"]
+    hint_ru: "De niño, siempre — привычка, много раз."
+    explain_ru: "Привычка в прошлом → imperfecto: bajaba. Один конкретный раз был бы bajé."
+  - id: estaba-antes-vivia
+    kind: transform
+    grammar: imperfecto_habito
+    instruction_ru: "Скажи, что раньше было так же: начни с «Antes…»."
+    prompt: "Ahora vivo en el centro."
+    answers: ["Antes vivía en el centro."]
+    hint_ru: "Как было раньше (описание, а не событие) → imperfecto, окончание -ía."
+    explain_ru: "Antes + описание прошлого → imperfecto: vivía."
+  - id: estaba-order
+    kind: order
+    grammar: imperfecto_fondo
+    instruction_ru: "Собери фразу."
+    prompt: "Я как раз выбрасывал мусор, когда ты позвонил."
+    answers: ["Estaba tirando la basura cuando me llamaste."]
+    hint_ru: "Начни с процесса: estar в imperfecto + gerundio, потом cuando + событие."
+    explain_ru: "Estaba tirando… (фон) cuando me llamaste (событие, indefinido)."

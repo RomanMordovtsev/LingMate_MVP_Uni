@@ -185,9 +185,12 @@ def grammar_cards(inp: InputSet, unit: Unit, settings: Optional[dict] = None) ->
     learner knows (only rules whose source language is in their repertoire), note in their L1."""
     langs = repertoire(settings)
     native = langs[0] if langs else "ru"
-    cards = []
+    cards, shown = [], set()
     for g in unit.grammar:
-        rules = [ALL_RULES[r] for r in inp.transfer.get(g.id, []) if ALL_RULES[r].source in langs]
+        # a contrast shared by several grammar points is shown once, on the first card
+        rules = [ALL_RULES[r] for r in inp.transfer.get(g.id, [])
+                 if ALL_RULES[r].source in langs and r not in shown]
+        shown.update(r.id for r in rules)
         rules.sort(key=lambda r: langs.index(r.source))
         cards.append({"id": g.id, "label_ru": g.label_ru, "tip_ru": g.tip_ru, "examples": g.examples,
                       "transfer": [_as_dict(r, native) for r in rules]})

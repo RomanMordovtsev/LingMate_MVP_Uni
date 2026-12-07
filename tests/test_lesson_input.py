@@ -124,3 +124,11 @@ def test_api_flow(client):
     assert client.get("/api/curriculum/es/units/es-a2-no-such/input").status_code == 404
     # comprehension answers never reach the error log
     assert store.get_errors("u1") == []
+
+
+def test_shared_contrast_is_shown_once():
+    """es-b1-estaba-cuando links ru_es.aspect to all three grammar points: one card, not three."""
+    unit = get_unit("es", "es-b1-estaba-cuando")
+    cards = grammar_cards(input_for("es", unit.id), unit, {"native_language": "ru", "target_language": "es"})
+    ids = [t["rule_id"] for c in cards for t in c["transfer"]]
+    assert ids.count("ru_es.aspect") == 1 and len(ids) == len(set(ids))
