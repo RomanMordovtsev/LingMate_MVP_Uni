@@ -15,8 +15,10 @@ import time
 from typing import Any, Dict, List, Optional
 
 from .llm import LLMProvider, make_provider, make_provider_chain
-from .feedback import correction_contract, correction_diff, is_phantom_correction, normalize_correction
+from .feedback import (correction_contract, correction_diff, is_phantom_correction, normalize_correction,
+                       normalize_vocab)
 from .pedagogy.l1_maps import prompt_hints, transfer_note
+from .pedagogy.transfer_check import verify_transfer
 from .persona import persona_prompt
 from .profile import profile_context
 
@@ -342,11 +344,15 @@ class LLMService:
             # The learner already wrote the corrected form (docs/feedback/2026-11-16 §5).
             correction = None
         if correction:
+            # «Influence of <language>» only with evidence (docs/feedback/2026-12-05 §1).
+            correction = verify_transfer(correction, settings)
             # Diff view for the UI (roadmap 1.4); empty when there is no pair.
             correction["diff"] = correction_diff(correction["original"], correction["corrected"])
             # Explicit contrast with a known language (roadmap 1.5, morphosyntax §7).
             correction["transfer_note"] = transfer_note(correction, settings)
         result["correction"] = correction
+        if "vocab" in result:  # JSON-string items showed up raw in the UI (docs/feedback/2026-12-05 §2)
+            result["vocab"] = normalize_vocab(result.get("vocab"))
         result["source"] = used_name
         result["model"] = self.last_model
         return result

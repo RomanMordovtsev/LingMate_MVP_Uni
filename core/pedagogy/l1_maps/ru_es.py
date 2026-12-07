@@ -11,19 +11,19 @@ RULES = (
         "ru_es.gender_ma", _S, _T, "gender", "Род: слова на -ma мужского рода",
         "эта проблема, новая система", "el problema, el sistema nuevo",
         {"ru": "Большинство слов на -ma греческого происхождения в испанском мужского рода, "
-               "хотя в русском они женского: el problema, el tema, el sistema, el idioma, el clima.",
+               "хотя в русском они женского: el problema, el tema, el sistema, el programa, el mapa.",
          "en": "Most Greek-origin nouns in -ma are masculine in Spanish: el problema, el tema, el sistema."},
-        "Gender of nouns differs from Russian: el problema/tema/sistema/idioma/clima, la leche, la postal.",
-        corrected_markers=(r"\b(el|un|este|ese|aquel|del|al)\s+(problema|tema|sistema|programa|idioma|clima|mapa|dia|planeta)\b",),
+        "Gender of nouns differs from Russian: el problema/tema/sistema/programa, la leche, la carne, el coche.",
+        corrected_markers=(r"\b(el|un|este|ese|aquel|del|al)\s+(problema|tema|sistema|programa|mapa|planeta)\b",),
     ),
     TransferRule(
         "ru_es.gender_mismatch", _S, _T, "gender", "Род не совпадает с русским",
-        "молоко (ср. р.), открытка", "la leche, la postal",
+        "молоко (ср. р.), машина (ж. р.)", "la leche, el coche",
         {"ru": "Род в испанском не всегда совпадает с русским: la leche (молоко — ср. р.), "
-               "la postal, la calle, el coche. Слова на -ción всегда женского рода.",
-         "en": "Gender often differs from Russian: la leche, la postal, la calle; -ción nouns are feminine."},
-        corrected_markers=(r"\b(la|una|esta|esa)\s+(leche|postal|calle|sal|miel|nariz|sangre|carne|\w+cion)\b",
-                           r"\b(el|un|este|ese)\s+(coche|arbol|dolor|viaje|garaje)\b"),
+               "la carne (мясо), la nariz (нос), el coche (машина), el árbol (дерево).",
+         "en": "Gender often differs from Russian: la leche, la carne, la nariz, el coche."},
+        corrected_markers=(r"\b(la|una|esta|esa)\s+(leche|miel|nariz|carne|calefaccion|leccion|ventana|cerveza)\b",
+                           r"\b(el|un|este|ese)\s+(coche|arbol|dolor|viaje|libro|piso)\b"),
     ),
     TransferRule(
         "ru_es.gender_numbers_floors", _S, _T, "gender", "Род числа и этажа",
@@ -44,6 +44,24 @@ RULES = (
                "los primeros días, ser los primeros.",
          "en": "After a verb, 'first' is the adverb primero and never agrees: podéis pagar primero."},
         original_markers=(r"\b(pag|pas|entr|sal|lleg|habl|empez|termin|com|vay|id)\w*\s+primer(os|as|a)\b",),
+    ),
+    TransferRule(
+        "ru_es.adj_after_noun", _S, _T, "word_order", "«очень хороший преподаватель» → un profesor muy bueno",
+        "очень хороший преподаватель", "un profesor muy bueno",
+        {"ru": "В русском (и в английском) определение стоит перед существительным; в испанском "
+               "прилагательное с muy обычно после него: un profesor muy bueno.",
+         "en": "Spanish puts most adjectives, especially with muy, after the noun: un profesor muy bueno."},
+        original_markers=(r"\b(un|una|unos|unas|el|la|los|las|mi|mis)\s+muy\s+\w+\s+\w+",),
+        corrected_markers=(r"\b\w+\s+muy\s+\w+",),
+    ),
+    TransferRule(
+        "ru_es.absolutamente_no", _S, _T, "word_order", "«абсолютно не интересные» → nada interesantes",
+        "абсолютно не интересные вещи", "cosas que no son nada interesantes",
+        {"ru": "«Абсолютно / совсем не …» по-испански — no … nada: no son nada interesantes, "
+               "no me gusta nada. «Absolutamente no» звучит как дословный перевод.",
+         "en": "'Not … at all' is no … nada: no son nada interesantes."},
+        original_markers=(r"\b(absolutamente|totalmente|completamente)\s+no\b",),
+        corrected_markers=(r"\bno\b.*\b(nada|ningun\w*)\b",),
     ),
     TransferRule(
         "ru_es.pensar_en", _S, _T, "preposition", "думать о → pensar en",

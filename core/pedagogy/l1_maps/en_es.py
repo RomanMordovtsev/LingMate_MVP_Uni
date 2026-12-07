@@ -51,6 +51,14 @@ RULES = (
         original_markers=(r"(ss|mm|ff|pp|tt)",),
     ),
     TransferRule(
+        "en_es.ccion", _S, _T, "spelling_accent", "-ction → -cción (две c)",
+        "direction, action, connection", "dirección, acción, conexión",
+        {"ru": "Английскому -ction в испанском часто соответствует -cción с двумя c и тильдой: "
+               "direction → dirección, action → acción (но connection → conexión).",
+         "en": "English -ction is often Spanish -cción: dirección, acción."},
+        original_markers=(r"[aeiou]cion\b",), corrected_markers=(r"ccion\b",),
+    ),
+    TransferRule(
         "en_es.esforzarse", _S, _T, "preposition", "make an effort to → esforzarse por/en",
         "I make an effort to practise", "Me esfuerzo por practicar",
         {"ru": "Esforzarse требует предлога: me esfuerzo por / en practicar. "

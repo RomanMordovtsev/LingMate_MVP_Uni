@@ -84,7 +84,7 @@ class GoldProvider(LLMProvider):
             correction = {"original": case["original"], "corrected": case["acceptable"][0],
                           "error_category": case["error_categories"][0], "cf_type": "recast",
                           "is_transfer": case["is_transfer"], "transfer_source": case.get("transfer_source"),
-                          "explanation": "ok"}
+                          "transfer_evidence": case.get("transfer_evidence"), "explanation": "ok"}
         return {"reply": "Vale.", "correction": correction, "vocab": [], "encouragement": ""}
 
 

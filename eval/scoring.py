@@ -135,6 +135,10 @@ def aggregate(scored: Iterable[Dict[str, Any]], latencies: Iterable[float] = ())
         # Diagnostics for §5: does the model flag transfer at all, and name the source?
         "transfer_flagged_rate": _ratio(sum(s.get("predicted_is_transfer", False) for s in gold_transfer_detected),
                                         len(gold_transfer_detected)),
+        # docs/feedback/2026-12-05 §1: «influence of X» on an error no known language explains.
+        "false_transfer_rate": _ratio(sum(s.get("predicted_is_transfer", False) for s in err
+                                          if s["detected"] and "transfer_hit" not in s),
+                                      sum(1 for s in err if s["detected"] and "transfer_hit" not in s)),
         "transfer_source_filled": _ratio(sum(bool(s.get("predicted_transfer_source")) for s in flagged),
                                          len(flagged)),
         # Yuji's voice (roadmap C.6): answered turns with a clear breach of docs/persona-yuji.md.

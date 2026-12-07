@@ -99,9 +99,13 @@ def test_no_note_without_rule_or_settings():
     assert transfer_note(_corr("la problema", "el problema", "gender"), None) is None
 
 
+# Errors no known language explains (docs/feedback/2026-12-05 §1): «математика» is feminine too.
+NO_TRANSFER_EXPLANATION = {"roman-2026-12-05-matematica"}
+
+
 def test_every_real_roman_error_gets_a_note():
     for name, _, case in _cases():
-        if name != "es_roman.jsonl":
+        if name != "es_roman.jsonl" or case["id"] in NO_TRANSFER_EXPLANATION:
             continue
         c = _corr(case["original"], case["acceptable"][0], case["error_categories"][0], case["transfer_source"])
         assert transfer_note(c, ROMAN), case["id"]

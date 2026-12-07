@@ -11,6 +11,7 @@ docs/research/morphosyntax.md §7 and the CF typology in §2 / sla.md §4.
 """
 
 import difflib
+import json
 import re
 import unicodedata
 from typing import Any, Dict, List, Optional, Tuple
@@ -43,9 +44,11 @@ CORRECTION_CONTRACT = """CORRECTION (structured; feedback only about the learner
     "cf_type": one of {cf_types},
     "is_transfer": true if the error likely comes from another language the learner knows,
     "transfer_source": language code of that language (e.g. "en", "ru", "it") or null,
+    "transfer_evidence": "<the words in that language the error copies, e.g. \"apply\" for aplicar>" or null,
     "explanation": "<one short sentence in {native_language}>"}}
 - If is_transfer is true, transfer_source is REQUIRED: the code of the learner's language the error comes from (e.g. "en" for an English calque, "ru" for a missing article).
 - Missing accents (á é í ó ú ñ) and missing ¿ ¡ count as spelling_accent errors.
+- is_transfer is true ONLY when that language really works differently here (e.g. a noun with a different gender in it, no articles in Russian, an English calque). Errors that learners of any language make (overgeneralisation, e.g. "el matemática" when Russian "математика" is feminine too) are is_transfer false.
 - Calques and false friends from ANY known language (e.g. English "line" → "línea" instead of "cola") are lexical errors with is_transfer true.
 - Register must fit the situation and place: everyday colloquial forms (e.g. "porfa", tú with a barman in Spain) are fine in informal settings and are NOT errors. Flag register only when it is clearly wrong (e.g. tú with an older stranger or an official).
 """
@@ -108,6 +111,7 @@ def normalize_correction(raw: Any) -> Optional[Dict[str, Any]]:
         "cf_type": cf_type if cf_type in CF_TYPES else "recast",
         "is_transfer": is_transfer,
         "transfer_source": source if is_transfer else None,
+        "transfer_evidence": _clean(raw.get("transfer_evidence")) or None if is_transfer else None,
         "explanation": explanation,
     }
 
@@ -237,3 +241,64 @@ def correction_diff(original: str, corrected: str) -> List[Dict[str, str]]:
             _push(segments, "del", "".join(left))
             _push(segments, "ins", "".join(right))
     return segments
+
+
+# --- vocab (docs/feedback/2026-12-05 §2) ---------------------------------------
+_VOCAB_TERM = ("term", "word", "phrase", "text", "es", "spanish", "target", "label")
+_VOCAB_GLOSS = ("translation", "meaning", "gloss", "ru", "russian", "translation_ru", "en", "english")
+
+
+def _vocab_item(item: Any) -> Optional[str]:
+    if isinstance(item, dict):
+        term = next((_clean(item.get(k)) for k in _VOCAB_TERM if _clean(item.get(k))), "")
+        gloss = next((_clean(item.get(k)) for k in _VOCAB_GLOSS if _clean(item.get(k))), "")
+        if not term:
+            return None  # never show raw JSON to the learner
+        return f"{term} — {gloss}" if gloss and gloss != term else term
+    text = _clean(item)
+    return text or None
+
+
+def _parse_json_text(text: str) -> Any:
+    """'{"term": ...}' or '{...}, {...}' (several objects in one string) → parsed, else None."""
+    if not text.startswith(("{", "[")):
+        return None
+    for candidate in (text, "[" + text + "]"):
+        try:
+            return json.loads(candidate)
+        except ValueError:
+            continue
+    return None
+
+
+def normalize_vocab(raw: Any, limit: int = 6) -> List[str]:
+    """Model vocab → list of display strings ("asignatura — предмет (в учебе)").
+
+    Models send plain strings, objects ({"term", "translation"}) or objects serialised
+    as JSON strings, sometimes several in one string; the UI showed the raw JSON."""
+    if raw in (None, "", False):
+        return []
+    if isinstance(raw, str):
+        parsed = _parse_json_text(raw.strip())
+        raw = parsed if parsed is not None else [raw]
+    if isinstance(raw, dict):
+        raw = [raw]
+    if not isinstance(raw, list):
+        return []
+    out: List[str] = []
+    for item in raw:
+        if isinstance(item, str):
+            parsed = _parse_json_text(item.strip())
+            if parsed is not None:
+                items = parsed if isinstance(parsed, list) else [parsed]
+                out.extend(v for v in (_vocab_item(p) for p in items) if v)
+                continue
+        value = _vocab_item(item)
+        if value:
+            out.append(value)
+    seen, unique = set(), []
+    for v in out:
+        if v.lower() not in seen:
+            seen.add(v.lower())
+            unique.append(v)
+    return unique[:limit]

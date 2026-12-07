@@ -268,6 +268,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"| False positives on correct input | {_pct(s['false_positive_rate'])} |",
         f"| Transfer source right | {_pct(s['transfer_accuracy'])} |",
         f"| Transfer flagged (gold transfer, detected) | {_pct(s['transfer_flagged_rate'])} |",
+        f"| Transfer claimed where gold has none (lower is better) | {_pct(s.get('false_transfer_rate'))} |",
         f"| transfer_source filled when flagged | {_pct(s['transfer_source_filled'])} |",
         f"| Tone issues (Yuji guide, C.6) | {_tone(s)} |",
         f"| Latency mean / median / max, s | {s['latency_s']['mean']} / {s['latency_s']['median']} / {s['latency_s']['max']} |",

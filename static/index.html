@@ -459,6 +459,17 @@
       </div>
 
       <div class="row" style="margin-top:12px;">
+        <div>
+          <label for="yujiVoice">Голос Юдзи (озвучка в браузере)</label>
+          <select id="yujiVoice" onchange="onVoiceChange()"><option value="">Автоматически</option></select>
+        </div>
+        <div>
+          <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="yujiVoiceYoung" onchange="onVoiceChange()" style="width:auto; margin:0;" /> Чуть выше и бодрее</label>
+          <button class="ghost" type="button" onclick="previewVoice()">▶ Послушать</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
         <button class="primary" onclick="saveSettings()">Сохранить настройки</button>
         <button class="ghost" onclick="loadProgress()">Обновить прогресс</button>
         <button class="ghost" onclick="openOnboarding()">Мой профиль</button>
@@ -738,6 +749,9 @@ const speak = (text, lang) => {
   if (!('speechSynthesis' in window)) return;
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = lang || currentTtsLang();
+  const v = ttsVoice(utter.lang);
+  if (v) utter.voice = v;
+  utter.pitch = ttsPitch(utter.lang);
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(utter);
 };
@@ -771,6 +785,7 @@ function refreshScenarioDropdown() {
 function onTargetLanguageChange() {
   refreshScenarioDropdown();
   loadPlacement(document.getElementById('userId').value);  // program + test result follow the language
+  fillVoiceSelect();
 }
 
 function appendMessage(boxId, sender, text, extra) {
@@ -822,6 +837,18 @@ function transferLines(c) {
   return out;
 }
 
+// Transfer is always checked on the server (docs/feedback/2026-12-05 §1, Roman 2026-12-06):
+// «влияние X» only when confirmed; when the check shows the L1 has the same gender, say so.
+function transferTag(c) {
+  if (!c) return '';
+  const chk = c.transfer_check || {};
+  if (c.is_transfer && c.transfer_source && chk.status !== 'unverified')
+    return 'влияние ' + (LANG_RU[c.transfer_source] || c.transfer_source);
+  if (chk.status === 'rejected' && chk.reason === 'same_gender' && chk.claimed && LANG_RU[chk.claimed])
+    return 'не из-за ' + LANG_RU[chk.claimed] + ': там такой же род';
+  return '';
+}
+
 function formatCorrection(c) {
   if (!c) return '';
   if (typeof c === 'string') return '\n\nИсправление: ' + c;
@@ -830,7 +857,7 @@ function formatCorrection(c) {
   else out += c.corrected || '';
   const tags = [];
   if (c.error_category) tags.push(ERROR_CATEGORY_RU[c.error_category] || c.error_category);
-  if (c.is_transfer && c.transfer_source) tags.push('влияние ' + (LANG_RU[c.transfer_source] || c.transfer_source));
+  if (transferTag(c)) tags.push(transferTag(c));
   if (tags.length) out += ' (' + tags.join(', ') + ')';
   if (c.explanation) out += '\n' + c.explanation;
   transferLines(c).forEach(t => { out += '\n' + t.title + ': ' + t.text; });
@@ -862,7 +889,7 @@ function renderCorrection(c) {
   head.appendChild(line);
   const tags = [];
   if (c.error_category) tags.push(ERROR_CATEGORY_RU[c.error_category] || c.error_category);
-  if (c.is_transfer && c.transfer_source) tags.push('влияние ' + (LANG_RU[c.transfer_source] || c.transfer_source));
+  if (transferTag(c)) tags.push(transferTag(c));
   if (tags.length) {
     const t = document.createElement('span');
     t.className = 'muted';
@@ -909,16 +936,28 @@ function modelLabel(data) {
   return '\n\n· ' + data.source + (data.model ? ' / ' + data.model : '');
 }
 
+// Vocab items may come as strings, objects or objects serialised as JSON strings
+// (docs/feedback/2026-12-05 §2); the server normalises them too. Never show raw JSON.
+function vocabItem(item) {
+  if (typeof item === 'string') {
+    const t = item.trim();
+    if (t.startsWith('{') || t.startsWith('[')) {
+      try { return [].concat(JSON.parse(t.startsWith('{') ? '[' + t + ']' : t)).map(vocabItem).flat(); }
+      catch (e) { return [t]; }
+    }
+    return t ? [t] : [];
+  }
+  if (item && typeof item === 'object') {
+    const term = item.term || item.phrase || item.word || item.text || item.label || '';
+    const gloss = item.translation || item.meaning || item.gloss || '';
+    return term ? [gloss && gloss !== term ? term + ' — ' + gloss : term] : [];
+  }
+  return item == null ? [] : [String(item)];
+}
+
 function normalizeVocab(vocab) {
   if (!Array.isArray(vocab)) return [];
-
-  return vocab.map(item => {
-    if (typeof item === 'string') return item;
-    if (item && typeof item === 'object') {
-      return item.phrase || item.word || item.text || item.label || JSON.stringify(item);
-    }
-    return String(item);
-  }).filter(Boolean);
+  return vocab.map(vocabItem).flat().filter(Boolean);
 }
 
 async function api(path, method='GET', body=null) {
@@ -1733,12 +1772,70 @@ async function finishUnitRoleplay() {
 let INPUT = null;
 let INPUT_SLOW = false;
 
+// Yuji's voice (docs/feedback/2026-12-05 §3: the first es-ES voice, e.g. Microsoft Pablo,
+// sounded «too old»). Natural/neural voices first; the learner can pick one, saved per device
+// (voices differ between devices). Free browser voices only: paid TTS needs Roman's decision.
+const VOICE_KEY = 'lingmate_voice_';
+function voicePrefs(lang) {
+  try { return JSON.parse(localStorage.getItem(VOICE_KEY + lang) || '{}') || {}; } catch (e) { return {}; }
+}
+function voiceScore(v) {
+  const n = v.name.toLowerCase();
+  let s = 0;
+  if (/natural|neural|online|premium|enhanced/.test(n)) s += 10;
+  if (/google/.test(n)) s += 5;
+  if (/pablo|helena|laura|jorge|diego/.test(n) && !/natural|online/.test(n)) s -= 3;  // older desktop voices
+  if (v.localService === false) s += 1;
+  return s;
+}
+function voicesFor(lang) {
+  if (!('speechSynthesis' in window)) return [];
+  const l = (lang || 'es-ES').toLowerCase();
+  const all = speechSynthesis.getVoices();
+  const exact = all.filter(v => v.lang.toLowerCase().replace('_', '-') === l);
+  const list = exact.length ? exact : all.filter(v => v.lang.toLowerCase().startsWith(l.split('-')[0]));
+  return list.slice().sort((a, b) => voiceScore(b) - voiceScore(a));
+}
 function ttsVoice(variant) {
-  if (!('speechSynthesis' in window)) return null;
-  const voices = speechSynthesis.getVoices();
-  const lang = (variant || 'es-ES').toLowerCase();
-  return voices.find(v => v.lang.toLowerCase().replace('_', '-') === lang)
-    || voices.find(v => v.lang.toLowerCase().startsWith(lang.split('-')[0])) || null;
+  const lang = variant || 'es-ES';
+  const list = voicesFor(lang);
+  const chosen = voicePrefs(lang.split('-')[0]).name;
+  return list.find(v => v.name === chosen) || list[0] || null;
+}
+function ttsPitch(lang) {
+  return voicePrefs((lang || 'es').split('-')[0]).young ? 1.2 : 1.0;
+}
+function fillVoiceSelect() {
+  const sel = document.getElementById('yujiVoice');
+  if (!sel) return;
+  const lang = currentTtsLang();
+  const prefs = voicePrefs(lang.split('-')[0]);
+  sel.innerHTML = '';
+  const auto = document.createElement('option');
+  auto.value = ''; auto.textContent = 'Автоматически';
+  sel.appendChild(auto);
+  voicesFor(lang).forEach(v => {
+    const o = document.createElement('option');
+    o.value = v.name; o.textContent = v.name + ' (' + v.lang + ')';
+    sel.appendChild(o);
+  });
+  sel.value = prefs.name && [...sel.options].some(o => o.value === prefs.name) ? prefs.name : '';
+  document.getElementById('yujiVoiceYoung').checked = !!prefs.young;
+}
+function onVoiceChange() {
+  const lang = currentTtsLang().split('-')[0];
+  const prefs = { name: document.getElementById('yujiVoice').value,
+                  young: document.getElementById('yujiVoiceYoung').checked };
+  try { localStorage.setItem(VOICE_KEY + lang, JSON.stringify(prefs)); } catch (e) {}
+}
+function previewVoice() {
+  const lang = currentTtsLang();
+  const sample = { es: '¡Hola! Soy Yuji. ¿Practicamos un poco?', en: "Hi! I'm Yuji. Shall we practise a bit?",
+                   it: 'Ciao! Sono Yuji. Facciamo un po’ di pratica?' }[lang.split('-')[0]] || 'Hola, soy Yuji.';
+  speak(sample, lang);
+}
+if ('speechSynthesis' in window) {
+  speechSynthesis.addEventListener('voiceschanged', fillVoiceSelect);
 }
 
 function speakInput(text, onend) {
@@ -1747,6 +1844,7 @@ function speakInput(text, onend) {
   u.lang = (INPUT && INPUT.data.variant) || 'es-ES';
   const v = ttsVoice(u.lang);
   if (v) u.voice = v;
+  u.pitch = ttsPitch(u.lang);
   u.rate = INPUT_SLOW ? 0.7 : 0.95;
   if (onend) u.onend = onend;
   speechSynthesis.speak(u);
@@ -2325,7 +2423,7 @@ function applyProfileToQuickForm(p) {
   document.getElementById('targetLanguage').value = p.target_language;
   document.getElementById('level').value = p.level;
   // the program may have loaded with the form defaults before the profile arrived (race on page load)
-  if (changed) loadPlacement(document.getElementById('userId').value);
+  if (changed) { loadPlacement(document.getElementById('userId').value); fillVoiceSelect(); }
   document.getElementById('interests').value = (p.interests || []).join(', ');
   const native = (p.languages || []).find(l => l.level === 'L1');
   const nativeSel = document.getElementById('nativeLanguage');
@@ -2345,6 +2443,7 @@ async function checkOnboarding() {
 }
 
 window.addEventListener('load', async () => {
+  fillVoiceSelect();
   try {
     const data = await api('/api/status');
     if (Array.isArray(data.scenarios)) {
