@@ -1,17 +1,22 @@
-id: es-b1-estaba-cuando
+# Level and place in the course (Roman 2026-12-07: follow PCIC / textbooks / developmental stages):
+# A2 ELE textbooks teach imperfecto and the imperfecto / indefinido contrast at A2, after the
+# indefinido and before the present subjunctive of wishes (Frecuencias A2 u.6 vs u.9, Club Prisma A2
+# u.7–8 vs u.10); Processability Theory puts subjunctive in subordinate clauses at the latest stage
+# (morphosyntax §10). Hence A2, before es-b1-buenos-deseos. Finer uses of the contrast stay B1 in PCIC.
+id: es-a2-estaba-cuando
 language: es
 variant: es-ES
-level: B1
-order: 8
+level: A2
+order: 7
 title_ru: "Что ты делал, когда…: imperfecto и indefinido"
 title_target: "Estaba tirando la basura cuando…"
 can_do:
   - ru: "Могу объяснить, почему не ответил или не открыл дверь: что я как раз делал, когда что-то случилось."
     cefr_scale: "Sustained monologue: describing experience"
-    cefr_level: B1
+    cefr_level: A2
   - ru: "Могу сказать, что сходил куда-то и вернулся, не путая это с привычкой (he bajado / fui, а не bajaba / iba)."
     cefr_scale: "Informal discussion (with friends)"
-    cefr_level: B1
+    cefr_level: A2
   - ru: "Могу рассказать, как было раньше и что я обычно делал (antes vivía…, de niño siempre…)."
     cefr_scale: "Sustained monologue: describing experience"
     cefr_level: A2

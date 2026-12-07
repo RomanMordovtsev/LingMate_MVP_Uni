@@ -1,5 +1,5 @@
 # Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
-unit: es-b1-estaba-cuando
+unit: es-a2-estaba-cuando
 setting_ru: "Твоя соседка по квартире Lucía звонила в дверь (забыла ключи), а ты не открыл. Наконец ты открываешь ей — на tú."
 lines:
   - who: Lucía

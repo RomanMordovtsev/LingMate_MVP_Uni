@@ -1,5 +1,5 @@
 # Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
-unit: es-b1-estaba-cuando
+unit: es-a2-estaba-cuando
 exercises:
   - id: estaba-preparando
     kind: gap

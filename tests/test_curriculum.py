@@ -174,21 +174,24 @@ def test_api_unit(client):
 
 
 def test_c1_slice3_imperfecto_indefinido_unit():
-    """C.1 slice 3: imperfecto vs indefinido (Notion 03.12 «Я выходил выбросить мусор»): a B1 unit
-    after both pretérito units, with the RU round-trip trap («выходил» = he salido / fui) as its own
-    grammar point, linked to the situation and diagnosable in the placement test."""
+    """C.1 slice 3: imperfecto vs indefinido (Notion 03.12 «Я выходил выбросить мусор»). Roman
+    2026-12-07: order and level follow PCIC / textbooks / developmental stages → A2, after both
+    pretérito units and before the subjunctive of wishes (B1). The RU round-trip trap («выходил» =
+    he salido / fui) is its own grammar point; every point is diagnosable at A2 in the placement test."""
     from core.lesson_input import input_for, public
     from core.placement import bank
-    unit = next(u for u in UNITS if u.id == "es-b1-estaba-cuando")
+    ids = [u.id for u in UNITS]
+    unit = next(u for u in UNITS if u.id == "es-a2-estaba-cuando")
+    assert unit.level == "A2"
+    assert ids.index("es-a2-ayer-en-el-taller") < ids.index("es-a2-estaba-cuando") < ids.index("es-b1-buenos-deseos")
     assert {g.id for g in unit.grammar} == {"imperfecto_fondo", "ida_y_vuelta", "imperfecto_habito"}
     assert unit.error_categories == ["tense_aspect"]
     assert any(s.startswith("03.12.2026") for s in unit.situations.learner)
     opened = [u.id for u in next_units(UNITS, ["es-a2-hoy-he-hecho", "es-a2-ayer-en-el-taller"], level="A2")]
-    assert "es-b1-estaba-cuando" in opened
-    assert "es-b1-estaba-cuando" not in [u.id for u in next_units(UNITS, ["es-a2-hoy-he-hecho"], level="A2")]
-    linked = {i.grammar for i in bank("es").items if i.level == "B1"}
+    assert "es-a2-estaba-cuando" in opened
+    assert "es-a2-estaba-cuando" not in [u.id for u in next_units(UNITS, ["es-a2-hoy-he-hecho"], level="A2")]
+    linked = {i.grammar for i in bank("es").items if i.level == "A2"}
     assert {"imperfecto_fondo", "ida_y_vuelta", "imperfecto_habito"} <= linked
     # the rule card for a Russian speaker names the round-trip trap
     cards = public(input_for("es", unit.id), unit, {"native_language": "ru", "target_language": "es"})
-    text = json.dumps(cards, ensure_ascii=False)
-    assert "сходил и вернулся" in text
+    assert "сходил и вернулся" in json.dumps(cards, ensure_ascii=False)

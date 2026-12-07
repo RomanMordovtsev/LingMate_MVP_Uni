@@ -1,5 +1,5 @@
 # Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
-unit: es-b1-estaba-cuando
+unit: es-a2-estaba-cuando
 bot_role: "vecina del segundo, en el portal del edificio"
 learner_role_ru: "Ты живёшь в этом доме. Вчера вечером соседка звонила тебе в дверь, но ты не открыл: ты как раз выносил мусор. Сегодня вы встретились в подъезде."
 setting: "El portal de un edificio de pisos en {city}, por la tarde. Al lado del buzón hay una bolsa de basura abierta."

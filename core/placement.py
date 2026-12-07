@@ -39,6 +39,7 @@ EXTRA = 2            # extra items when the block is borderline
 RECHECK_AFTER_UNITS = 3   # re-check every few units (C.2); used by C.4
 SHUFFLE_SALT = "lingmate-placement-v1"
 COVER_UNITS = True        # on a pass, use the extra items to probe units not probed yet
+COVER_MAX = BLOCK + EXTRA + 2   # coverage may ask up to 2 more items while units stay unprobed
 
 
 class Item(BaseModel):
@@ -216,8 +217,9 @@ def step(b: PlacementBank, answers: Iterable[dict], start_level: Optional[str] =
             d = _decide(by_level[level], len(remaining))
             # A pass after the first block still asks the extra items when units of this
             # level were not probed yet: "you seem to know the A2 units" must rest on
-            # items from those units (research-methods §10, content validity).
-            if d and COVER_UNITS and len(by_level[level]) < BLOCK + EXTRA and _uncovered(remaining, asked, g2u):
+            # items from those units (research-methods §10, content validity). Up to COVER_MAX
+            # items, so a level with more units than BLOCK + EXTRA is still covered.
+            if d and COVER_UNITS and len(by_level[level]) < COVER_MAX and _uncovered(remaining, asked, g2u):
                 d = None
         if d is None:
             return {"done": False, "item": _pick(remaining, asked, g2u).public(), "answered": len(graded),
