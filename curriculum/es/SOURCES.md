@@ -16,3 +16,8 @@ Units: `units/*.yaml` (shape and validation in `core/curriculum.py`, roadmap C.1
 
 ## Roman's real situations
 - `situations.learner` = heading prefixes in `docs/learner/roman-spanish.md` (tests check they exist). Units are chosen from what Roman actually needed (syllabus-design §1: backward design from real needs).
+
+## Order of units (Roman 2026-12-07)
+Unit order and level follow the PCIC, standard ELE textbooks or developmental stages. Checked so far:
+- imperfecto (habits, description) and the imperfecto / indefinido contrast at **A2**, before the present subjunctive of wishes: *Frecuencias A2* (Edinumen) unit 6 «¿Cómo era antes?» (contraste imperfecto/perfecto/indefinido) vs unit 9 (presente de subjuntivo, desear/esperar que); *Club Prisma A2* (Edinumen) units 7–8 vs unit 10. Indexes: edinumen.es (Indice_Frecuencias_A2.pdf, Intro_indice_ClubPrismaA2.pdf).
+- Processability Theory (morphosyntax §10): subjunctive in subordinate clauses belongs to the latest stage → `es-b1-buenos-deseos` stays last.

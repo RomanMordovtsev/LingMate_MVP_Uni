@@ -1,0 +1,68 @@
+# Level and place in the course (Roman 2026-12-07: follow PCIC / textbooks / developmental stages):
+# A2 ELE textbooks teach imperfecto and the imperfecto / indefinido contrast at A2, after the
+# indefinido and before the present subjunctive of wishes (Frecuencias A2 u.6 vs u.9, Club Prisma A2
+# u.7–8 vs u.10); Processability Theory puts subjunctive in subordinate clauses at the latest stage
+# (morphosyntax §10). Hence A2, before es-b1-buenos-deseos. Finer uses of the contrast stay B1 in PCIC.
+id: es-a2-estaba-cuando
+language: es
+variant: es-ES
+level: A2
+order: 7
+title_ru: "Что ты делал, когда…: imperfecto и indefinido"
+title_target: "Estaba tirando la basura cuando…"
+can_do:
+  - ru: "Могу объяснить, почему не ответил или не открыл дверь: что я как раз делал, когда что-то случилось."
+    cefr_scale: "Sustained monologue: describing experience"
+    cefr_level: A2
+  - ru: "Могу сказать, что сходил куда-то и вернулся, не путая это с привычкой (he bajado / fui, а не bajaba / iba)."
+    cefr_scale: "Informal discussion (with friends)"
+    cefr_level: A2
+  - ru: "Могу рассказать, как было раньше и что я обычно делал (antes vivía…, de niño siempre…)."
+    cefr_scale: "Sustained monologue: describing experience"
+    cefr_level: A2
+pcic:
+  - inventory: gramatica
+    band: A1-A2
+    title: "Pretérito imperfecto: acciones habituales y descripción en el pasado"
+  - inventory: gramatica
+    band: B1-B2
+    title: "Contraste pretérito imperfecto / pretérito indefinido: acción en desarrollo interrumpida (estaba + gerundio … cuando + indefinido)"
+  - inventory: nociones_especificas
+    band: A1-A2
+    title: "Vivienda: tareas domésticas, la basura y el reciclaje"
+grammar:
+  - id: imperfecto_fondo
+    label_ru: "estaba tirando… cuando sonó — фон и событие"
+    tip_ru: "Что как раз происходило (фон) → estaba + gerundio или imperfecto: estaba tirando, llovía. Что случилось и прервало это → indefinido: cuando sonó, cuando me llamaste."
+    examples: ["Estaba tirando la basura cuando sonó el timbre.", "Cuando llegué a casa, llovía mucho."]
+    error_categories: [tense_aspect]
+  - id: ida_y_vuelta
+    label_ru: "«выходил, ходил» = сходил и вернулся → he salido / fui"
+    tip_ru: "Русское «выходил, ходил» (сходил и вернулся) — это законченное действие: he bajado, he salido (сегодня), fui, bajé (вчера). Imperfecto salía / iba значит «выходил (как раз в тот момент)» или «обычно ходил»."
+    examples: ["He bajado a tirar la basura.", "Ayer fui al médico y volví a las doce."]
+    error_categories: [tense_aspect]
+  - id: imperfecto_habito
+    label_ru: "antes vivía, de niño siempre… — привычка и описание"
+    tip_ru: "Как было раньше, что делал обычно, много раз → imperfecto: antes vivía, de niño siempre tiraba la basura. Один конкретный раз → indefinido."
+    examples: ["De niño siempre tiraba yo la basura.", "Antes vivía en un piso sin ascensor."]
+    error_categories: [tense_aspect]
+chunks:
+  - {es: "Perdona, no te he oído, he bajado a tirar la basura.", ru: "Извини, не услышал тебя, я спускался выбросить мусор."}
+  - {es: "Estaba tirando la basura cuando me llamaste.", ru: "Я как раз выбрасывал мусор, когда ты позвонил."}
+  - {es: "He salido un momento.", ru: "Я выходил на минутку."}
+  - {es: "¿Qué estabas haciendo?", ru: "Что ты (как раз) делал?"}
+  - {es: "Voy a tirar la basura.", ru: "Пойду вынесу мусор."}
+  - {es: "Antes lo hacía todos los días.", ru: "Раньше я делал это каждый день."}
+vocabulary:
+  - {es: "tirar la basura", ru: "выбросить мусор"}
+  - {es: "la bolsa de basura", ru: "мусорный пакет"}
+  - {es: "el contenedor", ru: "уличный контейнер"}
+  - {es: "reciclar", ru: "сортировать мусор"}
+  - {es: "el timbre", ru: "дверной звонок"}
+  - {es: "coger el móvil", ru: "взять трубку (в Испании)"}
+situations:
+  scenarios: []
+  learner: ["03.12.2026 — «Я выходил выбросить мусор»"]
+  seeds: ["compañero de piso: por qué no abriste la puerta", "vecino en el portal: reciclaje y contenedores", "contar cómo era tu vida antes de mudarte"]
+culture_ru: "В Испании мусор обычно выносят на улицу в контейнеры по цветам: amarillo — пластик и банки, azul — бумага, verde — стекло, marrón — органика, gris — остальное. Во многих городах просят выносить его вечером. «Coger el móvil» в Испании — просто «взять трубку»."
+prerequisites: [es-a2-hoy-he-hecho, es-a2-ayer-en-el-taller]

@@ -102,6 +102,21 @@ items:
      source: "PCIC A2 Gramática: posesivos átonos (su con usted); Tácticas: tratamiento formal",
      stem: "Buenos días, señora. ¿Me escribe aquí ___ correo electrónico, por favor?",
      options: ["tu", "su", "vuestro", "sus"], answer: "su"}
+  - {id: a2-imperfecto-fondo, level: A2, category: tense_aspect, grammar: imperfecto_fondo,
+     topic_ru: "imperfecto: фон (как было), indefinido: событие",
+     source: "PCIC A2 Gramática: pretérito imperfecto (descripción de circunstancias en el pasado)",
+     stem: "Cuando llegamos a la playa, ___ mucho viento y no nos bañamos.",
+     options: ["hizo", "hacía", "ha hecho", "hará"], answer: "hacía"}
+  - {id: a2-indefinido-viaje, level: A2, category: tense_aspect, grammar: ida_y_vuelta,
+     topic_ru: "indefinido: съездил и вернулся (не imperfecto)",
+     source: "PCIC A2 Gramática: pretérito indefinido (acción terminada en un tiempo pasado)",
+     stem: "El verano pasado ___ a Portugal una semana con unos amigos.",
+     options: ["iba", "fui", "voy", "iré"], answer: "fui"}
+  - {id: a2-imperfecto-costumbre, level: A2, category: tense_aspect, grammar: imperfecto_habito,
+     topic_ru: "imperfecto: привычка в прошлом",
+     source: "PCIC A2 Gramática: pretérito imperfecto (acciones habituales en el pasado)",
+     stem: "Cuando era pequeña, mi abuela me ___ cuentos todas las noches.",
+     options: ["leyó", "leía", "ha leído", "lee"], answer: "leía"}
 
   # --- B1 -----------------------------------------------------------------
   - {id: b1-que-tengas, level: B1, category: mood, grammar: que_subjuntivo_deseo,

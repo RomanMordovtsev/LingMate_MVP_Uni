@@ -1,0 +1,34 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-estaba-cuando
+bot_role: "vecina del segundo, en el portal del edificio"
+learner_role_ru: "Ты живёшь в этом доме. Вчера вечером соседка звонила тебе в дверь, но ты не открыл: ты как раз выносил мусор. Сегодня вы встретились в подъезде."
+setting: "El portal de un edificio de pisos en {city}, por la tarde. Al lado del buzón hay una bolsa de basura abierta."
+default_city: "una ciudad de España"
+address: tu
+goal_ru: "Объясни, что ты делал вчера, когда соседка звонила (ты спускался выбросить мусор). Узнай, чей это пакет у почтовых ящиков, куда и во сколько здесь выносят мусор."
+outcome: "The learner has explained what they were doing yesterday when the neighbour rang, and found out where the containers are and from what time the rubbish is taken out."
+bot_knows:
+  - "La bolsa del portal no es de tu vecino: es del piso de estudiantes del cuarto."
+  - "Los contenedores están en la esquina, al lado de la farmacia; el de plástico es el amarillo."
+  - "En el barrio la basura se baja a partir de las ocho de la tarde."
+  - "Antes los contenedores estaban delante del portal, pero el ayuntamiento los cambió de sitio en verano."
+opening: "¡Hola! Oye, ayer te llamé al timbre y no abriste. ¿Qué estabas haciendo?"
+chunks:
+  - "Estaba tirando la basura cuando me llamaste."
+  - "He salido un momento."
+  - "¿Qué estabas haciendo?"
+  - "Voy a tirar la basura."
+  - "Antes lo hacía todos los días."
+targets:
+  - id: fondo
+    grammar: imperfecto_fondo
+    label: "estaba + gerundio … cuando + indefinido"
+    patterns: ["estaba", "estabamos", "llovia", "cuando me llamaste", "cuando sono"]
+  - id: ida_y_vuelta
+    grammar: ida_y_vuelta
+    label: "he bajado / he salido / fui (ida y vuelta)"
+    patterns: ["he bajado", "he salido", "baje", "sali", "fui", "volvi"]
+  - id: habito
+    grammar: imperfecto_habito
+    label: "antes vivía, siempre tiraba (costumbre)"
+    patterns: ["vivia", "tiraba", "bajaba", "iba", "ibamos", "trabajaba", "tenia", "lo hacia"]

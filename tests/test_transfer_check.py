@@ -120,3 +120,10 @@ def test_service_normalises_vocab():
     assert r["vocab"] == ["asignatura — предмет"]
     json.dumps(r)  # API-serialisable
     assert isinstance(svc, LLMService)
+
+
+def test_salfetki_wet_wipes_is_confirmed_russian_transfer():
+    """Notion 07.12 «Салфетки»: one Russian word for servilleta / pañuelo / toallitas."""
+    r = verify_transfer(_corr("¿Tiene servilletas húmedas para el bebé?", "¿Tiene toallitas para el bebé?",
+                              "lexical", "ru"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.salfetki"

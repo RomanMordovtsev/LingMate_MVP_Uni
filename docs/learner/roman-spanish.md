@@ -38,12 +38,20 @@ Roman adds new situations at the top. Each agent run: fetch the page with the No
 | RU adverbial «первыми» agreed like an adjective (*pagar primeros* → *primero*); formal *objetos* for shopping (→ *cosas*); offering vs apologising (*perdón* not needed) | agreement / lexical, transfer RU | checkout 27.11 |
 | EN news/academic adverbs (*allegedly*) → *presuntamente / supuestamente / al parecer*; *presumir* = to boast, not *to presume* | lexical, transfer EN | allegedly 19.11 |
 | RU imperfective for a finished there-and-back action («выходил») → *salía* instead of **he salido / he bajado**; purpose after motion verbs with *a* | tense_aspect, transfer RU | rubbish 03.12 |
+| RU «салфетка» = one word for several Spanish ones: *servilleta* (table), *pañuelo (de papel)* (tissue), *toallitas (húmedas)* (wet wipes), *papel de cocina* | lexical, transfer RU | napkins 07.12 |
 
 Note (2026-12-05): not every error is transfer. *El matemática* — Russian «математика» is feminine too, so this is an intralingual slip, not Russian influence; word order Russian shares with English («абсолютно не интересные») is not English-only. The app now tags «влияние …» only with evidence (`core/pedagogy/transfer_check.py`).
 
 Note: many of Roman's errors come from **English** (C1), not Russian — the transfer map must allow any language in the repertoire as `transfer_source` (multilingual-education §1, morphosyntax §7).
 
 ## Situations (newest first)
+
+### 07.12.2026 — «Салфетки» (napkins, tissues, wet wipes)
+- Question (no utterance → synthetic eval case `syn-lexical-ru-servilletas`: *servilletas húmedas* for wet wipes → **toallitas (húmedas)**; map rule `ru_es.salfetki`).
+- Depends on which: **la servilleta** — table napkin (paper or cloth), *el servilletero* — napkin holder; **el pañuelo (de papel)** — tissue, colloquially *un kleenex / un klinex*; **las toallitas (húmedas)** — wet wipes; **el papel de cocina** — kitchen roll; *las toallitas desmaquillantes* — make-up remover wipes.
+- Chunks: **¿Me pasas una servilleta?**, **¿Me pone más servilletas, por favor?** (at a bar), *¿Tienes un pañuelo?*, *Un paquete de pañuelos.*
+- Note: in traditional bars in Spain thin napkins are often dropped on the floor by the counter; *pañuelo* is also a neck scarf; *toalla* = towel, *toallita* = wet wipe.
+- Uses: unit `es-a2-en-el-bar` (vocabulary), relocation pack 4.3 (supermarket, pharmacy), SRS chunks.
 
 ### 05.12.2026 — Free talk about his classes (manual app test, docs/feedback/2026-12-05)
 - Said: *El matematica…* → **La matemática / Las matemáticas** (gender + accent; not RU transfer: «математика» is feminine). *De cosas que son absolutamente no interesantes* → **de cosas que no son nada interesantes** (no … nada; RU «абсолютно не» order, also EN).

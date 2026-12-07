@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from core.curriculum import load_units
-from core.placement import BLOCK, EXTRA, TEST_LEVELS, PlacementBank, diagnose, load_bank, score, step
+from core.placement import BLOCK, COVER_MAX, EXTRA, TEST_LEVELS, PlacementBank, diagnose, load_bank, score, step
 
 BANK = load_bank("es")
 UNITS = load_units("es")
@@ -119,7 +119,7 @@ def test_invalid_items_rejected():
 def test_staircase_finds_level_from_any_start(true_level, start):
     res, answers = run(true_level, start)
     assert res["level"] == true_level and not res["beginner"]
-    assert len(answers) <= 3 * (BLOCK + EXTRA)
+    assert len(answers) <= 3 * COVER_MAX
 
 
 def test_total_beginner():

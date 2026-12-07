@@ -49,9 +49,10 @@ vocabulary:
   - {es: "la caña", ru: "маленькое разливное пиво"}
   - {es: "el pintxo", ru: "пинчо (закуска в Стране Басков)"}
   - {es: "la cuenta", ru: "счёт"}
+  - {es: "la servilleta", ru: "салфетка (столовая); ¿Me pone más servilletas?"}
 situations:
   scenarios: [coffee_shop_es]
-  learner: ["31.10.2026 — Ordering a Coke", "07.11.2026 — Виды молока"]
+  learner: ["31.10.2026 — Ordering a Coke", "07.11.2026 — Виды молока", "07.12.2026 — «Салфетки»"]
   seeds: ["bar de pintxos en Vitoria-Gasteiz"]
 culture_ru: "В Испании в баре заказывают коротко и сразу: «¿Me pones…?» — это не грубо. «Quiero…» не ошибка, но звучит прямолинейно. В Стране Басков пинчос часто берут сами со стойки и говорят бармену, сколько взяли."
 prerequisites: []
