@@ -127,3 +127,16 @@ def test_salfetki_wet_wipes_is_confirmed_russian_transfer():
     r = verify_transfer(_corr("¿Tiene servilletas húmedas para el bebé?", "¿Tiene toallitas para el bebé?",
                               "lexical", "ru"), ROMAN)
     assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.salfetki"
+
+
+def test_aunque_future_is_russian_transfer():
+    """Unit es-b1-aunque: RU «даже если будет» → *aunque hará* instead of aunque haga."""
+    r = verify_transfer(_corr("Aunque hará frío, voy en bici.", "Aunque haga frío, voy en bici.", "mood", "ru"),
+                        ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.aunque_futuro"
+
+
+def test_aunque_indicative_for_even_if_is_italian_transfer():
+    """IT anche se + indicativo also for a hypothesis → *aunque llueve mañana*."""
+    r = verify_transfer(_corr("Mañana voy aunque llueve.", "Mañana voy aunque llueva.", "mood", "it"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] in {"it_es.anche_se", "it_es.congiuntivo"}

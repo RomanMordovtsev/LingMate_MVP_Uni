@@ -1,0 +1,60 @@
+id: es-b1-aunque
+language: es
+variant: es-ES
+level: B1
+order: 9
+title_ru: "Даже если и хотя: aunque + subjuntivo / indicativo"
+title_target: "Aunque haga frío"
+can_do:
+  - ru: "Могу сказать, что сделаю что-то в любом случае, даже если будут препятствия: aunque llueva, voy."
+    cefr_scale: "Informal discussion (with friends)"
+    cefr_level: B1
+  - ru: "Могу объяснить свою привычку или решение, признавая неудобный факт: aunque hace frío, abro la ventana."
+    cefr_scale: "Sustained monologue: putting a case (e.g. in a debate)"
+    cefr_level: B1
+pcic:
+  - inventory: gramatica
+    band: B1-B2
+    title: "Oraciones subordinadas concesivas: aunque + indicativo (hecho) / aunque + presente de subjuntivo (hipótesis)"
+  - inventory: funciones
+    band: B1-B2
+    title: "Expresar obligación / intención a pesar de un obstáculo; argumentar (contraargumentar)"
+  - inventory: nociones_generales
+    band: A1-A2
+    title: "Nociones meteorológicas: hace frío, estamos a … grados, bajo cero"
+grammar:
+  - id: aunque_subjuntivo
+    label_ru: "aunque + subjuntivo = «даже если»"
+    tip_ru: "Не знаешь, будет ли так, или тебе неважно — aunque + subjuntivo: Aunque llueva, voy en bici. Русское «даже если будет» — не будущее время: aunque haga, а не aunque hará."
+    examples: ["Aunque haga frío, abro la ventana.", "Aunque llueva, voy en bici.", "Te llamo, aunque no tenga mucho tiempo."]
+    error_categories: [mood]
+  - id: aunque_indicativo
+    label_ru: "aunque + indicativo = «хотя» (это факт)"
+    tip_ru: "Говоришь о том, что точно так и есть, — aunque + indicativo: Aunque hace frío (холодно прямо сейчас), salgo a correr."
+    examples: ["Aunque hace frío, salgo a correr.", "Aunque vivo cerca, siempre llego tarde.", "Aunque está lloviendo, vamos andando."]
+    error_categories: [mood]
+  - id: incluso_si
+    label_ru: "incluso / incluso si + indicativo"
+    tip_ru: "«Даже» — incluso (или hasta). «Даже если» можно сказать и incluso si, но после si не бывает presente de subjuntivo: incluso si hace, si nieva."
+    examples: ["Incluso en invierno voy en bici.", "Incluso si hace cero grados, abro la ventana.", "Si nieva mucho, cojo el autobús."]
+    error_categories: [mood]
+chunks:
+  - {es: "Aunque haga frío.", ru: "Даже если холодно (будет холодно)."}
+  - {es: "Aunque nieve, voy.", ru: "Даже если пойдёт снег, я пойду."}
+  - {es: "Incluso en invierno.", ru: "Даже зимой."}
+  - {es: "Estamos a dos grados bajo cero.", ru: "Сейчас минус два."}
+  - {es: "Hace cero grados fuera.", ru: "На улице ноль градусов."}
+  - {es: "Pase lo que pase.", ru: "Что бы ни случилось."}
+vocabulary:
+  - {es: "bajo cero", ru: "ниже нуля"}
+  - {es: "fuera", ru: "на улице, снаружи (Испания)"}
+  - {es: "ventilar / airear la casa", ru: "проветривать"}
+  - {es: "nevar (nieva) / la nieve", ru: "идти (о снеге) / снег"}
+  - {es: "la previsión (del tiempo)", ru: "прогноз погоды"}
+  - {es: "ni siquiera", ru: "даже не"}
+situations:
+  scenarios: [small_talk_es]
+  learner: ["15.11.2026 — «Even» / «even if it's 0 degrees outside»"]
+  seeds: ["compañera de piso que tiene frío", "ir en bici a la universidad en invierno"]
+culture_ru: "В Витории зимой бывает ниже нуля, но многие всё равно ездят на велосипеде: в городе много велодорожек. Проветривать квартиру каждый день даже в холод — обычное дело, а про погоду испанцы говорят «estamos a dos grados», а не «hace dos grados» — оба варианта правильны."
+prerequisites: [es-b1-buenos-deseos]

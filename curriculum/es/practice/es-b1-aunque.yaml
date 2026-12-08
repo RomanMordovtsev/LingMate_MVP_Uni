@@ -1,0 +1,70 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-b1-aunque
+exercises:
+  - id: aunque-llueva
+    kind: gap
+    grammar: aunque_subjuntivo
+    instruction_ru: "Даже если завтра будет дождь, ты пойдёшь на занятие (llover)."
+    prompt: "Aunque mañana ___, voy a clase."
+    answers: ["llueva"]
+    hint_ru: "Не знаешь, будет ли дождь, → «даже если» → subjuntivo. В корне o меняется на ue."
+    explain_ru: "aunque + subjuntivo = «даже если»: llover → llueva."
+  - id: aunque-hace-ahora
+    kind: choose
+    grammar: aunque_indicativo
+    instruction_ru: "Холодно прямо сейчас, а ты всё равно идёшь гулять."
+    prompt: "Aunque ___ mucho frío, salgo a pasear."
+    options: ["hace", "haga", "hará"]
+    answers: ["hace"]
+    hint_ru: "Это факт, ты его видишь сам — значит «хотя»."
+    explain_ru: "aunque + indicativo = «хотя» (так и есть): hace."
+  - id: aunque-tenga
+    kind: choose
+    grammar: aunque_subjuntivo
+    instruction_ru: "Пообещай позвонить вечером, даже если будет мало времени."
+    prompt: "Te llamo esta noche, aunque no ___ mucho tiempo."
+    options: ["tengo", "tenga", "tendré"]
+    answers: ["tenga"]
+    hint_ru: "Ты ещё не знаешь, будет ли время, — это «даже если»."
+    explain_ru: "aunque + subjuntivo: tener → tenga."
+  - id: aunque-haga-futuro
+    kind: gap
+    grammar: aunque_subjuntivo
+    instruction_ru: "«Даже если будет холодно, я поеду на велосипеде» (hacer)."
+    prompt: "Aunque ___ frío, voy en bici."
+    answers: ["haga"]
+    hint_ru: "Не будущее время, как русское «будет», а subjuntivo; hacer — неправильный глагол."
+    explain_ru: "«Даже если будет» → aunque + presente de subjuntivo: hacer → haga (не hará)."
+  - id: incluso-si-hace
+    kind: transform
+    grammar: incluso_si
+    instruction_ru: "Исправь ошибку."
+    prompt: "Incluso si haga cero grados, abro la ventana."
+    answers: ["Incluso si hace cero grados, abro la ventana.", "Aunque haga cero grados, abro la ventana."]
+    hint_ru: "После si не бывает presente de subjuntivo."
+    explain_ru: "incluso si + indicativo (si hace), или с тем же смыслом — aunque + subjuntivo (aunque haga)."
+  - id: incluso-invierno
+    kind: order
+    grammar: incluso_si
+    instruction_ru: "Собери фразу."
+    prompt: "Даже зимой я езжу на велосипеде."
+    answers: ["Incluso en invierno voy en bici."]
+    hint_ru: "Начни с «даже», потом «когда», потом «что делаю»."
+    explain_ru: "incluso = «даже»: Incluso en invierno voy en bici."
+  - id: si-nieva
+    kind: choose
+    grammar: incluso_si
+    instruction_ru: "Если пойдёт сильный снег, поедем на автобусе."
+    prompt: "Si ___ mucho, cogemos el autobús."
+    options: ["nieva", "nieve", "nevará"]
+    answers: ["nieva"]
+    hint_ru: "После si (условие) — indicativo, как в русском «если идёт»."
+    explain_ru: "si + presente de indicativo: Si nieva mucho, cogemos el autobús."
+  - id: aunque-vivo
+    kind: gap
+    grammar: aunque_indicativo
+    instruction_ru: "Ты правда живёшь близко — и всё равно опаздываешь (vivir, yo)."
+    prompt: "Aunque ___ cerca, siempre llego tarde."
+    answers: ["vivo"]
+    hint_ru: "Это факт о тебе → indicativo, форма «я»."
+    explain_ru: "aunque + indicativo = «хотя»: Aunque vivo cerca…"

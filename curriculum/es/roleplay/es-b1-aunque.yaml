@@ -1,0 +1,33 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-b1-aunque
+bot_role: "compañera de piso que tiene frío y no entiende por qué abres la ventana en invierno"
+learner_role_ru: "Ты снимаешь квартиру вместе с соседкой. Зима, утро, ты только что открыл окно на кухне."
+setting: "Un piso compartido en {city}, una mañana de enero. Fuera hace mucho frío."
+default_city: "una ciudad de España"
+address: tu
+goal_ru: "Объясни соседке, почему ты проветриваешь и ездишь на велосипеде даже в холод, узнай, что ей мешает, и договоритесь, когда открывать окно."
+outcome: "The learner has explained why they air the flat and cycle even in the cold, and they have agreed with the flatmate on when to open the window."
+bot_knows:
+  - "Mañana tiene un examen y quiere estudiar en la cocina, que es la habitación más caliente."
+  - "La previsión dice que mañana va a nevar."
+  - "La calefacción es central: no se puede subir más."
+opening: "¡Brrr! ¿Otra vez la ventana abierta? ¡Estamos a dos grados bajo cero!"
+chunks:
+  - "Aunque haga frío."
+  - "Aunque nieve, voy."
+  - "Incluso en invierno."
+  - "Estamos a dos grados bajo cero."
+  - "Pase lo que pase."
+targets:
+  - id: aunque_subj
+    grammar: aunque_subjuntivo
+    label: "aunque + subjuntivo (даже если)"
+    patterns: ["aunque haga", "aunque llueva", "aunque nieve", "aunque no tenga", "aunque tenga", "aunque sea", "aunque este", "pase lo que pase"]
+  - id: aunque_ind
+    grammar: aunque_indicativo
+    label: "aunque + indicativo (хотя)"
+    patterns: ["aunque hace", "aunque vivo", "aunque esta", "aunque tengo", "aunque es", "aunque llueve", "aunque nieva"]
+  - id: incluso
+    grammar: incluso_si
+    label: "incluso / si + indicativo"
+    patterns: ["incluso", "si hace", "si llueve", "si nieva"]

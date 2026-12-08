@@ -195,3 +195,22 @@ def test_c1_slice3_imperfecto_indefinido_unit():
     # the rule card for a Russian speaker names the round-trip trap
     cards = public(input_for("es", unit.id), unit, {"native_language": "ru", "target_language": "es"})
     assert "сходил и вернулся" in json.dumps(cards, ensure_ascii=False)
+
+
+def test_c1_slice4_aunque_unit():
+    """C.1 slice 4: aunque + subjuntivo / indicativo (Notion 15.11 «even if it's 0 degrees»): B1, after
+    the first subjunctive unit (needs the present subjunctive forms), every grammar point probed in
+    the placement test, RU «даже если будет» shown on the rule card."""
+    from core.lesson_input import input_for, public
+    from core.placement import bank
+    unit = next(u for u in UNITS if u.id == "es-b1-aunque")
+    assert unit.level == "B1" and unit.prerequisites == ["es-b1-buenos-deseos"]
+    assert {g.id for g in unit.grammar} == {"aunque_subjuntivo", "aunque_indicativo", "incluso_si"}
+    assert any(s.startswith("15.11.2026") for s in unit.situations.learner)
+    ids = [u.id for u in UNITS]
+    assert ids.index("es-b1-buenos-deseos") < ids.index("es-b1-aunque")
+    assert "es-b1-aunque" not in [u.id for u in next_units(UNITS, [], level="B1")]
+    linked = {i.grammar for i in bank("es").items if i.level == "B1"}
+    assert {"aunque_subjuntivo", "aunque_indicativo", "incluso_si"} <= linked
+    cards = public(input_for("es", unit.id), unit, {"native_language": "ru", "target_language": "es"})
+    assert "aunque haga" in json.dumps(cards, ensure_ascii=False)

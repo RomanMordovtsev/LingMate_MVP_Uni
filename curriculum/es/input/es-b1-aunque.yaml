@@ -1,0 +1,65 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-b1-aunque
+setting_ru: "Январское утро в съёмной квартире. Соседка Ane выходит на кухню, а там открыто окно."
+lines:
+  - who: Ane
+    es: "¡Qué frío! ¿Has abierto la ventana otra vez?"
+    ru: "Как холодно! Ты опять открыл окно?"
+  - who: Tú
+    es: "Sí, perdona. Abro la ventana todos los días, aunque haga frío."
+    ru: "Да, прости. Я открываю окно каждый день, даже если холодно."
+    notice: [{text: "aunque haga", grammar: aunque_subjuntivo}]
+  - who: Ane
+    es: "¡Pero estamos a dos grados bajo cero!"
+    ru: "Но сейчас минус два!"
+  - who: Tú
+    es: "Ya, aunque hace frío, el aire de la cocina está muy cargado. Solo diez minutos."
+    ru: "Да, хотя и холодно, на кухне очень душно. Всего десять минут."
+    notice: [{text: "aunque hace", grammar: aunque_indicativo}]
+  - who: Ane
+    es: "Vale. Oye, ¿mañana vas a la universidad en bici?"
+    ru: "Ладно. Слушай, а завтра ты поедешь в университет на велосипеде?"
+  - who: Tú
+    es: "Claro. Incluso en invierno voy en bici."
+    ru: "Конечно. Даже зимой я езжу на велосипеде."
+    notice: [{text: "Incluso en invierno", grammar: incluso_si}]
+  - who: Ane
+    es: "Dice la previsión que mañana va a nevar."
+    ru: "По прогнозу завтра пойдёт снег."
+  - who: Tú
+    es: "Aunque nieve, voy. Si nieva mucho, cojo el autobús."
+    ru: "Даже если пойдёт снег, поеду. Если снега будет много, сяду на автобус."
+    notice: [{text: "Aunque nieve", grammar: aunque_subjuntivo}, {text: "Si nieva", grammar: incluso_si}]
+  - who: Ane
+    es: "¡Qué valiente! Yo, aunque vivo cerca, siempre voy en autobús."
+    ru: "Какой смелый! А я, хотя живу близко, всегда езжу на автобусе."
+    notice: [{text: "aunque vivo", grammar: aunque_indicativo}]
+  - who: Tú
+    es: "¿Pongo la calefacción un poco más alta?"
+    ru: "Сделать отопление чуть посильнее?"
+  - who: Ane
+    es: "Sí, por favor. Y la próxima vez, ¡avísame antes de abrir!"
+    ru: "Да, пожалуйста. И в следующий раз предупреди, прежде чем открывать!"
+questions:
+  - id: aunque-in-meaning
+    focus: meaning
+    question_ru: "Чем недовольна соседка?"
+    options: ["В квартире холодно из-за открытого окна", "Ты едешь на автобусе", "Ты не убрал на кухне"]
+    answer: "В квартире холодно из-за открытого окна"
+    explain_ru: "«¡Qué frío! ¿Has abierto la ventana otra vez?»"
+  - id: aunque-in-nieve
+    focus: form
+    grammar: aunque_subjuntivo
+    question_ru: "Почему «aunque nieve», а не «aunque nieva»?"
+    options: ["Снега ещё нет — это «даже если» (неизвестно, будет ли) → subjuntivo", "После aunque всегда subjuntivo", "Nieve — это прошедшее время"]
+    answer: "Снега ещё нет — это «даже если» (неизвестно, будет ли) → subjuntivo"
+    explain_ru: "Гипотеза или «неважно, будет ли» → aunque + subjuntivo. По-русски «даже если пойдёт» — будущее время, по-испански — subjuntivo: aunque nieve."
+  - id: aunque-in-hace
+    focus: form
+    grammar: aunque_indicativo
+    question_ru: "А почему тут «aunque hace frío» — с indicativo?"
+    options: ["Холодно прямо сейчас — это факт («хотя») → indicativo", "Это ошибка, нужно aunque haga", "Hace — это subjuntivo от hacer"]
+    answer: "Холодно прямо сейчас — это факт («хотя») → indicativo"
+    explain_ru: "Факт, который ты признаёшь, → aunque + indicativo (хотя). Гипотеза → subjuntivo (даже если). А после si — всегда indicativo: si nieva."
+transfer:
+  aunque_subjuntivo: [ru_es.aunque_futuro, it_es.anche_se]
