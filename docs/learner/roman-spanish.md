@@ -108,7 +108,7 @@ Note: many of Roman's errors come from **English** (C1), not Russian — the tra
 - **aunque + subjuntivo** = "even if" (hypothesis / doesn't matter): *Abro la ventana todos los días, aunque haga cero grados fuera.*; **aunque + indicativo** = "although" (fact): *Aunque hace frío, salgo.*; **incluso si + indicativo** (closer to EN); after *si* never present subjunctive.
 - Plain "even": **incluso / hasta**, negative **ni siquiera** (*Ni siquiera me saludó.*), "even more" **aún / todavía más**.
 - Temperature: **hace cero grados / estamos a cero grados**, **bajo cero** (*dos grados bajo cero*), **fuera** (Spain) / *afuera* (LatAm).
-- Uses: mood unit B1 (concessive clauses, C.1), SRS chunks, weather small talk.
+- Uses: unit `es-b1-aunque` (C.1 slice 4: aunque + subjuntivo / indicativo, incluso si), SRS chunks, weather small talk.
 
 ### 15.11.2026 — «Engage the audience» (presentations)
 - Question for class presentations (no utterance → synthetic eval case `syn-lexical-en-3`: *comprometer a la audiencia* → *implicar al público*).

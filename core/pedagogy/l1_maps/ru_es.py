@@ -116,6 +116,15 @@ RULES = (
         "Russian aspect does not map 1:1 onto pretérito indefinido vs imperfecto.",
     ),
     TransferRule(
+        "ru_es.aunque_futuro", _S, _T, "mood", "«даже если будет» → aunque + subjuntivo",
+        "Даже если будет холодно, я поеду.", "Aunque haga frío, voy.",
+        {"ru": "В русском «даже если будет / пойдёт» — будущее время; в испанском после aunque в значении "
+               "«даже если» — presente de subjuntivo: aunque haga, aunque llueva (не aunque hará, lloverá). "
+               "Если это факт («хотя») — indicativo: aunque hace frío.",
+         "en": "Russian uses the future after 'dazhe esli'; Spanish uses aunque + present subjunctive."},
+        original_markers=(r"\baunque\s+(no\s+)?(hara|sera|estara|llovera|nevara|tendra|habra|podra|vendra|saldra|ira|hare|tendre|podre)\b",),
+    ),
+    TransferRule(
         "ru_es.subjunctive", _S, _T, "mood", "«чтобы + прошедшее» → que + subjuntivo",
         "Хочу, чтобы ты пришёл. Надеюсь, что ты придёшь.", "Quiero que vengas. Espero que vengas.",
         {"ru": "Где в русском «чтобы» или пожелание, в испанском que + subjuntivo: Quiero que vengas, "

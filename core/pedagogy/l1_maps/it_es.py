@@ -45,6 +45,14 @@ RULES = (
         kind="bridge",
     ),
     TransferRule(
+        "it_es.anche_se", _S, _T, "mood", "anche se + indicativo ≠ aunque «даже если»",
+        "Anche se piove, esco.", "Aunque llueva, salgo.",
+        {"ru": "В итальянском anche se почти всегда с indicativo; испанское aunque в значении «даже если» "
+               "(не знаешь, будет ли так) требует subjuntivo: aunque llueva. С indicativo aunque значит «хотя» (факт).",
+         "en": "Italian anche se takes the indicative; Spanish aunque meaning 'even if' takes the subjunctive."},
+        original_markers=(r"\baunque\b",),
+    ),
+    TransferRule(
         "it_es.imperfetto", _S, _T, "tense_aspect", "Как imperfetto / passato",
         "Leggevo un libro / Ho letto il libro", "Leía un libro / Leí el libro",
         {"ru": "Imperfecto ≈ imperfetto (фон, привычка), "

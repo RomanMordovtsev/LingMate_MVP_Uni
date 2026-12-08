@@ -132,6 +132,21 @@ items:
      source: "PCIC B1 Gramática: esperar + infinitivo (mismo sujeto)",
      stem: "Ahorro dinero porque espero ___ un coche este año.",
      options: ["que compro", "comprar", "comprando", "de comprar"], answer: "comprar"}
+  - {id: b1-aunque-llueva, level: B1, category: mood, grammar: aunque_subjuntivo,
+     topic_ru: "aunque + subjuntivo (даже если)",
+     source: "PCIC B1 Gramática: oraciones concesivas, aunque + presente de subjuntivo (hipótesis)",
+     stem: "Ya hemos decidido: mañana vamos a la playa aunque ___.",
+     options: ["llueve", "llueva", "llovió", "llover"], answer: "llueva"}
+  - {id: b1-aunque-hace, level: B1, category: mood, grammar: aunque_indicativo,
+     topic_ru: "aunque + indicativo (хотя, факт)",
+     source: "PCIC B1 Gramática: oraciones concesivas, aunque + indicativo (hecho)",
+     stem: "Aunque ahora mismo ___ sol, hace bastante frío.",
+     options: ["haga", "hace", "hará", "hacer"], answer: "hace"}
+  - {id: b1-incluso-si, level: B1, category: mood, grammar: incluso_si,
+     topic_ru: "si + indicativo (никогда si + presente de subjuntivo)",
+     source: "PCIC B1 Gramática: oraciones condicionales reales (si + presente de indicativo); concesivas con incluso si",
+     stem: "Iremos de excursión incluso si ___ un poco de frío.",
+     options: ["haga", "hace", "hará", "hacer"], answer: "hace"}
   - {id: b1-mientras-imperfecto, level: B1, category: tense_aspect, topic_ru: "imperfecto vs indefinido (фон и событие)",
      source: "PCIC B1 Gramática: contraste imperfecto / indefinido (acción en desarrollo interrumpida)",
      stem: "Mientras ___ la cena, sonó el teléfono.", options: ["preparé", "he preparado", "preparaba", "prepararé"],
