@@ -1,0 +1,75 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-me-lo-llevo
+setting_ru: "Ты недавно переехал и покупаешь вещи для квартиры в магазине мебели и декора. Продавщица обращается к тебе на usted."
+lines:
+  - who: Dependienta
+    es: "Buenos días. ¿Le puedo ayudar en algo?"
+    ru: "Добрый день. Вам чем-нибудь помочь?"
+    notice: [{text: "Le puedo ayudar", grammar: oi_le_les}]
+  - who: Tú
+    es: "Sí, busco una lámpara para el salón. Me gusta esta, pero ¿la tienen en blanco?"
+    ru: "Да, ищу лампу для гостиной. Мне нравится эта, но есть она белая?"
+    notice: [{text: "la tienen", grammar: od_lo_la}]
+  - who: Dependienta
+    es: "Un momento… Sí, la tenemos en blanco y en negro."
+    ru: "Минутку… Да, есть белая и чёрная."
+    notice: [{text: "la tenemos", grammar: od_lo_la}]
+  - who: Tú
+    es: "Perfecto, me la llevo en blanco. ¿Y perchas? No las veo."
+    ru: "Отлично, беру белую. А вешалки? Не вижу их."
+    notice: [{text: "me la llevo", grammar: me_lo_chunk}, {text: "las veo", grammar: od_lo_la}]
+  - who: Dependienta
+    es: "Las perchas están al fondo, al lado de los percheros. ¿Necesita algo más?"
+    ru: "Плечики в глубине зала, рядом с вешалками для прихожей. Что-нибудь ещё?"
+  - who: Tú
+    es: "Sí, esta alfombra. Pero es muy grande para el autobús… ¿Me la pueden enviar a casa?"
+    ru: "Да, этот ковёр. Но он слишком большой для автобуса… Можете отправить его мне домой?"
+    notice: [{text: "Me la pueden enviar", grammar: me_lo_chunk}]
+  - who: Dependienta
+    es: "Claro, la enviamos mañana por la tarde. El envío cuesta quince euros."
+    ru: "Конечно, отправим его завтра после обеда. Доставка стоит пятнадцать евро."
+    notice: [{text: "la enviamos", grammar: od_lo_la}]
+  - who: Tú
+    es: "Vale. ¿Le doy mi dirección?"
+    ru: "Хорошо. Дать вам мой адрес?"
+    notice: [{text: "Le doy", grammar: oi_le_les}]
+  - who: Dependienta
+    es: "Sí, por favor. Y un teléfono para el transportista."
+    ru: "Да, пожалуйста. И телефон для курьера."
+  - who: Tú
+    es: "Calle Mayor, doce, tercero izquierda. Le dejo también mi número."
+    ru: "Улица Майор, двенадцать, третий этаж, левая квартира. Оставлю вам и мой номер."
+    notice: [{text: "Le dejo", grammar: oi_le_les}]
+  - who: Dependienta
+    es: "Muy bien. Y la lámpara, ¿la quiere en una bolsa?"
+    ru: "Хорошо. А лампу — вам в пакет?"
+    notice: [{text: "la quiere", grammar: od_lo_la}]
+  - who: Tú
+    es: "No hace falta, me la llevo así, gracias."
+    ru: "Не нужно, возьму так, спасибо."
+    notice: [{text: "me la llevo", grammar: me_lo_chunk}]
+questions:
+  - id: melo-in-meaning
+    focus: meaning
+    question_ru: "Что покупатель уносит сам, а что ему привезут?"
+    options: ["Лампу уносит сам, ковёр привезут завтра", "Ковёр уносит сам, лампу привезут", "Всё привезут завтра"]
+    answer: "Лампу уносит сам, ковёр привезут завтра"
+    explain_ru: "«Me la llevo así» — про лампу (la lámpara); «¿Me la pueden enviar a casa?» — про ковёр (la alfombra), его отправят «mañana por la tarde»."
+  - id: melo-in-od
+    focus: form
+    grammar: od_lo_la
+    question_ru: "«¿La tienen en blanco?» — что здесь значит la?"
+    options: ["лампу, о которой только что говорили (la lámpara)", "продавщицу", "артикль, как в «la casa»"]
+    answer: "лампу, о которой только что говорили (la lámpara)"
+    explain_ru: "Lo / la / los / las заменяют уже названную вещь, чтобы не повторять слово: la lámpara → la tienen, las perchas → no las veo. Род — испанского слова: la alfombra → la, хотя «ковёр» по-русски мужского рода."
+  - id: melo-in-two
+    focus: form
+    grammar: me_lo_chunk
+    question_ru: "В каком порядке стоят местоимения в «me la llevo», «¿me la pueden enviar?»?"
+    options: ["сначала «мне» (me), потом «её» (la)", "сначала «её», потом «мне»", "порядок свободный, как в русском"]
+    answer: "сначала «мне» (me), потом «её» (la)"
+    explain_ru: "Сначала кому (me, te), потом что (lo, la): me la llevo, te lo doy. Оба — перед спрягаемым глаголом (me la pueden enviar) или слитно после инфинитива (pueden enviármela)."
+transfer:
+  od_lo_la: [ru_es.clitic, it_es.pronomi]
+  oi_le_les: [ru_es.clitic]
+  me_lo_chunk: [ru_es.clitic, it_es.pronomi]

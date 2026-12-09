@@ -1,0 +1,61 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-a2-me-lo-llevo
+exercises:
+  - id: melo-la-tenemos
+    kind: choose
+    grammar: od_lo_la
+    instruction_ru: "Продавщица отвечает про лампу (la lámpara)."
+    prompt: "—¿Tienen esta lámpara en blanco? —Sí, ___ tenemos."
+    options: ["la", "lo", "le", "se"]
+    answers: ["la"]
+    hint_ru: "Заменяем вещь: какого рода «lámpara» по-испански?"
+    explain_ru: "La lámpara — женский род → la: la tenemos. Le — это «кому», не «что»."
+  - id: melo-lo-compro
+    kind: gap
+    grammar: od_lo_la
+    instruction_ru: "Тебе показывают ковёр (la alfombra). Скажи «Да, покупаю его» — по-испански нужно местоимение, по-русски его можно пропустить."
+    prompt: "Sí, ___ compro."
+    answers: ["la"]
+    hint_ru: "Не пропускай дополнение. Род — по испанскому слову alfombra, не по русскому «ковёр»."
+    explain_ru: "La alfombra → la compro. По-русски «Да, покупаю» без «его» нормально, по-испански «Sí, compro» звучит незаконченно."
+  - id: melo-las-veo
+    kind: transform
+    grammar: od_lo_la
+    instruction_ru: "Не повторяй слово «perchas»: замени его местоимением."
+    prompt: "No veo las perchas."
+    answers: ["No las veo."]
+    hint_ru: "Perchas — женский род, множественное число; местоимение встаёт перед глаголом, после no."
+    explain_ru: "Las perchas → las: No las veo. Местоимение стоит прямо перед спрягаемым глаголом."
+  - id: melo-le-doy
+    kind: choose
+    grammar: oi_le_les
+    instruction_ru: "Ты спрашиваешь продавщицу (usted): «Дать вам мой адрес?»"
+    prompt: "¿___ doy mi dirección?"
+    options: ["Le", "La", "Lo", "Me"]
+    answers: ["Le"]
+    hint_ru: "Адрес — это «что»; а продавщица — «кому»."
+    explain_ru: "Кому (вам, usted) → le: ¿Le doy mi dirección? La / lo заменяли бы саму вещь."
+  - id: melo-les-deje
+    kind: gap
+    grammar: oi_le_les
+    instruction_ru: "В мастерской: «Вчера я оставил вам (ustedes, всей мастерской) рюкзак»."
+    prompt: "Ayer ___ dejé una mochila para arreglar."
+    answers: ["les"]
+    hint_ru: "«Кому» во множественном числе: вам всем / им."
+    explain_ru: "Ustedes, «вам всем» → les: les dejé. Одному человеку на usted было бы le dejé."
+  - id: melo-me-lo-llevo
+    kind: order
+    grammar: me_lo_chunk
+    instruction_ru: "Собери фразу: ты решил купить лампу и унести её сам."
+    prompt: "Беру её, спасибо."
+    answers: ["Me la llevo, gracias."]
+    hint_ru: "Сначала «себе» (me), потом «её», потом глагол."
+    explain_ru: "Me la llevo: сначала кому (me), потом что (la), потом глагол."
+  - id: melo-enviar
+    kind: transform
+    grammar: me_lo_chunk
+    instruction_ru: "Не повторяй «el sofá»: попроси отправить его тебе (два местоимения перед глаголом)."
+    prompt: "¿Me pueden enviar el sofá a esta dirección?"
+    answers: ["¿Me lo pueden enviar a esta dirección?", "¿Pueden enviármelo a esta dirección?"]
+    hint_ru: "El sofá — мужской род. Порядок: кому, потом что, потом глагол."
+    explain_ru: "Me lo pueden enviar (или слитно: pueden enviármelo). Сначала me, потом lo."

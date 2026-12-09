@@ -140,3 +140,9 @@ def test_aunque_indicative_for_even_if_is_italian_transfer():
     """IT anche se + indicativo also for a hypothesis → *aunque llueve mañana*."""
     r = verify_transfer(_corr("Mañana voy aunque llueve.", "Mañana voy aunque llueva.", "mood", "it"), ROMAN)
     assert r["is_transfer"] and r["transfer_check"]["rule_id"] in {"it_es.anche_se", "it_es.congiuntivo"}
+
+
+def test_dropped_object_pronoun_is_russian_transfer():
+    """Unit es-a2-me-lo-llevo: RU «Беру!» without an object → *Sí, compro* instead of Sí, la compro."""
+    r = verify_transfer(_corr("Sí, compro.", "Sí, la compro.", "clitic", "ru"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.clitic"
