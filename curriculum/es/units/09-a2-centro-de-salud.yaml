@@ -1,0 +1,78 @@
+# Level and place in the course (Roman 2026-12-07: follow PCIC / textbooks / developmental stages):
+# talking about pain and symptoms (me duele / me duelen, tengo fiebre, estoy resfriado) is A1–A2 in
+# the PCIC (Funciones: expresar sensaciones físicas / dolor; Nociones específicas: salud e higiene)
+# and a standard A2 textbook topic (the body and health); desde hace + time with the present is
+# A1–A2 grammar (temporal expressions). No subjunctive → stays with the A2 units, before
+# es-b1-buenos-deseos (Processability: morphosyntax §10); «¡Que se mejore!» is only heard here as a
+# fixed formula (PCIC A2 treats such wishes as formulas, the generative que + subj. comes at B1).
+# Second relocation unit (roadmap 4.3 seed «centro de salud»): after es-a2-tramites (empadronamiento
+# gives access to the tarjeta sanitaria) and es-a2-como-esta (estar + state: estoy cansado).
+id: es-a2-centro-de-salud
+language: es
+variant: es-ES
+level: A2
+order: 9
+title_ru: "У врача: что болит и с каких пор (me duele, desde hace)"
+title_target: "Me duele desde hace tres días"
+can_do:
+  - ru: "Могу записаться к врачу по телефону или в регистратуре: сказать, что мне нужно, и договориться о дне и времени."
+    cefr_scale: "Obtaining goods and services"
+    cefr_level: A2
+  - ru: "Могу объяснить врачу, что у меня болит, какие симптомы и с каких пор."
+    cefr_scale: "Information exchange"
+    cefr_level: A2
+  - ru: "Могу понять простые указания врача: сколько раз в день принимать лекарство и когда прийти снова."
+    cefr_scale: "Understanding instructions"
+    cefr_level: A2
+pcic:
+  - inventory: funciones
+    band: A1-A2
+    title: "Expresar sensaciones físicas y dolor (tengo frío / fiebre, me duele + SN)"
+  - inventory: gramatica
+    band: A1-A2
+    title: "Verbos del tipo gustar: doler (me duele / me duelen), concordancia con el sujeto pospuesto"
+  - inventory: gramatica
+    band: A1-A2
+    title: "Marcadores temporales: desde hace + cantidad de tiempo, hace + cantidad de tiempo + que"
+  - inventory: nociones_especificas
+    band: A1-A2
+    title: "Salud e higiene: partes del cuerpo, síntomas, centro de salud, farmacia, cita médica"
+grammar:
+  - id: me_duele
+    label_ru: "me duele / me duelen — «у меня болит / болят»"
+    tip_ru: "Как русское «у меня болит»: me — «у меня», а то, что болит, — подлежащее. Одно — duele, много — duelen: me duele la cabeza, me duelen los pies. С частями тела — артикль, не «мой»: la cabeza, не mi cabeza."
+    examples: ["Me duele mucho la garganta.", "Me duelen los oídos desde ayer."]
+    error_categories: [agreement, article]
+  - id: tengo_estoy
+    label_ru: "tengo fiebre, estoy resfriado — что с tener, что с estar"
+    tip_ru: "Симптом-существительное — с tener: tengo fiebre, tengo tos, tengo dolor de cabeza. Состояние-прилагательное — с estar: estoy resfriado, estoy mareado, estoy cansada (как в уроке «¿Cómo está?»)."
+    examples: ["Tengo fiebre y tos.", "Estoy resfriado y un poco mareado."]
+    error_categories: [ser_estar, lexical]
+  - id: desde_hace
+    label_ru: "desde hace tres días — «уже три дня» (и всё ещё)"
+    tip_ru: "Если что-то началось раньше и продолжается сейчас — настоящее время + desde hace: me duele desde hace tres días (болит уже три дня). Или: hace tres días que me duele. Не por / durante, как английское for, и не прошедшее время. Desde + дата / день: desde el lunes, desde ayer."
+    examples: ["Tengo tos desde hace una semana.", "Hace tres días que me duele la espalda."]
+    error_categories: [preposition, tense_aspect]
+chunks:
+  - {es: "Quería pedir cita con el médico de cabecera.", ru: "Я хотел бы записаться к семейному врачу."}
+  - {es: "¿Qué le pasa?", ru: "Что с вами? (на что жалуетесь)"}
+  - {es: "Me duele la garganta.", ru: "У меня болит горло."}
+  - {es: "Tengo fiebre desde hace dos días.", ru: "У меня температура уже два дня."}
+  - {es: "Estoy resfriado.", ru: "Я простужен."}
+  - {es: "¿Cada cuánto lo tomo?", ru: "Как часто его принимать?"}
+  - {es: "¿Me puede dar un justificante?", ru: "Можете дать мне справку (для учёбы / работы)?"}
+vocabulary:
+  - {es: "el centro de salud", ru: "поликлиника (районная)"}
+  - {es: "el médico / la médica de cabecera", ru: "семейный врач, терапевт"}
+  - {es: "la tarjeta sanitaria", ru: "медицинская карта (полис)"}
+  - {es: "la cabeza, la garganta, la espalda, el estómago, los oídos", ru: "голова, горло, спина, живот, уши"}
+  - {es: "la fiebre, la tos, el dolor", ru: "температура, кашель, боль"}
+  - {es: "la receta", ru: "рецепт"}
+  - {es: "la farmacia", ru: "аптека"}
+  - {es: "el justificante", ru: "справка (о визите к врачу)"}
+situations:
+  scenarios: []
+  learner: []
+  seeds: ["pedir cita en el centro de salud por teléfono", "en la farmacia: algo para la tos", "urgencias: explicar un accidente"]
+culture_ru: "В Испании к врачу идут в centro de salud своего района, к своему médico de cabecera; для этого нужна tarjeta sanitaria (её оформляют в centro de salud, обычно с certificado de empadronamiento). Записываются (pedir cita) по телефону, в приложении своей автономии или в регистратуре (el mostrador). Лекарства по рецепту — в farmacia (зелёный крест); если плохо ночью — urgencias. Врач в конце часто говорит «¡Que se mejore!» — отвечают «Gracias»."
+prerequisites: [es-a2-tramites, es-a2-como-esta]

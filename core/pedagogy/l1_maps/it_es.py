@@ -67,4 +67,23 @@ RULES = (
          "en": "Clitics go like Italian: dammelo → dámelo."},
         kind="bridge",
     ),
+    # Unit es-a2-centro-de-salud.
+    TransferRule(
+        "it_es.fare_male", _S, _T, "agreement", "Как mi fa male / mi fanno male",
+        "Mi fa male la testa. Mi fanno male i piedi.", "Me duele la cabeza. Me duelen los pies.",
+        {"ru": "mi fa male la testa → me duele la cabeza, mi fanno male i piedi → "
+               "me duelen los pies — то, что болит, подлежащее, и артикль вместо «мой».",
+         "en": "Like Italian mi fa male / mi fanno male: me duele la cabeza, me duelen los pies."},
+        kind="bridge",
+        corrected_markers=(r"\bme duel(e|en)\b",),
+    ),
+    TransferRule(
+        "it_es.da_tre_giorni", _S, _T, "preposition", "Как da tre giorni",
+        "Ho la tosse da una settimana.", "Tengo tos desde hace una semana.",
+        {"ru": "da + срок с настоящим временем: ho la tosse da una settimana → "
+               "tengo tos desde hace una semana (не de una semana).",
+         "en": "Like Italian da + time with the present: tengo tos desde hace una semana."},
+        kind="bridge",
+        corrected_markers=(r"\bdesde hace\b",),
+    ),
 )

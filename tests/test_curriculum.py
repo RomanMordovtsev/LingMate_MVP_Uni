@@ -236,3 +236,25 @@ def test_c1_slice5_object_pronouns_unit():
     cards = public(input_for("es", unit.id), unit, {"native_language": "ru", "target_language": "es"})
     text = json.dumps(cards, ensure_ascii=False)
     assert "Беру!" in text and "la alfombra" in text
+
+
+def test_c1_slice6_health_centre_unit():
+    """C.1 slice 6: relocation unit «centro de salud» (roadmap 4.3 seed): A2, after the trámites and
+    ¿cómo está? units, before the subjunctive units; every grammar point probed at A2; rule cards
+    by repertoire (RU bridge «у меня болит», EN contrast «my head hurts»)."""
+    from core.lesson_input import input_for, public
+    from core.placement import COVER_MAX, bank
+    unit = next(u for u in UNITS if u.id == "es-a2-centro-de-salud")
+    assert unit.level == "A2" and set(unit.prerequisites) == {"es-a2-tramites", "es-a2-como-esta"}
+    assert {g.id for g in unit.grammar} == {"me_duele", "tengo_estoy", "desde_hace"}
+    ids = [u.id for u in UNITS]
+    assert ids.index("es-a2-tramites") < ids.index("es-a2-centro-de-salud") < ids.index("es-b1-buenos-deseos")
+    assert [u.level for u in UNITS] == sorted((u.level for u in UNITS), key=["A1", "A2", "B1", "B2"].index)
+    assert sum(u.level == "A2" for u in UNITS) <= COVER_MAX  # placement can still probe every A2 unit
+    a2 = {i.grammar for i in bank("es").items if i.level == "A2"}
+    assert {"me_duele", "tengo_estoy", "desde_hace"} <= a2
+    text = json.dumps(public(input_for("es", unit.id), unit,
+                             {"native_language": "ru", "target_language": "es",
+                              "languages": [{"code": "ru", "level": "L1"}, {"code": "en", "level": "C1"}]}),
+                      ensure_ascii=False)
+    assert "у меня болит" in text and "my head" in text

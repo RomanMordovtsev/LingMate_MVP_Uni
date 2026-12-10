@@ -146,3 +146,15 @@ def test_dropped_object_pronoun_is_russian_transfer():
     """Unit es-a2-me-lo-llevo: RU «Беру!» without an object → *Sí, compro* instead of Sí, la compro."""
     r = verify_transfer(_corr("Sí, compro.", "Sí, la compro.", "clitic", "ru"), ROMAN)
     assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.clitic"
+
+
+def test_health_unit_english_rules_need_evidence():
+    """Unit es-a2-centro-de-salud: EN «my head hurts» / «for a week» are English transfer only when the
+    learner's text has the English shape."""
+    r = verify_transfer(_corr("Mi cabeza duele.", "Me duele la cabeza.", "article", "en"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "en_es.body_possessive"
+    r = verify_transfer(_corr("Tengo tos por una semana.", "Tengo tos desde hace una semana.", "preposition", "en"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "en_es.for_duration"
+    # durante for a finished period is right Spanish: a «correction» to it has no English evidence
+    r = verify_transfer(_corr("Estuve en Madrid tres días.", "Estuve en Madrid durante tres días.", "preposition", "en"), ROMAN)
+    assert r["is_transfer"] is False

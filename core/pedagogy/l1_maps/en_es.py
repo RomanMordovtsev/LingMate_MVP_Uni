@@ -80,6 +80,26 @@ RULES = (
          "en": "think of/about → pensar en; 'plan to' → pensar + infinitive."},
         original_markers=(r"\b(pens|piens)\w*\s+(de|sobre)\b",),
     ),
+    # Unit es-a2-centro-de-salud.
+    TransferRule(
+        "en_es.body_possessive", _S, _T, "article", "my head hurts → me duele la cabeza",
+        "My head hurts. My feet hurt.", "Me duele la cabeza. Me duelen los pies.",
+        {"ru": "По-английски с частями тела говорят «мой» (my head); по-испански — артикль, а «чья» "
+               "показывает me: me duele la cabeza, me lavo las manos (не mi cabeza, mis manos).",
+         "en": "Spanish uses the article, not a possessive, with body parts: me duele la cabeza."},
+        original_markers=(r"\b(mi|mis|tu|tus)\s+(cabeza|espalda|garganta|estomago|barriga|tripa|pierna|piernas|brazo|brazos|oido|oidos|muela|muelas|pie|pies|rodilla|rodillas|ojo|ojos|mano|manos)\b",),
+        corrected_markers=(r"\b(el|la|los|las)\s+(cabeza|espalda|garganta|estomago|barriga|tripa|pierna|piernas|brazo|brazos|oido|oidos|muela|muelas|pie|pies|rodilla|rodillas|ojo|ojos|mano|manos)\b",),
+    ),
+    TransferRule(
+        "en_es.for_duration", _S, _T, "preposition", "for three days → desde hace tres días",
+        "I've had a cough for a week.", "Tengo tos desde hace una semana.",
+        {"ru": "Английское for + срок («уже неделю, и до сих пор») — не por / durante: по-испански "
+               "настоящее время + desde hace (tengo tos desde hace una semana) или hace … que. "
+               "Durante — срок, который закончится или закончился: durante cinco días.",
+         "en": "'for' + time up to now is desde hace with the present, not por/durante: tengo tos desde hace una semana."},
+        original_markers=(r"\b(por|durante)\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|unos|unas|varios|varias|muchos|muchas)\s+(hora|horas|dia|dias|semana|semanas|mes|meses|ano|anos)\b",),
+        corrected_markers=(r"\bdesde hace\b", r"\bhace \w+ \w+ que\b"),
+    ),
     TransferRule(
         "en_es.to_be", _S, _T, "ser_estar", "Одно to be → ser и estar",
         "I am tired. I am a student.", "Estoy cansado. Soy estudiante.",
