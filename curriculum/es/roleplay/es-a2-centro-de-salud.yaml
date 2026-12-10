@@ -1,0 +1,34 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-centro-de-salud
+bot_role: "administrativo en el mostrador de un centro de salud"
+learner_role_ru: "Ты простудился: болит горло и уже второй день температура. Ты пришёл в centro de salud своего района без записи."
+setting: "El mostrador de un centro de salud en {city}, un lunes a las nueve de la mañana. Hay gente esperando."
+default_city: "una ciudad de España"
+address: usted
+goal_ru: "Объясни, что с тобой и с каких пор, и запишись к семейному врачу. Узнай, когда приём, что взять с собой и что делать, если станет хуже вечером."
+outcome: "The patient has explained the symptoms and since when, has an appointment (day and time), knows what to bring and where to go if it gets worse at night."
+bot_knows:
+  - "Hoy la médica de cabecera no tiene huecos; hay cita mañana martes a las 10:20 o el miércoles a las 12:40."
+  - "Si empeora por la tarde o por la noche, cuando el centro de salud está cerrado, hay que ir a urgencias (el punto de atención continuada o el hospital); si es grave, llamar al 112."
+  - "Hay que traer la tarjeta sanitaria; si todavía no la tiene, el pasaporte o el NIE y el certificado de empadronamiento."
+  - "Si quiere, la médica también puede llamarle por teléfono (consulta telefónica) mañana por la mañana."
+opening: "Buenos días. ¿Qué desea?"
+chunks:
+  - "Quería pedir cita con el médico de cabecera."
+  - "Me duele la garganta."
+  - "Tengo fiebre desde hace dos días."
+  - "Estoy resfriado."
+  - "¿Me puede dar un justificante?"
+targets:
+  - id: duele
+    grammar: me_duele
+    label: "me duele / me duelen"
+    patterns: ["me duele", "me duelen", "le duele", "le duelen", "duele mucho", "duelen mucho"]
+  - id: tengo_estoy
+    grammar: tengo_estoy
+    label: "tengo fiebre / tos, estoy resfriado"
+    patterns: ["tengo fiebre", "tengo tos", "tengo dolor", "tengo gripe", "tengo mocos", "estoy resfriado", "estoy resfriada", "estoy mareado", "estoy mareada", "estoy enfermo", "estoy enferma", "estoy constipado", "estoy constipada"]
+  - id: desde_hace
+    grammar: desde_hace
+    label: "desde hace…, hace … que"
+    patterns: ["desde hace", "desde ayer", "desde el", "desde anoche", "hace dos dias que", "hace tres dias que", "hace una semana que", "hace un dia que"]

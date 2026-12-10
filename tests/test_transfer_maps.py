@@ -131,3 +131,12 @@ def test_service_attaches_note_and_prompt_hints():
     p2 = FlakyProvider([], resp)
     _svc(p2).free_talk(settings=RU_ONLY, progress=PROGRESS, history=[], message="x")
     assert "Likely transfer" not in p2.prompts[0]
+
+
+def test_health_unit_bridges_are_specific():
+    """Unit es-a2-centro-de-salud: RU «у меня болят» / IT «mi fanno male» bridge only on doler corrections,
+    never under every agreement correction."""
+    note = transfer_note(_corr("Me duele los pies.", "Me duelen los pies.", "agreement"), ROMAN)
+    assert note["bridge"]["rule_id"] in {"ru_es.bolit", "it_es.fare_male"}
+    other = transfer_note(_corr("Las casas es bonitas.", "Las casas son bonitas.", "agreement"), ROMAN)
+    assert not other or not other["bridge"] or other["bridge"]["rule_id"] not in {"ru_es.bolit", "it_es.fare_male"}

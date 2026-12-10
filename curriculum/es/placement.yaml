@@ -127,6 +127,21 @@ items:
      source: "PCIC A2 Gramática: pretérito imperfecto (acciones habituales en el pasado)",
      stem: "Cuando era pequeña, mi abuela me ___ cuentos todas las noches.",
      options: ["leyó", "leía", "ha leído", "lee"], answer: "leía"}
+  - {id: a2-me-duelen, level: A2, category: agreement, grammar: me_duele,
+     topic_ru: "me duele / me duelen: согласование с тем, что болит",
+     source: "PCIC A2 Funciones: expresar dolor (me duele + SN); Gramática: verbos del tipo gustar",
+     stem: "Después del partido de fútbol me ___ mucho las piernas.",
+     options: ["duele", "duelen", "duelo", "dolen"], answer: "duelen"}
+  - {id: a2-tengo-tos, level: A2, category: lexical, grammar: tengo_estoy,
+     topic_ru: "симптомы: tener + существительное",
+     source: "PCIC A2 Funciones: expresar sensaciones físicas; Nociones específicas: salud e higiene",
+     stem: "No puedo dormir bien porque ___ tos todas las noches.",
+     options: ["estoy", "tengo", "soy", "hago"], answer: "tengo"}
+  - {id: a2-desde-hace, level: A2, category: preposition, grammar: desde_hace,
+     topic_ru: "desde hace + срок: «уже два года» (и сейчас тоже)",
+     source: "PCIC A2 Gramática: marcadores temporales (desde hace + cantidad de tiempo con presente)",
+     stem: "Mi hermano estudia alemán ___ dos años y ya lo habla bastante bien.",
+     options: ["desde hace", "por", "durante", "antes de"], answer: "desde hace"}
 
   # --- B1 -----------------------------------------------------------------
   - {id: b1-que-tengas, level: B1, category: mood, grammar: que_subjuntivo_deseo,

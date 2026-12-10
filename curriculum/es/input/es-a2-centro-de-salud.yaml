@@ -1,0 +1,68 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-centro-de-salud
+setting_ru: "Ты в centro de salud у своего семейного врача: третий день болит горло. Врач говорит на usted."
+lines:
+  - who: Médica
+    es: "Buenos días, siéntese. ¿Qué le pasa?"
+    ru: "Добрый день, садитесь. Что с вами?"
+  - who: Tú
+    es: "Buenos días. Me duele mucho la garganta."
+    ru: "Добрый день. У меня очень болит горло."
+    notice: [{text: "Me duele mucho la garganta", grammar: me_duele}]
+  - who: Médica
+    es: "¿Desde cuándo?"
+    ru: "С каких пор?"
+  - who: Tú
+    es: "Desde hace tres días. Y hoy también me duelen los oídos."
+    ru: "Уже три дня. А сегодня ещё и уши болят."
+    notice: [{text: "Desde hace tres días", grammar: desde_hace}, {text: "me duelen los oídos", grammar: me_duele}]
+  - who: Médica
+    es: "¿Tiene fiebre?"
+    ru: "Температура есть?"
+  - who: Tú
+    es: "Sí, tengo fiebre desde ayer, treinta y ocho. Y estoy un poco mareado."
+    ru: "Да, температура со вчерашнего дня, тридцать восемь. И немного кружится голова."
+    notice: [{text: "tengo fiebre", grammar: tengo_estoy}, {text: "estoy un poco mareado", grammar: tengo_estoy}]
+  - who: Médica
+    es: "A ver, abra la boca… Sí, tiene la garganta muy roja. Es una faringitis."
+    ru: "Посмотрим, откройте рот… Да, горло очень красное. Это фарингит."
+  - who: Tú
+    es: "¿Y qué tengo que tomar?"
+    ru: "И что мне принимать?"
+  - who: Médica
+    es: "Le doy esta receta. Un sobre cada ocho horas, después de comer, durante cinco días."
+    ru: "Даю вам этот рецепт. Один пакетик каждые восемь часов, после еды, пять дней."
+  - who: Tú
+    es: "Vale. ¿Me puede dar un justificante para la universidad?"
+    ru: "Хорошо. Можете дать мне справку для университета?"
+  - who: Médica
+    es: "Claro, aquí tiene. Si en una semana sigue igual, pida otra cita. ¡Que se mejore!"
+    ru: "Конечно, вот. Если через неделю будет так же, запишитесь ещё раз. Выздоравливайте!"
+  - who: Tú
+    es: "Muchas gracias. Hasta luego."
+    ru: "Большое спасибо. До свидания."
+questions:
+  - id: salud-in-meaning
+    focus: meaning
+    question_ru: "Как принимать лекарство?"
+    options: ["Пакетик каждые 8 часов после еды, 5 дней", "Пакетик раз в день перед едой, неделю", "Таблетку каждые 5 часов, 8 дней"]
+    answer: "Пакетик каждые 8 часов после еды, 5 дней"
+    explain_ru: "«Un sobre cada ocho horas, después de comer, durante cinco días». Durante здесь — срок лечения в будущем, он закончится; про то, что началось раньше и длится сейчас, говорят desde hace."
+  - id: salud-in-duelen
+    focus: form
+    grammar: me_duele
+    question_ru: "Почему «me duele la garganta», но «me duelen los oídos»?"
+    options: ["Глагол согласуется с тем, что болит: одно — duele, много — duelen", "duelen — вежливая форма на usted", "duelen — прошедшее время"]
+    answer: "Глагол согласуется с тем, что болит: одно — duele, много — duelen"
+    explain_ru: "Как в русском «болит горло — болят уши»: подлежащее — то, что болит, а me — «у меня». И с частями тела — артикль: la garganta, los oídos, а не mi garganta."
+  - id: salud-in-desde-hace
+    focus: form
+    grammar: desde_hace
+    question_ru: "«Me duele desde hace tres días» — когда началась боль и есть ли она сейчас?"
+    options: ["Началась три дня назад и болит до сих пор", "Болела три дня, а сейчас прошла", "Начнётся через три дня"]
+    answer: "Началась три дня назад и болит до сих пор"
+    explain_ru: "Настоящее время + desde hace = «уже три дня» (и сейчас тоже), как русское «болит уже три дня». Hace tres días без desde — «три дня назад»: Empezó hace tres días."
+transfer:
+  me_duele: [ru_es.bolit, it_es.fare_male, en_es.body_possessive]
+  tengo_estoy: [en_es.to_be]
+  desde_hace: [ru_es.uzhe_present, en_es.for_duration, it_es.da_tre_giorni]

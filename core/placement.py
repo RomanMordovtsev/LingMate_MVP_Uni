@@ -39,7 +39,7 @@ EXTRA = 2            # extra items when the block is borderline
 RECHECK_AFTER_UNITS = 3   # re-check every few units (C.2); used by C.4
 SHUFFLE_SALT = "lingmate-placement-v1"
 COVER_UNITS = True        # on a pass, use the extra items to probe units not probed yet
-COVER_MAX = BLOCK + EXTRA + 2   # coverage may ask up to 2 more items while units stay unprobed
+COVER_MAX = BLOCK + EXTRA + 3   # coverage may ask up to 3 more items while units stay unprobed (9 A2 units)
 
 
 class Item(BaseModel):

@@ -1,0 +1,63 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-a2-centro-de-salud
+exercises:
+  - id: salud-duelen-pies
+    kind: choose
+    grammar: me_duele
+    instruction_ru: "После долгой прогулки по городу."
+    prompt: "Me ___ los pies."
+    options: ["duelen", "duele", "duelo"]
+    answers: ["duelen"]
+    hint_ru: "Что болит? Ноги — их много."
+    explain_ru: "Подлежащее — los pies (много) → duelen. Одно: me duele el pie."
+  - id: salud-duele-cabeza
+    kind: gap
+    grammar: me_duele
+    instruction_ru: "Скажи, что у тебя болит голова."
+    prompt: "Me ___ la cabeza."
+    answers: ["duele"]
+    hint_ru: "Глагол doler, а болит одна вещь."
+    explain_ru: "me duele la cabeza — как «у меня болит голова»: болит одно → duele."
+  - id: salud-sin-mi
+    kind: transform
+    grammar: me_duele
+    instruction_ru: "Исправь фразу, как сказал бы испанец."
+    prompt: "Mi espalda duele."
+    answers: ["Me duele la espalda."]
+    hint_ru: "Начни с «у меня» (me), а «мой» с частями тела не нужен."
+    explain_ru: "Me duele la espalda: me — «у меня», с частью тела — артикль la, а не mi."
+    error_category: article
+  - id: salud-tengo-fiebre
+    kind: choose
+    grammar: tengo_estoy
+    instruction_ru: "Скажи врачу, что у тебя температура."
+    prompt: "___ fiebre desde anoche."
+    options: ["Tengo", "Estoy", "Soy"]
+    answers: ["Tengo"]
+    hint_ru: "fiebre — существительное, симптом."
+    explain_ru: "Симптом-существительное — с tener: tengo fiebre, tengo tos."
+    error_category: lexical
+  - id: salud-estoy-resfriada
+    kind: gap
+    grammar: tengo_estoy
+    instruction_ru: "Подруга пишет, что простужена и не придёт."
+    prompt: "Hoy no voy a clase, ___ resfriada."
+    answers: ["estoy"]
+    hint_ru: "resfriada — прилагательное, состояние сейчас."
+    explain_ru: "Состояние-прилагательное — с estar: estoy resfriada, estoy mareado."
+  - id: salud-desde-hace
+    kind: transform
+    grammar: desde_hace
+    instruction_ru: "Скажи по-испански, а не по-английски: кашель начался неделю назад и всё ещё есть."
+    prompt: "Tengo tos por una semana."
+    answers: ["Tengo tos desde hace una semana.", "Hace una semana que tengo tos."]
+    hint_ru: "Английское for здесь — не por и не durante; нужно «уже неделю» (и до сих пор)."
+    explain_ru: "Началось раньше и продолжается: настоящее время + desde hace (tengo tos desde hace una semana) или hace … que (hace una semana que tengo tos)."
+  - id: salud-order-oidos
+    kind: order
+    grammar: desde_hace
+    instruction_ru: "Собери фразу."
+    prompt: "У меня болят уши уже два дня."
+    answers: ["Me duelen los oídos desde hace dos días."]
+    hint_ru: "Сначала «у меня болят» (me duelen + что), потом «с каких пор»."
+    explain_ru: "Me duelen los oídos (много → duelen) + desde hace dos días (уже два дня, и сейчас тоже)."

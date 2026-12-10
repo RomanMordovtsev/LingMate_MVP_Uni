@@ -144,6 +144,27 @@ RULES = (
         "Clitic placement and lo/la/le differ from Russian free pronoun order; Russian drops known objects "
         "(«Беру!») where Spanish needs lo/la.",
     ),
+    # Unit es-a2-centro-de-salud: Russian helps here (bridges, specific markers only).
+    TransferRule(
+        "ru_es.bolit", _S, _T, "agreement", "«у меня болит / болят» → me duele / me duelen",
+        "У меня болит голова. У меня болят ноги.", "Me duele la cabeza. Me duelen las piernas.",
+        {"ru": "me — «у меня», а то, что болит, — подлежащее, и глагол "
+               "согласуется с ним: болит голова → me duele la cabeza, болят ноги → me duelen las piernas. "
+               "«Мой» тоже не нужен, как в «у меня болит голова»: la cabeza, не mi cabeza.",
+         "en": "Like Russian «у меня болит»: me = 'to me', the aching part is the subject: me duelen los pies."},
+        kind="bridge",
+        corrected_markers=(r"\bme duel(e|en)\b",),
+    ),
+    TransferRule(
+        "ru_es.uzhe_present", _S, _T, "tense_aspect", "«болит уже три дня» → настоящее + desde hace",
+        "Горло болит уже три дня.", "Me duele la garganta desde hace tres días.",
+        {"ru": "Если началось раньше и продолжается сейчас — настоящее время "
+               "(«болит уже три дня» → me duele desde hace tres días). «Уже … дня» = desde hace; "
+               "просто hace = «назад»: empezó hace tres días.",
+         "en": "As in Russian, an ongoing state takes the present: me duele desde hace tres días."},
+        kind="bridge",
+        corrected_markers=(r"\bdesde hace\b", r"\bhace \w+ \w+ que\b"),
+    ),
     # Positive transfer: Russian ты/вы matches tú/usted (bridge for register errors).
     TransferRule(
         "ru_es.tu_usted", _S, _T, "register", "ты / вы → tú / usted",
