@@ -214,3 +214,25 @@ def test_c1_slice4_aunque_unit():
     assert {"aunque_subjuntivo", "aunque_indicativo", "incluso_si"} <= linked
     cards = public(input_for("es", unit.id), unit, {"native_language": "ru", "target_language": "es"})
     assert "aunque haga" in json.dumps(cards, ensure_ascii=False)
+
+
+def test_c1_slice5_object_pronouns_unit():
+    """C.1 slice 5: object pronouns lo / la / le and fixed me lo chunks (Notion 23.11 «Адрес», 13.11
+    «La percha», 13.11 «les dejé una mochila»): A2, before the subjunctive units; se lo (le → se) stays
+    B1 as in the placement item; every grammar point probed at A2; the RU rule card names the dropped
+    object («Беру!»)."""
+    from core.lesson_input import input_for, public
+    from core.placement import bank
+    unit = next(u for u in UNITS if u.id == "es-a2-me-lo-llevo")
+    assert unit.level == "A2" and set(unit.prerequisites) == {"es-a2-en-el-bar", "es-a2-ayer-en-el-taller"}
+    assert {g.id for g in unit.grammar} == {"od_lo_la", "oi_le_les", "me_lo_chunk"}
+    ids = [u.id for u in UNITS]
+    assert ids.index("es-a2-ayer-en-el-taller") < ids.index("es-a2-me-lo-llevo") < ids.index("es-b1-buenos-deseos")
+    assert [u.level for u in UNITS] == sorted((u.level for u in UNITS), key=["A1", "A2", "B1", "B2"].index)
+    a2 = {i.grammar for i in bank("es").items if i.level == "A2"}
+    assert {"od_lo_la", "oi_le_les", "me_lo_chunk"} <= a2
+    se_lo = next(i for i in bank("es").items if i.id == "b1-se-lo")
+    assert se_lo.level == "B1" and not se_lo.grammar  # le → se is not part of this A2 unit
+    cards = public(input_for("es", unit.id), unit, {"native_language": "ru", "target_language": "es"})
+    text = json.dumps(cards, ensure_ascii=False)
+    assert "Беру!" in text and "la alfombra" in text

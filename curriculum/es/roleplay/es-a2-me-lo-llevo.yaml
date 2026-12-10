@@ -1,0 +1,34 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-me-lo-llevo
+bot_role: "dependiente de una tienda de muebles y decoración"
+learner_role_ru: "Ты недавно переехал и обставляешь квартиру. Тебе нужны лампа для стола и вешалка для прихожей; большой вещи в автобусе не увезти."
+setting: "Una tienda de muebles y decoración en {city}, un sábado por la mañana. Hay lámparas en una mesa y un perchero de madera en el escaparate."
+default_city: "una ciudad de España"
+address: usted
+goal_ru: "Узнай, есть ли настольная лампа другого цвета, и купи её. Договорись, чтобы вешалку (el perchero) привезли домой: узнай цену и день доставки, дай свой адрес."
+outcome: "The customer has bought the lamp and arranged home delivery of the coat stand: knows the delivery price and day and has given an address."
+bot_knows:
+  - "La lámpara de mesa está en blanco y en gris; la negra está agotada."
+  - "El envío a domicilio cuesta 15 euros; gratis a partir de 100 euros de compra."
+  - "Envían de martes a viernes; el próximo hueco libre es el jueves por la tarde."
+  - "El perchero cuesta 49 euros y la lámpara 29: no llega a 100, así que el envío se paga."
+opening: "¡Buenos días! ¿Le puedo ayudar en algo?"
+chunks:
+  - "Me lo llevo."
+  - "¿Lo tienen en otro color?"
+  - "¿Me lo pueden enviar a esta dirección?"
+  - "¿Le doy mi dirección?"
+  - "Me la llevo así, gracias."
+targets:
+  - id: od
+    grammar: od_lo_la
+    label: "lo / la / los / las (¿la tienen?, lo compro)"
+    patterns: ["la tienen", "lo tienen", "las tienen", "los tienen", "la compro", "lo compro", "la quiero", "lo quiero", "la veo", "lo veo", "no lo veo", "no la veo"]
+  - id: oi
+    grammar: oi_le_les
+    label: "le / les (le doy, le dejo)"
+    patterns: ["le doy", "le dejo", "le pago", "les dejo", "les doy", "le digo"]
+  - id: me_lo
+    grammar: me_lo_chunk
+    label: "me lo llevo, ¿me lo envían?"
+    patterns: ["me lo llevo", "me la llevo", "me lo quedo", "me la quedo", "me lo pueden", "me la pueden", "me lo envian", "me lo traen", "enviarmelo", "traermelo"]

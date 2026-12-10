@@ -133,12 +133,16 @@ RULES = (
         "Russian has no subjunctive forms: watch que + subjuntivo after querer/esperar/para que/cuando.",
     ),
     TransferRule(
-        "ru_es.clitic", _S, _T, "clitic", "Местоимения-клитики стоят у глагола",
+        "ru_es.clitic", _S, _T, "clitic", "lo / la / le: у глагола и не пропускать",
         "Я его видел. Дай мне его.", "Lo vi. Dámelo.",
-        {"ru": "В русском местоимение может стоять где угодно; в испанском lo/la/le/me/te — прямо перед "
-               "спрягаемым глаголом (lo vi) или слитно после инфинитива/императива (dámelo, quiero verlo).",
-         "en": "Clitics go right before the finite verb (lo vi) or attached to infinitive/imperative (dámelo)."},
-        "Clitic placement and lo/la/le differ from Russian free pronoun order.",
+        {"ru": "В русском местоимение может стоять где угодно, а уже названную вещь часто пропускают "
+               "(«Беру!», «Видел»); в испанском её называют lo/la/los/las — по роду испанского слова "
+               "(la alfombra → la) — и ставят прямо перед спрягаемым глаголом (lo vi, me lo llevo) или "
+               "слитно после инфинитива/императива (dámelo, quiero verlo). «Кому» — le/les, «что» — lo/la.",
+         "en": "Clitics go right before the finite verb (lo vi) or attached to infinitive/imperative (dámelo); "
+               "a mentioned object is not dropped: Me lo llevo."},
+        "Clitic placement and lo/la/le differ from Russian free pronoun order; Russian drops known objects "
+        "(«Беру!») where Spanish needs lo/la.",
     ),
     # Positive transfer: Russian ты/вы matches tú/usted (bridge for register errors).
     TransferRule(

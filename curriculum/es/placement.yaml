@@ -79,7 +79,7 @@ items:
      source: "PCIC A2 Nociones: aparatos de la casa (poner / quitar / encender / apagar, uso peninsular)",
      stem: "Ya hace frío aquí. ¿___ el aire acondicionado, por favor?",
      options: ["Sacas", "Quitas", "Cierras", "Tiras"], answer: "Quitas"}
-  - {id: a2-lo-tengo, level: A2, category: clitic, topic_ru: "местоимения lo / la (прямое дополнение)",
+  - {id: a2-lo-tengo, level: A2, category: clitic, grammar: od_lo_la, topic_ru: "местоимения lo / la (прямое дополнение)",
      source: "PCIC A2 Gramática: pronombres de objeto directo átonos",
      stem: "—¿Tienes el billete? —Sí, ya ___ tengo.", options: ["le", "lo", "la", "se"], answer: "lo"}
   - {id: a2-estar-estado, level: A2, category: ser_estar, grammar: ser_estar_estado,
@@ -112,6 +112,16 @@ items:
      source: "PCIC A2 Gramática: pretérito indefinido (acción terminada en un tiempo pasado)",
      stem: "El verano pasado ___ a Portugal una semana con unos amigos.",
      options: ["iba", "fui", "voy", "iré"], answer: "fui"}
+  - {id: a2-le-regalo, level: A2, category: clitic, grammar: oi_le_les,
+     topic_ru: "le / les: кому (косвенное дополнение)",
+     source: "PCIC A2 Gramática: pronombres átonos de objeto indirecto (le, les) con duplicación a + SN",
+     stem: "Es el cumpleaños de mi hermana y ___ voy a regalar un libro.",
+     options: ["la", "le", "lo", "se"], answer: "le"}
+  - {id: a2-me-lo-pruebo, level: A2, category: clitic, grammar: me_lo_chunk,
+     topic_ru: "me lo / me la: два местоимения в готовой фразе",
+     source: "PCIC A2 Funciones: pedir objetos / Gramática: pronombres átonos OI + OD (me lo, te la)",
+     stem: "—¿Qué tal te quedan estos zapatos? —No sé, ahora ___ pruebo.",
+     options: ["me los", "los me", "me les", "se los"], answer: "me los"}
   - {id: a2-imperfecto-costumbre, level: A2, category: tense_aspect, grammar: imperfecto_habito,
      topic_ru: "imperfecto: привычка в прошлом",
      source: "PCIC A2 Gramática: pretérito imperfecto (acciones habituales en el pasado)",

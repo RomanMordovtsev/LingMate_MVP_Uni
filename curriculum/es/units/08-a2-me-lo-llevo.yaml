@@ -1,0 +1,71 @@
+# Level and place in the course (Roman 2026-12-07: follow PCIC / textbooks / developmental stages):
+# unstressed object pronouns lo / la / los / las and le / les are A1–A2 grammar in PCIC and in the
+# DELE A2 grammar scope; fixed chunks with two pronouns (me lo llevo, ¿me lo envía?) are taught whole
+# at A2 (semantic-analysis §1: clitic + verb as one chunk), while the generative combination with
+# le → se (se lo doy) stays B1, as in the existing placement item b1-se-lo. Pronouns need no
+# subjunctive, so the unit sits with the A2 units, before es-b1-buenos-deseos (Processability:
+# morphosyntax §10). Prerequisites: the bar unit (¿me pones…?) and the workshop unit (les dejé).
+id: es-a2-me-lo-llevo
+language: es
+variant: es-ES
+level: A2
+order: 8
+title_ru: "Беру! Местоимения lo / la / le: в магазине и с доставкой"
+title_target: "Me lo llevo"
+can_do:
+  - ru: "Могу купить вещь для дома: спросить, есть ли она другого цвета или размера, и сказать «беру», не повторяя название."
+    cefr_scale: "Obtaining goods and services"
+    cefr_level: A2
+  - ru: "Могу договориться о доставке: попросить отправить покупку на мой адрес и продиктовать его."
+    cefr_scale: "Obtaining goods and services"
+    cefr_level: A2
+  - ru: "Могу сказать, кому я что-то даю или оставляю (le doy el ticket, les dejo mi número)."
+    cefr_scale: "Goal-oriented co-operation"
+    cefr_level: A2
+pcic:
+  - inventory: gramatica
+    band: A1-A2
+    title: "Pronombres personales átonos de objeto directo: lo, la, los, las (posición ante el verbo conjugado)"
+  - inventory: gramatica
+    band: A1-A2
+    title: "Pronombres personales átonos de objeto indirecto: le, les; duplicación con a + SN"
+  - inventory: nociones_especificas
+    band: A1-A2
+    title: "Compras: tiendas, cambiar y devolver, envío a domicilio"
+grammar:
+  - id: od_lo_la
+    label_ru: "lo / la / los / las — «его, её, их» про вещь"
+    tip_ru: "Вещь, о которой уже говорили, заменяй на lo, la, los, las — по роду испанского слова (la lámpara → la). И не пропускай её: по-русски «Беру!», по-испански Lo compro / Me lo llevo. Местоимение стоит перед глаголом: la tengo, lo he visto."
+    examples: ["—¿Tienen esta lámpara en blanco? —Sí, la tenemos.", "Las perchas, ¿dónde las pongo?"]
+    error_categories: [clitic]
+  - id: oi_le_les
+    label_ru: "le / les — «кому»: ему, ей, вам"
+    tip_ru: "Кому → le (ему, ей, вам на usted), les (им, вам всем). Часто вместе с a + человек: Le doy el ticket a la cajera. Le — не «его» про вещь: вещь — lo / la."
+    examples: ["¿Le doy mi dirección?", "Ayer les dejé una mochila para arreglar."]
+    error_categories: [clitic]
+  - id: me_lo_chunk
+    label_ru: "me lo llevo, ¿me lo envía? — сначала «мне», потом «это»"
+    tip_ru: "Два местоимения: сначала кому (me, te), потом что (lo, la): me lo llevo, ¿me la envía?, te lo doy. С инфинитивом — либо перед всем, либо слитно в конце: ¿Me lo puede enviar? = ¿Puede enviármelo? (le lo → se lo — разберём позже, на уровне B1)."
+    examples: ["Me lo llevo.", "¿Me lo pueden enviar a esta dirección?"]
+    error_categories: [clitic, word_order]
+chunks:
+  - {es: "Me lo llevo.", ru: "Беру (его)."}
+  - {es: "¿Lo tienen en otro color?", ru: "Есть такой другого цвета?"}
+  - {es: "¿Me lo pueden enviar a esta dirección?", ru: "Можете отправить это на этот адрес?"}
+  - {es: "¿Le doy mi dirección?", ru: "Дать вам мой адрес?"}
+  - {es: "No lo veo, ¿me lo enseña?", ru: "Не вижу его, покажете?"}
+  - {es: "Me la llevo así, gracias.", ru: "Возьму её так (без пакета), спасибо."}
+vocabulary:
+  - {es: "la percha", ru: "вешалка-плечики"}
+  - {es: "el perchero", ru: "вешалка в прихожей"}
+  - {es: "la lámpara", ru: "лампа"}
+  - {es: "la alfombra", ru: "ковёр"}
+  - {es: "el envío a domicilio", ru: "доставка на дом"}
+  - {es: "cambiar / devolver", ru: "обменять / вернуть"}
+  - {es: "el ticket (de compra)", ru: "чек"}
+situations:
+  scenarios: []
+  learner: ["23.11.2026 — «Адрес»", "13.11.2026 — «La percha»", "13.11.2026 — \"Yesterday I left you"]
+  seeds: ["tienda de muebles: envío a casa y montaje", "devolver una prenda sin ticket", "recoger un paquete en Correos"]
+culture_ru: "В Испании покупку обычно можно вернуть или обменять в течение 14–30 дней с чеком (условия магазина пишут на чеке). Мебель и крупные вещи привозят на дом за доплату; часто спрашивают этаж и есть ли лифт. Адрес диктуют так: «calle Mayor, doce, tercero izquierda»."
+prerequisites: [es-a2-en-el-bar, es-a2-ayer-en-el-taller]
