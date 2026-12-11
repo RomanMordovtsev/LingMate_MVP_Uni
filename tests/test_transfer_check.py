@@ -158,3 +158,18 @@ def test_health_unit_english_rules_need_evidence():
     # durante for a finished period is right Spanish: a «correction» to it has no English evidence
     r = verify_transfer(_corr("Estuve en Madrid tres días.", "Estuve en Madrid durante tres días.", "preposition", "en"), ROMAN)
     assert r["is_transfer"] is False
+
+
+def test_notion_11_12_words_are_confirmed_transfer():
+    """Notion 11.12 + unit es-a2-como-llego: EN return → volver/devolver, RU «боюсь собак» without
+    a preposition, RU «прямо напротив» → justo enfrente."""
+    r = verify_transfer(_corr("Quería volver este billete.", "Quería devolver este billete.", "lexical", "en"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "en_es.return"
+    r = verify_transfer(_corr("Tengo miedo los perros grandes.", "Tengo miedo de los perros grandes.",
+                              "preposition", "ru"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.miedo"
+    r = verify_transfer(_corr("Está recto enfrente del bar.", "Está justo enfrente del bar.", "lexical", "ru"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.pryamo"
+    # «vuelvo a casa» is not a «return a thing» error
+    r = verify_transfer(_corr("Vuelvo a la casa.", "Vuelvo a casa.", "lexical", "en"), ROMAN)
+    assert not (r["transfer_check"] or {}).get("rule_id") == "en_es.return"

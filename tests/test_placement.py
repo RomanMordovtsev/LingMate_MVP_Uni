@@ -259,13 +259,17 @@ def test_pass_probes_every_unit_of_the_level(true_level, start):
     """Before: a clear A2 pass asked the first 4 A2 items in YAML order, so units 5–6 were
     never probed and still came out «похоже, знаешь»."""
     _, answers = run(true_level, start)
+    expected = set()
     for lvl in ("A2", "B1"):
         if TEST_LEVELS.index(lvl) <= TEST_LEVELS.index(true_level):
-            assert {u.id for u in UNITS if u.level == lvl} <= _units_probed(answers), lvl
+            # Roman 2026-12-10: a level with more than COVER_MAX units is sampled — the first
+            # COVER_MAX units in course order (a first test, nothing seen before).
+            level_units = [u.id for u in UNITS if u.level == lvl][:COVER_MAX]
+            assert set(level_units) <= _units_probed(answers), lvl
+            expected |= set(level_units)
     res = diagnose(BANK, answers, UNITS, start)
     assert set(res["unit_evidence"]) == {u.id for u in UNITS}
-    assert all(res["unit_evidence"][u.id] == "right" for u in UNITS
-               if TEST_LEVELS.index(u.level) <= TEST_LEVELS.index(true_level))
+    assert all(res["unit_evidence"][u] == "right" for u in expected)
 
 
 def test_clear_fail_gets_no_coverage_items():
@@ -311,10 +315,63 @@ def test_units_answered_right_are_unlocked_not_known():
     not mark it as known (one item per unit is not enough evidence)."""
     _, answers = run("A2", "A2")
     res = diagnose(BANK, answers, UNITS, "A2")
-    a2 = {u.id for u in UNITS if u.level == "A2"}
+    a2 = {u.id for u in UNITS if u.level == "A2" and res["unit_evidence"][u.id] != "untested"}
     assert set(res["unlocked"]) | set(res["suggested_known"]) >= a2
     assert not set(res["unlocked"]) & set(res["suggested_known"])
     assert res["start_unit"] == UNITS[0].id
     _, answers = run("A2", "A2", wrong={"a2-perfecto-todavia"})
     res = diagnose(BANK, answers, UNITS, "A2")
     assert "es-a2-hoy-he-hecho" not in res["unlocked"]        # a gap is never unlocked early
+
+
+# --- sampling (Roman 2026-12-10: the test does not grow past COVER_MAX items per level) -----
+
+def test_level_with_more_units_than_cover_max_is_sampled():
+    """A2 has more units than COVER_MAX: a clear A2 pass asks COVER_MAX A2 items (not one per
+    unit), the last unit in course order is left out and shown as «в тесте этой темы не было»."""
+    a2_units = [u for u in UNITS if u.level == "A2"]
+    assert len(a2_units) > COVER_MAX
+    _, answers = run("A2", "A2")
+    assert sum(ITEMS[a["item_id"]].level == "A2" for a in answers) == COVER_MAX
+    res = diagnose(BANK, answers, UNITS, "A2")
+    left_out = [u.id for u in a2_units if res["unit_evidence"][u.id] == "untested"]
+    assert left_out == [u.id for u in a2_units[COVER_MAX:]]
+
+
+def test_retest_probes_units_the_learner_has_not_seen_first():
+    """A re-test starts the coverage with the units the first test left out (seen_units from the
+    stored result), then goes on in course order; still COVER_MAX items at the level."""
+    from core.placement import seen_units
+    a2_units = [u.id for u in UNITS if u.level == "A2"]
+    _, first = run("A2", "A2")
+    prev = diagnose(BANK, first, UNITS, "A2")
+    seen = seen_units(prev)
+    assert set(a2_units[COVER_MAX:]).isdisjoint(seen) and set(a2_units[:COVER_MAX]) <= set(seen)
+    answers = []
+    for _ in range(40):
+        res = step(BANK, answers, "A2", UNITS, seen)
+        if res["done"]:
+            break
+        item = ITEMS[res["item"]["id"]]
+        answers.append({"item_id": item.id, "choice": item.answer if item.level == "A2" else "x"})
+    first_a2 = [a for a in answers if ITEMS[a["item_id"]].level == "A2"]
+    assert G2U[ITEMS[first_a2[0]["item_id"]].grammar] in a2_units[COVER_MAX:]
+    assert len(first_a2) == COVER_MAX
+    assert seen_units(None) == [] and seen_units({}) == []
+
+
+def test_api_uses_the_stored_result_for_sampling(client, monkeypatch):
+    """/api/placement/next passes the learner's previous unit evidence on (re-test path)."""
+    import main
+    calls = []
+    real = main.placement_test.step
+
+    def spy(*a, **kw):
+        calls.append(kw.get("seen_units"))
+        return real(*a, **kw)
+    monkeypatch.setattr(main.placement_test, "step", spy)
+    main.store.save_settings("sample-user", {"user_id": "sample-user", "level": "A2",
+                                             "placement": {"unit_evidence": {"es-a2-en-el-bar": "right",
+                                                                             "es-a2-como-llego": "untested"}}})
+    r = client.post("/api/placement/es/next", json={"user_id": "sample-user", "answers": []})
+    assert r.status_code == 200 and calls and calls[0] == ["es-a2-en-el-bar"]

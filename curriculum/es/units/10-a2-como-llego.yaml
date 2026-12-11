@@ -1,0 +1,79 @@
+# Level and place in the course (Roman 2026-12-07: follow PCIC / textbooks / developmental stages):
+# asking for and giving directions (¿Cómo llego a…? Sigue todo recto, gira a la derecha) is an A1–A2
+# function in the PCIC (Funciones: pedir / dar instrucciones; Nociones generales: localización y
+# dirección), the affirmative imperative (tú regular + frequent irregular forms) is A2 grammar, and
+# transport / buying tickets is a standard A2 textbook topic. Usted forms (siga, gire, coja) are only
+# understood here as chunks, not produced generatively: they share the present-subjunctive stem, which
+# the course builds at B1 (Processability, morphosyntax §10: subjunctive in subordinate clauses last;
+# the imperative is a main-clause form). Third relocation unit (roadmap 4.3 seed «train / bus tickets»).
+# From Roman's Notion entry 11.12 («Прямо», «Обратно»).
+id: es-a2-como-llego
+language: es
+variant: es-ES
+level: A2
+order: 10
+title_ru: "Как пройти и как вернуться (sigue todo recto, ida y vuelta)"
+title_target: "¿Cómo llego a la estación?"
+can_do:
+  - ru: "Могу спросить дорогу на улице и понять простое объяснение: прямо, направо, налево, на светофоре, напротив."
+    cefr_scale: "Understanding instructions"
+    cefr_level: A2
+  - ru: "Могу объяснить знакомому, как дойти от одного места до другого, в 2–3 шага."
+    cefr_scale: "Giving instructions"
+    cefr_level: A2
+  - ru: "Могу купить билет туда и обратно и узнать, когда последний автобус или поезд обратно."
+    cefr_scale: "Obtaining goods and services"
+    cefr_level: A2
+pcic:
+  - inventory: funciones
+    band: A1-A2
+    title: "Dar instrucciones: imperativo afirmativo (sigue, gira, coge, cruza)"
+  - inventory: gramatica
+    band: A1-A2
+    title: "Imperativo afirmativo (tú): verbos regulares e irregulares frecuentes (sigue, ve, ven)"
+  - inventory: nociones_generales
+    band: A1-A2
+    title: "Localización y dirección: todo recto, a la derecha / izquierda, enfrente de, al final de"
+  - inventory: nociones_especificas
+    band: A1-A2
+    title: "Viajes, alojamiento y transporte: billete de ida / de ida y vuelta, horarios, andén / dársena"
+grammar:
+  - id: imperativo_indicaciones
+    label_ru: "sigue, gira, coge — «иди, поверни, садись» (повелительное на tú)"
+    tip_ru: "Объясняя дорогу, испанцы говорят повелительным: sigue, gira, cruza, coge el autobús. На tú форма = он/она в настоящем: sigue (он идёт дальше → иди дальше), gira, coge. Незнакомые на usted скажут siga, gire, coja — узнавай их как готовые фразы. Не «tienes que ir» на каждом шагу и не инфинитив: «girar a la derecha» звучит как надпись, а не как совет."
+    examples: ["Sigue todo recto y gira a la derecha.", "Coge el autobús 2 y bájate en la plaza."]
+    error_categories: [mood, register]
+  - id: recto_derecha
+    label_ru: "todo recto ≠ a la derecha; justo enfrente — «прямо» по-разному"
+    tip_ru: "Вперёд, не сворачивая — todo recto; направо — a la derecha (derecha = «право», поэтому в Испании «прямо» — todo recto, а не derecho). Где именно: justo enfrente de (прямо напротив), al lado de, al final de la calle."
+    examples: ["Sigue todo recto hasta el semáforo.", "La parada está justo enfrente del ayuntamiento."]
+    error_categories: [lexical, preposition]
+  - id: volver_devolver
+    label_ru: "volver / devolver / de vuelta — «вернуться» и «вернуть»"
+    tip_ru: "Вернуться самому — volver (vuelvo a las ocho); вернуть вещь — devolver (quiero devolver este billete). Туда и обратно — ida y vuelta; на обратном пути — a la vuelta / de vuelta."
+    examples: ["Un billete de ida y vuelta, por favor.", "Quería devolver este billete."]
+    error_categories: [lexical]
+chunks:
+  - {es: "Perdona, ¿cómo llego a la estación?", ru: "Извини, как пройти к вокзалу?"}
+  - {es: "Sigue todo recto.", ru: "Иди прямо."}
+  - {es: "Gira a la derecha en el semáforo.", ru: "На светофоре поверни направо."}
+  - {es: "Está justo enfrente del ayuntamiento.", ru: "Это прямо напротив мэрии."}
+  - {es: "Un billete de ida y vuelta a Bilbao, por favor.", ru: "Билет туда и обратно до Бильбао, пожалуйста."}
+  - {es: "¿A qué hora sale el último de vuelta?", ru: "Во сколько отправляется последний обратно?"}
+  - {es: "Quería devolver este billete.", ru: "Я хотел бы сдать (вернуть) этот билет."}
+vocabulary:
+  - {es: "todo recto", ru: "прямо (вперёд)"}
+  - {es: "a la derecha / a la izquierda", ru: "направо / налево"}
+  - {es: "el semáforo, el cruce, la rotonda", ru: "светофор, перекрёсток, круговое движение"}
+  - {es: "enfrente de, al lado de, al final de", ru: "напротив, рядом с, в конце"}
+  - {es: "la parada (de autobús)", ru: "остановка"}
+  - {es: "la estación de tren / de autobuses", ru: "вокзал / автовокзал"}
+  - {es: "el billete de ida / de ida y vuelta", ru: "билет в одну сторону / туда и обратно"}
+  - {es: "el andén, la dársena", ru: "платформа (поезд), посадочная площадка (автобус)"}
+  - {es: "la taquilla", ru: "касса (билетная)"}
+situations:
+  scenarios: []
+  learner: ["11.12.2026 — Words he could not recall"]
+  seeds: ["comprar un billete de tren en la taquilla", "explicar a un amigo cómo llegar a tu casa", "perder el último autobús de vuelta"]
+culture_ru: "В Испании дорогу объясняют на tú почти всем, кроме пожилых: «Sigue todo recto, y en la rotonda, la segunda a la derecha». Часто ориентируются по барам, аптекам и площадям, а не по названиям улиц. Билет туда и обратно (ida y vuelta) на поезд Renfe или междугородний автобус обычно дешевле двух в одну сторону. У автобусов на автовокзале — dársena (посадочная площадка) с номером, у поездов — andén или vía. В Витории и других городах Страны Басков таблички двуязычные: geltokia — остановка, irteera — выход."
+prerequisites: [es-a2-en-el-bar]

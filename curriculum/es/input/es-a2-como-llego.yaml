@@ -1,0 +1,71 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-como-llego
+setting_ru: "Ты в центре города, через час поезд в Бильбао. Ты спрашиваешь дорогу у девушки на улице, потом покупаешь билет в кассе вокзала."
+lines:
+  - who: Tú
+    es: "Perdona, ¿cómo llego a la estación de tren?"
+    ru: "Извини, как пройти к вокзалу?"
+  - who: Chica
+    es: "Mira, sigue todo recto por esta calle hasta el semáforo."
+    ru: "Смотри, иди прямо по этой улице до светофора."
+    notice: [{text: "sigue", grammar: imperativo_indicaciones}, {text: "todo recto", grammar: recto_derecha}]
+  - who: Chica
+    es: "Allí gira a la derecha y cruza la plaza. La estación está justo enfrente."
+    ru: "Там поверни направо и перейди площадь. Вокзал прямо напротив."
+    notice: [{text: "gira", grammar: imperativo_indicaciones}, {text: "a la derecha", grammar: recto_derecha}, {text: "justo enfrente", grammar: recto_derecha}]
+  - who: Tú
+    es: "¿Está lejos?"
+    ru: "Это далеко?"
+  - who: Chica
+    es: "No, a cinco minutos andando. Si tienes prisa, coge el autobús 2."
+    ru: "Нет, пять минут пешком. Если торопишься, садись на второй автобус."
+    notice: [{text: "coge", grammar: imperativo_indicaciones}]
+  - who: Tú
+    es: "Vale, voy andando. ¡Muchas gracias!"
+    ru: "Ладно, пойду пешком. Большое спасибо!"
+  - who: Taquillera
+    es: "Buenos días. ¿Adónde va?"
+    ru: "Добрый день. Куда едете?"
+  - who: Tú
+    es: "Un billete de ida y vuelta a Bilbao, por favor. Vuelvo esta noche."
+    ru: "Билет туда и обратно до Бильбао, пожалуйста. Вернусь сегодня вечером."
+    notice: [{text: "ida y vuelta", grammar: volver_devolver}, {text: "Vuelvo", grammar: volver_devolver}]
+  - who: Taquillera
+    es: "Son doce euros con cuarenta. El tren sale a las diez y cuarto del andén 2."
+    ru: "Двенадцать сорок. Поезд отправляется в десять пятнадцать со второй платформы."
+  - who: Tú
+    es: "¿Y a qué hora sale el último de vuelta?"
+    ru: "А во сколько последний обратно?"
+    notice: [{text: "de vuelta", grammar: volver_devolver}]
+  - who: Taquillera
+    es: "A las nueve y media. Si cambia de planes, puede devolver el billete hasta una hora antes."
+    ru: "В девять тридцать. Если планы изменятся, билет можно сдать (вернуть) за час до отправления."
+    notice: [{text: "devolver el billete", grammar: volver_devolver}]
+  - who: Tú
+    es: "Perfecto, gracias. ¡Hasta luego!"
+    ru: "Отлично, спасибо. До свидания!"
+questions:
+  - id: llego-in-meaning
+    focus: meaning
+    question_ru: "Как идти к вокзалу?"
+    options: ["Прямо до светофора, направо, через площадь — вокзал напротив", "Направо до светофора, потом прямо до площади", "Налево до площади и на втором автобусе"]
+    answer: "Прямо до светофора, направо, через площадь — вокзал напротив"
+    explain_ru: "«Sigue todo recto … hasta el semáforo. Allí gira a la derecha y cruza la plaza. La estación está justo enfrente». Автобус 2 — только если торопишься."
+  - id: llego-in-imperativo
+    focus: form
+    grammar: imperativo_indicaciones
+    question_ru: "Почему девушка говорит «sigue, gira, cruza, coge», а не «seguir, girar»?"
+    options: ["Это повелительное на tú: так объясняют дорогу знакомым и сверстникам", "Это прошедшее время", "Это вежливая форма на usted"]
+    answer: "Это повелительное на tú: так объясняют дорогу знакомым и сверстникам"
+    explain_ru: "Повелительное на tú совпадает с формой «он/она» настоящего: sigue, gira, coge. На usted было бы siga, gire, coja — так скажут пожилой человек или полицейский."
+  - id: llego-in-devolver
+    focus: form
+    grammar: volver_devolver
+    question_ru: "«Vuelvo esta noche» и «puede devolver el billete» — в чём разница?"
+    options: ["volver — вернуться самому, devolver — вернуть вещь", "Это одно и то же, devolver вежливее", "devolver — вернуться раньше времени"]
+    answer: "volver — вернуться самому, devolver — вернуть вещь"
+    explain_ru: "Как в русском «вернуться — вернуть»: vuelvo a casa, но devuelvo el billete. Английское return — оба, поэтому легко спутать."
+transfer:
+  imperativo_indicaciones: [ru_es.tu_usted]
+  recto_derecha: [ru_es.pryamo, it_es.dritto]
+  volver_devolver: [en_es.return, ru_es.vernut]

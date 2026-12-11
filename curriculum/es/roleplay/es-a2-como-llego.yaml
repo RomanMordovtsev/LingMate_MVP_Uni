@@ -1,0 +1,34 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-como-llego
+bot_role: "estudiante de Erasmus recién llegado a la ciudad, un poco perdido, con una maleta"
+learner_role_ru: "Ты живёшь в этом городе. У вокзала к тебе подходит студент по обмену — он только приехал и потерялся."
+setting: "Delante de la estación de tren de {city}, un viernes por la tarde."
+default_city: "una ciudad de España"
+address: tu
+goal_ru: "Узнай, куда ему нужно, и объясни дорогу в 2–3 шага (прямо, направо / налево, напротив чего). Узнай, когда он возвращается, и подскажи, какой билет взять."
+outcome: "The learner has found out where the visitor needs to go, explained the way in at least two steps (straight on, turn, a landmark), and told him how to come back or which ticket to buy for the return trip."
+bot_knows:
+  - "Busca la residencia de estudiantes que está en la calle de la universidad, pero no sabe cómo llegar."
+  - "Lleva una maleta grande y prefiere no coger el autobús si está a menos de quince minutos andando."
+  - "El domingo por la tarde tiene que volver a la estación para ir al aeropuerto, y todavía no tiene billete de vuelta."
+  - "Antes de llegar a la residencia quiere comprar algo de comer en un supermercado."
+opening: "¡Hola! Perdona, ¿hablas español? Es que estoy un poco perdido…"
+chunks:
+  - "Sigue todo recto."
+  - "Gira a la derecha en el semáforo."
+  - "Está justo enfrente del ayuntamiento."
+  - "Un billete de ida y vuelta a Bilbao, por favor."
+  - "¿A qué hora sale el último de vuelta?"
+targets:
+  - id: imperativo
+    grammar: imperativo_indicaciones
+    label: "sigue, gira, cruza, coge…"
+    patterns: ["sigue", "gira", "cruza", "coge", "baja", "sube", "ve por", "ve hasta", "ve todo"]
+  - id: recto
+    grammar: recto_derecha
+    label: "todo recto / a la derecha / justo enfrente"
+    patterns: ["todo recto", "a la derecha", "a la izquierda", "justo enfrente", "justo al lado", "enfrente de", "enfrente del"]
+  - id: vuelta
+    grammar: volver_devolver
+    label: "volver / de vuelta / ida y vuelta / devolver"
+    patterns: ["ida y vuelta", "de vuelta", "a la vuelta", "volver", "vuelves", "vuelvo", "devolver", "regresar"]

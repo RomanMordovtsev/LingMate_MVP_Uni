@@ -580,11 +580,14 @@ def placement_next(language: str, req: PlacementRequest):
     Stateless: the client sends all answers so far; the answer key stays on the server."""
     b = _placement_bank(language)
     answers = [a.model_dump() for a in req.answers]
-    start = (store.get_settings(req.user_id) or {}).get("level")
-    res = placement_test.step(b, answers, start_level=start)
+    settings = store.get_settings(req.user_id) or {}
+    start = settings.get("level")
+    seen = placement_test.seen_units(settings.get("placement"))
+    res = placement_test.step(b, answers, start_level=start, seen_units=seen)
     if res["done"]:
         res["production_prompts"] = placement_test.diagnose(
-            b, answers, list(curriculum(language)), start_level=start)["production_prompts"]
+            b, answers, list(curriculum(language)), start_level=start,
+            seen_units=seen)["production_prompts"]
     return res
 
 
@@ -597,7 +600,8 @@ def placement_finish(language: str, req: PlacementRequest):
     settings = store.get_settings(req.user_id) or {"user_id": req.user_id, "target_language": language}
     try:
         result = placement_test.diagnose(b, answers, list(curriculum(language)),
-                                         start_level=settings.get("level"))
+                                         start_level=settings.get("level"),
+                                         seen_units=placement_test.seen_units(settings.get("placement")))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     rec = placement_test.record(result, answers, [p.model_dump() for p in req.production],
