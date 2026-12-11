@@ -40,6 +40,9 @@ RECHECK_AFTER_UNITS = 3   # re-check every few units (C.2); used by C.4
 SHUFFLE_SALT = "lingmate-placement-v1"
 COVER_UNITS = True        # on a pass, use the extra items to probe units not probed yet
 COVER_MAX = BLOCK + EXTRA + 3   # coverage may ask up to 3 more items while units stay unprobed (9 A2 units)
+# Roman 2026-12-10: the test does not grow with every new unit. A level with more than COVER_MAX
+# units is *sampled*: at most COVER_MAX items, units this learner's earlier tests did not probe
+# first (`seen_units`), then by order; an unprobed unit shows «в тесте этой темы не было».
 
 
 class Item(BaseModel):
@@ -176,12 +179,17 @@ def _uncovered(remaining: List[Item], asked: List[Item], g2u: Dict[str, str]) ->
     return [i for i in remaining if i.grammar and g2u.get(i.grammar) not in probed | {None}]
 
 
-def _pick(remaining: List[Item], asked: List[Item], g2u: Dict[str, str]) -> Item:
+def _pick(remaining: List[Item], asked: List[Item], g2u: Dict[str, str],
+          seen: frozenset = frozenset(), order: Optional[Dict[str, int]] = None) -> Item:
     """Next item at a level, chosen for content coverage (research-methods §3, §10: a short test
     must sample the curriculum, not the first items of the file): prefer an item that probes a
     unit not probed yet, then a grammar point not probed yet, then an error category not asked at
-    this level; ties keep YAML order. Depends only on the answered items, so the stateless API
-    replays the same path."""
+    this level; ties keep YAML order. Among new units, one that this learner's earlier tests did
+    not probe (`seen`) comes first, so a level with more units than COVER_MAX is sampled
+    differently on a re-test (Roman 2026-12-10); `order` (unit id → course order, given only
+    when the level is sampled) then takes new units in course order, so the units left out of a
+    first test are the last ones of the level. Depends only on the answered items and `seen`,
+    so the stateless API replays the same path."""
     units = {g2u.get(i.grammar) for i in asked if i.grammar} - {None}
     grammar = {i.grammar for i in asked if i.grammar}
     level = remaining[0].level
@@ -190,16 +198,25 @@ def _pick(remaining: List[Item], asked: List[Item], g2u: Dict[str, str]) -> Item
     def rank(item: Item) -> tuple:
         unit = g2u.get(item.grammar) if item.grammar else None
         return (not (unit and unit not in units),
+                bool(unit and unit in seen),
+                (order or {}).get(unit, 0),
                 not (item.grammar and item.grammar not in grammar),
                 item.category in cats)
     return min(remaining, key=rank)      # min() keeps the first of equal ranks
 
 
 def step(b: PlacementBank, answers: Iterable[dict], start_level: Optional[str] = None,
-         units: Optional[Iterable[Unit]] = None) -> dict:
-    """Next item, or the final level when the staircase has settled."""
+         units: Optional[Iterable[Unit]] = None, seen_units: Iterable[str] = ()) -> dict:
+    """Next item, or the final level when the staircase has settled. `seen_units`: units an
+    earlier test of this learner already probed (see `seen_units()`)."""
+    seen = frozenset(seen_units)
     graded = score(b, answers)
-    g2u = grammar_units(curriculum(b.language) if units is None else units)
+    units = list(curriculum(b.language) if units is None else units)
+    g2u = grammar_units(units)
+    per_level_units: Dict[str, int] = {}
+    for u in units:
+        per_level_units[u.level] = per_level_units.get(u.level, 0) + 1
+    course_order = {u.id: u.order for u in units}
     items = b.by_id()
     asked = [items[g["item_id"]] for g in graded]
     level = start_level if start_level in TEST_LEVELS else (
@@ -222,7 +239,8 @@ def step(b: PlacementBank, answers: Iterable[dict], start_level: Optional[str] =
             if d and COVER_UNITS and len(by_level[level]) < COVER_MAX and _uncovered(remaining, asked, g2u):
                 d = None
         if d is None:
-            return {"done": False, "item": _pick(remaining, asked, g2u).public(), "answered": len(graded),
+            return {"done": False, "item": _pick(remaining, asked, g2u, seen,
+                                       course_order if per_level_units.get(level, 0) > COVER_MAX else None).public(), "answered": len(graded),
                     "level_now": level}
         decisions[level] = d
         idx = TEST_LEVELS.index(level)
@@ -247,12 +265,18 @@ def _settled(level: Optional[str], decisions: Dict[str, bool], graded: List[dict
 
 # --- diagnosis -------------------------------------------------------------------------
 
+def seen_units(previous: Optional[dict]) -> List[str]:
+    """Units probed by the learner's previous test (`settings.placement`), for sampling."""
+    evidence = (previous or {}).get("unit_evidence") or {}
+    return sorted(u for u, e in evidence.items() if e in ("gap", "right"))
+
+
 def diagnose(b: PlacementBank, answers: Iterable[dict], units: List[Unit],
-             start_level: Optional[str] = None) -> dict:
+             start_level: Optional[str] = None, seen_units: Iterable[str] = ()) -> dict:
     """Final result: level, per-level stats, gaps, suggested-known units, start unit,
     production prompts to show (placed level and the next stage)."""
     graded = score(b, answers)
-    settled = step(b, answers, start_level, units)
+    settled = step(b, answers, start_level, units, seen_units)
     if not settled["done"]:
         raise ValueError("placement not finished")
     level = settled["level"]

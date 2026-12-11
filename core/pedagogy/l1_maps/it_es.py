@@ -86,4 +86,14 @@ RULES = (
         kind="bridge",
         corrected_markers=(r"\bdesde hace\b",),
     ),
+    # Unit es-a2-como-llego.
+    TransferRule(
+        "it_es.dritto", _S, _T, "lexical", "Как sempre dritto ≠ a destra",
+        "Vai sempre dritto e poi gira a destra.", "Sigue todo recto y luego gira a la derecha.",
+        {"ru": "sempre dritto → todo recto, gira a destra → gira a la derecha: «прямо» и «направо» — "
+               "разные слова (dritto ≠ destra, recto ≠ derecha).",
+         "en": "Like Italian sempre dritto / a destra: todo recto / a la derecha."},
+        kind="bridge",
+        corrected_markers=(r"\btodo recto\b",),
+    ),
 )

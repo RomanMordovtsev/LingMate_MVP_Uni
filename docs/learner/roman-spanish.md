@@ -39,12 +39,24 @@ Roman adds new situations at the top. Each agent run: fetch the page with the No
 | EN news/academic adverbs (*allegedly*) → *presuntamente / supuestamente / al parecer*; *presumir* = to boast, not *to presume* | lexical, transfer EN | allegedly 19.11 |
 | RU imperfective for a finished there-and-back action («выходил») → *salía* instead of **he salido / he bajado**; purpose after motion verbs with *a* | tense_aspect, transfer RU | rubbish 03.12 |
 | RU «салфетка» = one word for several Spanish ones: *servilleta* (table), *pañuelo (de papel)* (tissue), *toallitas (húmedas)* (wet wipes), *papel de cocina* | lexical, transfer RU | napkins 07.12 |
+| RU one word / one root → several Spanish ones: «прямо» → *todo recto / justo / directamente*, «вернуть(ся)» → *volver / devolver*, «встречаться» → *salir con / quedar con*; verb + preposition (*tener miedo de*, *comparar con*) | lexical / preposition, transfer RU | words 11.12 |
 
 Note (2026-12-05): not every error is transfer. *El matemática* — Russian «математика» is feminine too, so this is an intralingual slip, not Russian influence; word order Russian shares with English («абсолютно не интересные») is not English-only. The app now tags «влияние …» only with evidence (`core/pedagogy/transfer_check.py`).
 
 Note: many of Roman's errors come from **English** (C1), not Russian — the transfer map must allow any language in the repertoire as `transfer_source` (multilingual-education §1, morphosyntax §7).
 
 ## Situations (newest first)
+
+### 11.12.2026 — Words he could not recall: «бояться», «at least», «встречаться», «сравнивать», «прямо», «обратно»
+- Six words he could not recall (no utterance → synthetic eval cases `syn-lexical-ru-devolver` (*volver este billete* → **devolver**), `syn-preposition-ru-miedo` (*tengo miedo los perros* → **tengo miedo de los perros / me dan miedo los perros**); map rules `ru_es.vernut`, `ru_es.pryamo`, `en_es.return`).
+- **Бояться:** **tener miedo de / a** (Tengo miedo de las arañas / a las alturas); **dar miedo** like *gustar* (Me dan miedo los perros grandes; Me da miedo hablar en público); *temer* (bookish, *temo que* + subjuntivo); **No tengas miedo.**; *¡Qué miedo!*
+- **At least:** **al menos / por lo menos** (Necesitas al menos dos horas; Llueve, pero al menos no hace frío; Por lo menos avísame); not *a menos que* (= unless, + subjuntivo).
+- **Встречаться (romantically):** **salir con alguien** (Estoy saliendo con alguien; ¿Cuánto tiempo lleváis saliendo?), **tener una cita** (date; also an appointment: *pedir cita*), **quedar con** (any meeting: He quedado con unos amigos); not *encontrarse con* (bump into), *conocer* (to meet for the first time).
+- **Сравнивать:** **comparar con** (No compares Vitoria con Madrid), *compararse con*, **comparado con / en comparación con** (Comparado con Rusia, aquí el invierno es suave), *No hay comparación*, *un estudio comparativo*, *contrastar*.
+- **Прямо:** **todo recto** (Spain) / *todo derecho* (Sigue todo recto y gira a la derecha); **justo** (Está justo enfrente del bar; Justo ahora); **directamente** (Voy directamente a casa); **sin rodeos** (frankly). Trap: *a la derecha* = to the right, so Spain prefers *todo recto*.
+- **Обратно:** **volver / regresar** (Vuelvo a casa), **de vuelta / a la vuelta** (Ya estoy de vuelta; A la vuelta compro pan), **ida y vuelta** (billete de ida y vuelta; solo ida), **devolver** a thing (¿Me lo devuelves mañana?; Quiero devolver esto), *dar la vuelta / volverse*; «наоборот» = **al revés**.
+- Pattern: RU one word / one root → several Spanish words (прямо → todo recto / justo / directamente; вернуть(ся) → volver / devolver; встречаться → salir con / quedar con); verb + preposition (*tener miedo de*, *comparar con*); *dar miedo* works like *gustar* (cf. *me duele*).
+- Uses: unit `es-a2-como-llego` (todo recto / justo, volver / devolver, ida y vuelta), unit `es-a2-centro-de-salud` (dar miedo ≈ doler), SRS chunks, relocation pack 4.3 (tickets, directions), 3.7 calque traps.
 
 ### 07.12.2026 — «Салфетки» (napkins, tissues, wet wipes)
 - Question (no utterance → synthetic eval case `syn-lexical-ru-servilletas`: *servilletas húmedas* for wet wipes → **toallitas (húmedas)**; map rule `ru_es.salfetki`).

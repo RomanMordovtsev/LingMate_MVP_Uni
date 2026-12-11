@@ -250,7 +250,7 @@ def test_c1_slice6_health_centre_unit():
     ids = [u.id for u in UNITS]
     assert ids.index("es-a2-tramites") < ids.index("es-a2-centro-de-salud") < ids.index("es-b1-buenos-deseos")
     assert [u.level for u in UNITS] == sorted((u.level for u in UNITS), key=["A1", "A2", "B1", "B2"].index)
-    assert sum(u.level == "A2" for u in UNITS) <= COVER_MAX  # placement can still probe every A2 unit
+    assert COVER_MAX == 9  # Roman 2026-12-10: from the 10th unit of a level the test samples units
     a2 = {i.grammar for i in bank("es").items if i.level == "A2"}
     assert {"me_duele", "tengo_estoy", "desde_hace"} <= a2
     text = json.dumps(public(input_for("es", unit.id), unit,
@@ -258,3 +258,25 @@ def test_c1_slice6_health_centre_unit():
                               "languages": [{"code": "ru", "level": "L1"}, {"code": "en", "level": "C1"}]}),
                       ensure_ascii=False)
     assert "у меня болит" in text and "my head" in text
+
+
+def test_c1_slice7_directions_unit():
+    """C.1 slice 7: «¿Cómo llego a la estación?» (Notion 11.12 «прямо», «обратно»; roadmap 4.3 seed
+    tickets): A2, last A2 unit before the subjunctive units; A2 now has more units than COVER_MAX,
+    so the placement test samples them (Roman 2026-12-10); rule cards by repertoire."""
+    from core.lesson_input import input_for, public
+    from core.placement import COVER_MAX, bank
+    unit = next(u for u in UNITS if u.id == "es-a2-como-llego")
+    assert unit.level == "A2" and unit.prerequisites == ["es-a2-en-el-bar"]
+    assert {g.id for g in unit.grammar} == {"imperativo_indicaciones", "recto_derecha", "volver_devolver"}
+    ids = [u.id for u in UNITS]
+    assert ids.index("es-a2-centro-de-salud") < ids.index("es-a2-como-llego") < ids.index("es-b1-buenos-deseos")
+    assert sum(u.level == "A2" for u in UNITS) > COVER_MAX
+    a2 = {i.grammar for i in bank("es").items if i.level == "A2"}
+    assert {"imperativo_indicaciones", "recto_derecha", "volver_devolver"} <= a2
+    text = json.dumps(public(input_for("es", unit.id), unit,
+                             {"native_language": "ru", "target_language": "es",
+                              "languages": [{"code": "ru", "level": "L1"}, {"code": "en", "level": "C1"},
+                                            {"code": "it", "level": "A1"}]}),
+                      ensure_ascii=False)
+    assert "justo" in text and "return" in text and "dritto" in text

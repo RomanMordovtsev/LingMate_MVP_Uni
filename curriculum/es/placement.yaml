@@ -142,6 +142,21 @@ items:
      source: "PCIC A2 Gramática: marcadores temporales (desde hace + cantidad de tiempo con presente)",
      stem: "Mi hermano estudia alemán ___ dos años y ya lo habla bastante bien.",
      options: ["desde hace", "por", "durante", "antes de"], answer: "desde hace"}
+  - {id: a2-sigue-recto, level: A2, category: mood, grammar: imperativo_indicaciones,
+     topic_ru: "повелительное на tú: объяснить дорогу (sigue, gira)",
+     source: "PCIC A2 Funciones: dar instrucciones; Gramática: imperativo afirmativo (tú), verbos irregulares frecuentes",
+     stem: "—¿Para ir al museo? —Muy fácil: ___ por esta calle y en la plaza gira a la izquierda.",
+     options: ["sigue", "seguir", "sigues", "seguido"], answer: "sigue"}
+  - {id: a2-todo-recto, level: A2, category: lexical, grammar: recto_derecha,
+     topic_ru: "todo recto / a la derecha / justo enfrente",
+     source: "PCIC A2 Nociones generales: localización y dirección (todo recto, a la derecha, enfrente de)",
+     stem: "No gires en ninguna calle: ve ___ y verás la estación al final.",
+     options: ["todo recto", "a la derecha", "derecha", "justo"], answer: "todo recto"}
+  - {id: a2-devolver, level: A2, category: lexical, grammar: volver_devolver,
+     topic_ru: "volver (вернуться) / devolver (вернуть вещь)",
+     source: "PCIC A2 Nociones específicas: compras y transporte (devolver un producto, billete de ida y vuelta)",
+     stem: "Estos zapatos me quedan pequeños. ¿Los puedo ___ y me dan el dinero?",
+     options: ["devolver", "volver", "regresar", "dar"], answer: "devolver"}
 
   # --- B1 -----------------------------------------------------------------
   - {id: b1-que-tengas, level: B1, category: mood, grammar: que_subjuntivo_deseo,

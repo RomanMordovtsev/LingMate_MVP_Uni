@@ -114,4 +114,15 @@ RULES = (
          "en": "Looks like a word-for-word English calque; Spanish uses its own chunk."},
         "English calques and false friends (línea for a queue, embarazada, actualmente, realizar).",
     ),
+    # Unit es-a2-como-llego.
+    TransferRule(
+        "en_es.return", _S, _T, "lexical", "return → volver / devolver",
+        "I'd like to return this ticket.", "Quería devolver este billete.",
+        {"ru": "Английское return — и «вернуться», и «вернуть»; по-испански это разные глаголы: "
+               "volver — вернуться самому, devolver — вернуть вещь (devolver este billete). "
+               "Retornar в быту почти не говорят.",
+         "en": "'Return' is two verbs in Spanish: volver (come back), devolver (give something back)."},
+        original_markers=(r"\bretorn\w*", r"\b(volver|vuelvo|vuelve|volvi|volvio)\s+(este|esta|estos|estas|el|la|los|las|lo|mi|mis)\b"),
+        corrected_markers=(r"\b(devolv|devuelv|devolvi|volv|vuelv)\w*",),
+    ),
 )

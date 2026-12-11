@@ -169,9 +169,39 @@ RULES = (
     TransferRule(
         "ru_es.tu_usted", _S, _T, "register", "ты / вы → tú / usted",
         "Простите, вы не пропустите?", "Perdone, ¿me deja pasar?",
-        {"ru": "Как в русском «ты/вы»: с пожилыми незнакомыми и официально — usted (perdone, ¿me deja…?), "
+        {"ru": "«Ты / вы» → tú / usted: с пожилыми незнакомыми и официально — usted (perdone, ¿me deja…?), "
                "с барменом и сверстниками в Испании — tú.",
          "en": "Like Russian ty/vy: usted with older strangers and officials, tú with peers."},
         kind="bridge",
+    ),
+    # Unit es-a2-como-llego + Notion 11.12 («прямо», «обратно», «бояться»).
+    TransferRule(
+        "ru_es.pryamo", _S, _T, "lexical", "«прямо» → todo recto / justo / directamente",
+        "Иди прямо. Это прямо напротив бара.", "Sigue todo recto. Está justo enfrente del bar.",
+        {"ru": "Русское «прямо» — три испанских слова: вперёд по дороге — todo recto; точно в этом месте — "
+               "justo (justo enfrente, justo ahora); напрямую — directamente. «Recto / directo enfrente» "
+               "звучит как дословный перевод.",
+         "en": "Russian 'pryamo' is todo recto (straight on), justo (right in front, right now) or "
+               "directamente (directly)."},
+        original_markers=(r"\b(recto|derecho|directo|directamente)\s+(enfrente|delante|al lado|ahora)\b",),
+        corrected_markers=(r"\bjusto\b",),
+    ),
+    TransferRule(
+        "ru_es.miedo", _S, _T, "preposition", "«боюсь собак» → tengo miedo de los perros",
+        "Я боюсь больших собак.", "Tengo miedo de los perros grandes. / Me dan miedo los perros grandes.",
+        {"ru": "«Бояться чего-то» — tener miedo de / a (Tengo miedo de las arañas) или dar miedo, как gustar: "
+               "me dan miedo los perros. Без предлога, как русское «боюсь собак», нельзя.",
+         "en": "Tener miedo needs de / a: tengo miedo de los perros (or me dan miedo los perros)."},
+        original_markers=(r"\b(tengo|tienes|tiene|tenemos|teneis|tienen)\s+miedo\s+(?!de\b|del\b|a\b|al\b|que\b)\w+",),
+        corrected_markers=(r"\bmiedo\s+(de|del|a|al)\b", r"\bdan?\s+miedo\b"),
+    ),
+    TransferRule(
+        "ru_es.vernut", _S, _T, "lexical", "вернуться / вернуть → volver / devolver",
+        "Я вернусь в восемь. Хочу вернуть этот билет.", "Vuelvo a las ocho. Quiero devolver este billete.",
+        {"ru": "тоже два слова: «вернуться» → volver, «вернуть» → devolver; в русском разницу "
+               "даёт -ся, в испанском — приставка de-.",
+         "en": "Like Russian vernut'sya / vernut': volver (come back), devolver (give back)."},
+        kind="bridge",
+        corrected_markers=(r"\b(devolv|devuelv|devolvi)\w*",),
     ),
 )

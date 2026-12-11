@@ -1,0 +1,64 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-a2-como-llego
+exercises:
+  - id: llego-sigue
+    kind: gap
+    grammar: imperativo_indicaciones
+    instruction_ru: "Объясни другу дорогу (seguir, на tú)."
+    prompt: "___ todo recto hasta la plaza."
+    answers: ["Sigue"]
+    hint_ru: "Повелительное на tú = форма «он» в настоящем; у seguir корень меняется e → i."
+    explain_ru: "seguir → él sigue → (tú) ¡sigue! Sigue todo recto hasta la plaza."
+  - id: llego-gira-choose
+    kind: choose
+    grammar: imperativo_indicaciones
+    instruction_ru: "Ты объясняешь дорогу однокурснику."
+    prompt: "En el semáforo, ___ a la izquierda."
+    options: ["gira", "girar", "giras"]
+    answers: ["gira"]
+    hint_ru: "Это совет-указание, а не надпись и не рассказ о том, что он делает."
+    explain_ru: "Указание на tú — повелительное: gira. Girar — как надпись на табличке, giras — «ты поворачиваешь»."
+  - id: llego-coge
+    kind: transform
+    grammar: imperativo_indicaciones
+    instruction_ru: "Скажи короче и естественнее — как объясняют дорогу в Испании."
+    prompt: "Tienes que coger el autobús 3."
+    answers: ["Coge el autobús 3."]
+    hint_ru: "Вместо «tienes que» — сам глагол в повелительном на tú."
+    explain_ru: "Coge el autobús 3. — так говорят, объясняя дорогу; «tienes que» на каждом шагу звучит тяжело."
+  - id: llego-recto
+    kind: choose
+    grammar: recto_derecha
+    instruction_ru: "Нужно сказать «иди прямо» (вперёд по улице)."
+    prompt: "Sigue ___ hasta el final de la calle."
+    options: ["todo recto", "a la derecha", "justo"]
+    answers: ["todo recto"]
+    hint_ru: "Derecha — это «право». Тебе нужно «вперёд, не сворачивая»."
+    explain_ru: "Прямо вперёд — todo recto. A la derecha — направо; justo — «прямо» в смысле «точно здесь»."
+    error_category: lexical
+  - id: llego-justo
+    kind: gap
+    grammar: recto_derecha
+    instruction_ru: "Скажи, что аптека прямо напротив бара."
+    prompt: "La farmacia está ___ enfrente del bar."
+    answers: ["justo"]
+    hint_ru: "Здесь «прямо» значит «точно, ровно в этом месте», а не «вперёд»."
+    explain_ru: "Прямо напротив — justo enfrente. Todo recto — только про движение вперёд."
+    error_category: lexical
+  - id: llego-devolver
+    kind: choose
+    grammar: volver_devolver
+    instruction_ru: "В кассе: ты хочешь сдать (вернуть) билет."
+    prompt: "Perdone, quería ___ este billete."
+    options: ["devolver", "volver", "retornar"]
+    answers: ["devolver"]
+    hint_ru: "Ты возвращаешь вещь, а не возвращаешься сам."
+    explain_ru: "Вернуть вещь — devolver: quería devolver este billete. Volver — вернуться самому (vuelvo a las ocho); retornar в быту почти не говорят."
+  - id: llego-order-vuelta
+    kind: order
+    grammar: volver_devolver
+    instruction_ru: "Собери фразу."
+    prompt: "Билет туда и обратно до Бильбао, пожалуйста."
+    answers: ["Un billete de ida y vuelta a Bilbao, por favor."]
+    hint_ru: "Сначала что (un billete), потом какой (туда и обратно), потом куда (a + город)."
+    explain_ru: "Un billete de ida y vuelta a Bilbao: «туда и обратно» — de ida y vuelta, «до города» — a."
