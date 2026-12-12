@@ -39,3 +39,12 @@ and opens a PR into `agent/dev`.
 - **Archive.** Before `git pull` only the untracked reports that `agent/dev` already has
   are moved to `_local_archive`; reports not picked up yet stay in `eval/reports/`
   whatever their date, so the pickup finds them after a late or repeated run.
+
+## GECToR and removing dropped models (2026-12-12)
+- `nightly_eval.ps1` installs `requirements-eval.txt` (onnxruntime, tokenizers, huggingface_hub), runs
+  `eval.run --provider gector` once when `models\gector-bert-es\model.onnx` (or `$env:GECTOR_MODEL_DIR`)
+  exists, then `eval.hybrid --checker gector` → `hybrid-gector-<date>.md`. If the files are missing it
+  downloads them at the end of the night (~440 MB, Hugging Face, pinned revision).
+- `pull_candidates.ps1` now also **removes** installed models that `eval/model_candidates.txt` marks as
+  dropped or replaced (comment lines with `ollama rm <tag>`), unless the tag is a candidate again.
+  The log says `rm <tag>`.

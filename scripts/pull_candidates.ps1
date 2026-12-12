@@ -3,7 +3,9 @@
 # the eval's time limit. Run it any time before Sunday 19:00 (by hand or as its own task),
 # and nightly_eval.ps1 calls it again at the END of the night for anything still missing.
 # Reads the list from origin/agent/dev without touching the working tree. Only missing
-# models are pulled; installed ones are never deleted here. Log: eval\reports\pull-<date>.log
+# models are pulled. Models the list marks as dropped (a `# dropped/replaced ...`
+# comment with `ollama rm <tag>`) are removed if installed and not listed as a candidate
+# again (Roman 2026-12-12: «удаляй»). Log: eval\reports\pull-<date>.log
 # (progress bars stripped by `python -m eval.logfilter`).
 
 param(
@@ -29,6 +31,18 @@ try { Invoke-RestMethod http://127.0.0.1:11434/api/tags -TimeoutSec 5 | Out-Null
 catch { Log "starting ollama"; Start-Process ollama -ArgumentList "serve" -WindowStyle Hidden; Start-Sleep 15 }
 try { $have = (Invoke-RestMethod http://127.0.0.1:11434/api/tags -TimeoutSec 10).models.name }
 catch { Log "ollama not reachable, nothing pulled"; exit 1 }
+
+# Remove dropped models first (frees disk for the pulls below).
+$dropped = @($list | Where-Object { $_ -match '^\s*#\s*(dropped|replaced)' } |
+    ForEach-Object { [regex]::Matches($_, 'ollama rm ([^`\s]+)') | ForEach-Object { $_.Groups[1].Value } } |
+    Where-Object { $models -notcontains $_ } | Select-Object -Unique)
+foreach ($m in $dropped) {
+    if ($have -contains $m -or $have -contains "${m}:latest") {
+        Log "rm $m (dropped in eval/model_candidates.txt)"
+        & ollama rm $m 2>&1 | Out-File -Append -Encoding utf8 $Log
+    }
+}
+try { $have = (Invoke-RestMethod http://127.0.0.1:11434/api/tags -TimeoutSec 10).models.name } catch { }
 
 $modelsDir = if ($env:OLLAMA_MODELS) { $env:OLLAMA_MODELS } else { "$env:USERPROFILE\.ollama" }
 $missing = @($models | Where-Object { -not ($have -contains $_ -or $have -contains "${_}:latest") })

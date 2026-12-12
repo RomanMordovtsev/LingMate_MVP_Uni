@@ -30,6 +30,23 @@ the most important one. Hybrid policy **"fill"**: the LLM's correction wins, LT 
 `eval.hybrid` applies the same policy to the saved per-case corrections, so the nightly needs one LT run,
 not one per model. Report names: `…-languagetool-public.json`, live hybrid `…-<model>-lt.json`.
 
+## GECToR (scouting 2026-12-12, Roman: «пробуй»)
+Second non-LLM checker: `proofbird/gector-bert-es` (Spanish GECToR tagger, BETO encoder, ONNX on CPU,
+CC BY 4.0, pinned revision in `core/checkers/gector.py`). One edit label per word, up to 5 passes;
+the word diff becomes one correction in the same contract (categories by the LanguageTool heuristic,
+then by label: verb/suffix transforms → `agreement`, accents/case → `spelling_accent`, else `lexical`).
+Trained on synthetic errors only, so its numbers on our learner cases are the real test.
+
+    pip install -r requirements-eval.txt               # onnxruntime, tokenizers, huggingface_hub
+    python -m core.checkers.gector --download          # ~440 MB into models/gector-bert-es (GECTOR_MODEL_DIR)
+    python -m core.checkers.gector "La casa son muy bonito."
+    python -m eval.run --provider gector               # alone
+    python -m eval.hybrid --checker gector             # LLM alone → LLM + GECToR, from saved reports
+    python -m eval.run --provider ollama --model gemma4:e2b --precheck gector   # live
+
+The nightly does all of this by itself: it installs `requirements-eval.txt`, downloads the model at the
+end of the first night, and from the next night runs GECToR once + `hybrid-gector-<date>.md`.
+
 ## Profiles
 `--profile <name>` loads `profiles/<name>.json` (validated as a `LearnerProfile`, like the
 onboarding form) and runs every case of the same target language as that learner: the
