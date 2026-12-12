@@ -8,6 +8,7 @@ Correction eval harness (roadmap 1.3a).
     python -m eval.run --provider gemini --model gemini-2.5-flash --profile roman
     python -m eval.run --provider languagetool                 # LanguageTool alone, no LLM
     python -m eval.run --provider ollama --model gemma4:e2b --precheck languagetool
+    python -m eval.run --provider gector                       # Spanish GECToR tagger alone (core/checkers/gector.py)
 
 --provider languagetool scores LanguageTool's own correction (rule-based, no
 LLM; LANGUAGETOOL_URL, default the public API). --precheck languagetool runs it
@@ -48,6 +49,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from core.checkers.gector import GectorChecker
 from core.checkers.languagetool import CheckerError, LanguageToolChecker, combine
 from core.llm.base import LLMProvider
 from core.llm_service import LLMService
@@ -134,6 +136,12 @@ def _excerpt(raw: Any) -> str:
     return text if len(text) <= RAW_EXCERPT_CHARS else text[:RAW_EXCERPT_CHARS] + "…"
 
 
+CHECKERS = {"languagetool": LanguageToolChecker, "gector": GectorChecker}
+CHECKER_HINTS = {"languagetool": "network access to LANGUAGETOOL_URL (default: the public API)",
+                 "gector": "the model files (python -m core.checkers.gector --download) and "
+                           "pip install -r requirements-eval.txt"}
+
+
 def _lt_args(case: Dict[str, Any]) -> Dict[str, Any]:
     return {"target": case.get("target", "es"), "mother_tongue": case.get("l1")}
 
@@ -157,8 +165,8 @@ def make_provider(name: str, model: Optional[str]) -> LLMProvider:
         if model:
             os.environ["GEMINI_MODEL"] = model
         return GeminiProvider()
-    if name == "languagetool":
-        return CheckerProvider(LanguageToolChecker())
+    if name in CHECKERS:
+        return CheckerProvider(CHECKERS[name]())
     if name == "ollama":
         from core.llm.ollama_provider import OllamaProvider
         if model:
@@ -394,7 +402,7 @@ def _utf8_stdio() -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="LingMate correction eval (roadmap 1.3a)")
-    ap.add_argument("--provider", choices=["gemini", "ollama", "rule", "languagetool"], required=True)
+    ap.add_argument("--provider", choices=["gemini", "ollama", "rule", *CHECKERS], required=True)
     ap.add_argument("--model", help="model name (default: provider env default)")
     ap.add_argument("--cases", nargs="*", type=Path, help="jsonl files (default: eval/cases/*.jsonl)")
     ap.add_argument("--id", action="append", dest="ids", help="run only this case id (repeatable)")
@@ -403,13 +411,13 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="seconds between cases (default: 4 for gemini, 0 otherwise)")
     ap.add_argument("--profile", help="learner profile from eval/profiles/ (e.g. roman) or a JSON path; "
                                       "default: no profile (legacy prompts)")
-    ap.add_argument("--precheck", choices=["languagetool"],
+    ap.add_argument("--precheck", choices=list(CHECKERS),
                     help="run a non-LLM checker next to the LLM (its correction fills turns the LLM left uncorrected)")
     ap.add_argument("--date", type=dt.date.fromisoformat,
                     help="report date YYYY-MM-DD (default: today). The nightly script passes the "
                          "night's start date so a run that crosses midnight keeps one date.")
     args = ap.parse_args(argv)
-    if args.precheck and args.provider in ("languagetool", "rule"):
+    if args.precheck and (args.provider in CHECKERS or args.provider == "rule"):
         print("--precheck needs an LLM provider (gemini or ollama)", file=sys.stderr)
         return 2
     _utf8_stdio()
@@ -431,14 +439,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     provider = make_provider(args.provider, args.model)
     if args.provider != "rule" and not provider.is_configured():
         hint = {"gemini": "GEMINI_API_KEY in .env", "ollama": "a running Ollama with the model pulled",
-                "languagetool": "network access to LANGUAGETOOL_URL (default: the public API)"}[args.provider]
+                **CHECKER_HINTS}[args.provider]
         print(f"{args.provider} is not configured (need {hint}).", file=sys.stderr)
         return 2
     precheck = None
     if args.precheck:
-        precheck = LanguageToolChecker()
+        precheck = CHECKERS[args.precheck]()
         if not precheck.is_configured():
-            print(f"languagetool not reachable at {precheck.url} (set LANGUAGETOOL_URL)", file=sys.stderr)
+            print(f"{args.precheck} is not configured (need {CHECKER_HINTS[args.precheck]}).", file=sys.stderr)
             return 2
 
     cases = load_cases(args.cases or CASES_DIR.glob("*.jsonl"), args.ids)

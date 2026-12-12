@@ -1,0 +1,6 @@
+# Extra packages for the eval harness only (not needed by the app).
+# GECToR pre-check (core/checkers/gector.py, roadmap 5.7):
+onnxruntime>=1.18
+tokenizers>=0.19
+huggingface_hub>=0.23
+numpy>=1.26

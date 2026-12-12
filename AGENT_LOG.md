@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-12 (evening) — GECToR pre-check + removing dropped models (Roman in the session)
+- Roman's answer to the scouting report: «Смерджу сегодня, пробуй, удаляй» → try `proofbird/gector-bert-es`, remove dropped models. Branch `agent/gector-precheck` from `agent/model-scouting-2026-12-12` (PR #45 not merged yet) → PR into `agent/dev`.
+- `core/checkers/gector.py`: decoding as the model's quickstart v2.1.1 (first sub-token per word, `[CLS]` = `$START`, `min_error_prob` 0.7 from gector-meta.json, sentence kept when no word is "incorrect", ≤ 5 passes; edits APPEND / REPLACE / DELETE / DIA / SUF / VERB / CASE); word diff → LanguageTool-like matches → one correction (LT heuristic, *son → es* = agreement, not ser / estar). Pinned revision 2.1.0 (`245adb8f…`, 582 labels; the card's 5000 is v1.3.0). Author's guard rules not applied. Optional packages in `requirements-eval.txt`; `models/` git-ignored; `python -m core.checkers.gector --download`.
+- Eval: `--provider gector`, `--precheck gector`, `eval.hybrid --checker gector`. Nightly: installs requirements-eval, downloads the model at the end of the first night (~440 MB), runs GECToR + `hybrid-gector-<date>.md` from the next night. `pull_candidates.ps1` removes installed models marked dropped / replaced (`ollama rm <tag>` comments) unless they are candidates again; test guards the file format.
+- Tests: 525 → 537. Self-test: Hugging Face is blocked from the cloud, so a tiny real ONNX model (Gather tables) + real `tokenizers` WordPiece stood in: `python -m core.checkers.gector "No esta aqui."` → «No está aquí.» [spelling_accent]; «La casa son muy bonito.» → «La casa es muy bonita.» [agreement]; `eval.run --provider gector` on 2 cases → report written, 50% (the lexical case is out of reach for the fake). PowerShell not run (no pwsh in the cloud).
+- Open for Roman: the first night only downloads; real numbers on 20.12. Real model quality / speed on his CPU unknown.
+
 ## 2026-12-12 — 5.7 model scouting (scheduled run)
 - Branch `agent/model-scouting-2026-12-12` → PR into `agent/dev`. Saturday, ISO week 50 (even) → scouting day (CLAUDE.md 2b). No open PRs (#44 merged), no comments. docs/feedback: nothing new after 2026-12-05. Notion: page last edited 11.12, the 11.12 entry is already synced → nothing new.
 - Read the 06.12 night: the restart-after-pull fix worked (LanguageTool + hybrid ran). gemma4:e2b best local (35% / 46%, 0% FP, still 0% on ser_estar / mood / clitic); Gemini flash-lite 84–86% with profile, FP 0%.

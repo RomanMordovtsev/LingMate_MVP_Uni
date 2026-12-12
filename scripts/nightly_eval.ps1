@@ -82,6 +82,8 @@ if ($headBefore -ne $headAfter -and -not $env:LINGMATE_NIGHTLY_RESTARTED) {
 $py = ".\.venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { Log "no .venv found, stopping"; exit 1 }
 & $py -m pip install -q -r requirements.txt 2>&1 | Out-File -Append -Encoding utf8 $log
+# Eval-only packages (GECToR: onnxruntime, tokenizers, huggingface_hub; scouting 2026-12-12).
+& $py -m pip install -q -r requirements-eval.txt 2>&1 | Out-File -Append -Encoding utf8 $log
 
 foreach ($m in $GeminiModels) {
     RunEval "gemini" $m
@@ -91,6 +93,16 @@ if (-not $NoLanguageTool) {
     Log "languagetool $(if ($env:LANGUAGETOOL_URL) { $env:LANGUAGETOOL_URL } else { 'public API' })"
     & $py -m eval.run --provider languagetool --date $date 2>&1 | Out-File -Append -Encoding utf8 $log
 }
+
+# GECToR (proofbird/gector-bert-es, ONNX on CPU, ~1 min): runs once alone like LanguageTool;
+# eval.hybrid --checker gector combines it with every LLM report. The model files (~440 MB,
+# models\gector-bert-es or $env:GECTOR_MODEL_DIR) are downloaded at the end of the night.
+$gectorDir = if ($env:GECTOR_MODEL_DIR) { $env:GECTOR_MODEL_DIR } else { "models\gector-bert-es" }
+$haveGector = Test-Path (Join-Path $gectorDir "model.onnx")
+if ($haveGector) {
+    Log "gector $gectorDir"
+    & $py -m eval.run --provider gector --date $date 2>&1 | Out-File -Append -Encoding utf8 $log
+} else { Log "gector: model files not there yet (downloaded at the end of the night)" }
 
 # Make sure Ollama is up.
 try { Invoke-RestMethod http://127.0.0.1:11434/api/tags -TimeoutSec 5 | Out-Null }
@@ -122,8 +134,16 @@ if (-not $NoLanguageTool) {
     Log "hybrid (LLM alone vs LLM + LanguageTool)"
     & $py -m eval.hybrid --date $date --out "eval\reports\hybrid-$date.md" 2>&1 | Out-File -Append -Encoding utf8 $log
 }
+if ($haveGector) {
+    Log "hybrid (LLM alone vs LLM + GECToR)"
+    & $py -m eval.hybrid --checker gector --date $date --out "eval\reports\hybrid-gector-$date.md" 2>&1 | Out-File -Append -Encoding utf8 $log
+}
 # Downloads last: new candidates are ready for next week (or run pull_candidates.ps1
 # earlier by hand). Separate log: pull-<date>.log.
 Log "pull missing candidates (see pull-$date.log)"
 & (Join-Path $PSScriptRoot "pull_candidates.ps1") -Log "eval\reports\pull-$date.log"
+if (-not $haveGector) {
+    Log "gector: downloading the model files"
+    & $py -m core.checkers.gector --download 2>&1 | Out-File -Append -Encoding utf8 $log
+}
 Log "done"

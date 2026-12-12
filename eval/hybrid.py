@@ -52,33 +52,38 @@ def _value(summary: Dict[str, Any], key: str) -> Optional[float]:
     return summary.get(key)
 
 
-def hybrid_table(reports: List[Dict[str, Any]], cases: Dict[str, Dict[str, Any]]) -> str:
+CHECKER_NAMES = {"languagetool": "LanguageTool", "gector": "GECToR"}
+
+
+def hybrid_table(reports: List[Dict[str, Any]], cases: Dict[str, Dict[str, Any]],
+                 checker: str = "languagetool") -> str:
     if not reports:
         return "No reports found.\n"
     date = reports[0]["meta"]["date"]
-    lt = next((r for r in reports if r["meta"]["provider"] == "languagetool"), None)
+    name = CHECKER_NAMES.get(checker, checker)
+    lt = next((r for r in reports if r["meta"]["provider"] == checker), None)
     if lt is None:
-        return (f"# LLM + LanguageTool {date}\n\nNo LanguageTool report for this date "
-                "(run `python -m eval.run --provider languagetool`).\n")
+        return (f"# LLM + {name} {date}\n\nNo {name} report for this date "
+                f"(run `python -m eval.run --provider {checker}`).\n")
     keys = METRICS + [(f"`{c}` recall", c) for c in FOCUS]
-    lines = [f"# LLM + LanguageTool {date}: LLM alone → hybrid (policy \"fill\")", "",
-             f"LanguageTool alone ({lt['meta'].get('model')}): " + ", ".join(
+    lines = [f"# LLM + {name} {date}: LLM alone → hybrid (policy \"fill\")", "",
+             f"{name} alone ({lt['meta'].get('model')}): " + ", ".join(
                  f"{name.lower()} {_pct(_value(lt['summary'], k))}" for name, k in keys) + ".", "",
-             "Cells: LLM alone → LLM + LanguageTool (difference in points; ↑ better). "
-             "*Filled* = turns where only LanguageTool gave a correction.", "",
+             f"Cells: LLM alone → LLM + {name} (difference in points; ↑ better). "
+             f"*Filled* = turns where only {name} gave a correction.", "",
              "| Model | Profile | Filled | " + " | ".join(k[0] for k in keys) + " |",
              "|" + "---|" * (3 + len(keys))]
     for rep in sorted(reports, key=lambda r: (r["meta"]["provider"], r["meta"].get("model") or "",
                                               r["meta"].get("profile") or "")):
         m = rep["meta"]
-        if m["provider"] in ("languagetool", "rule") or m.get("precheck"):
+        if m["provider"] in (*CHECKER_NAMES, "rule") or m.get("precheck"):
             continue
         a, b = rep["summary"], hybrid_summary(rep, lt, cases)
         cells = [f"{_pct(_value(a, k))} → {_pct(_value(b, k))}"
                  f"{_delta(_value(a, k), _value(b, k), k == 'false_positive_rate')}" for _, k in keys]
         lines.append(f"| {m['provider']}/{m.get('model') or '-'} | {m.get('profile') or 'none'} | "
                      f"{b['precheck_filled']} | " + " | ".join(cells) + " |")
-    lines += ["", "Watch *False positives*: LanguageTool also flags correct colloquial turns; "
+    lines += ["", f"Watch *False positives*: {name} also flags correct colloquial turns; "
               "a hybrid that gains detection but loses here is not better for the learner."]
     return "\n".join(lines) + "\n"
 
@@ -88,9 +93,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--reports", type=Path, default=REPORTS_DIR)
     ap.add_argument("--date", help="YYYY-MM-DD (default: latest)")
     ap.add_argument("--out", type=Path, help="also write the table to this .md file")
+    ap.add_argument("--checker", choices=list(CHECKER_NAMES), default="languagetool",
+                    help="which non-LLM checker's report fills the LLM's empty turns")
     args = ap.parse_args(argv)
     cases = {c["id"]: c for c in load_cases(CASES_DIR.glob("*.jsonl"))}
-    md = hybrid_table(load_reports(args.reports, args.date), cases)
+    md = hybrid_table(load_reports(args.reports, args.date), cases, args.checker)
     if args.out:
         args.out.write_text(md, encoding="utf-8")
     try:

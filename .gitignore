@@ -35,3 +35,6 @@ Thumbs.db
 
 # nightly eval: local copies of already-committed reports
 eval/reports/_local_archive/
+
+# GECToR model files (python -m core.checkers.gector --download)
+models/
