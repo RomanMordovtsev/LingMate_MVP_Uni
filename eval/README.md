@@ -62,6 +62,12 @@ Output: `reports/<date>-<provider>-<model>.json` (every case + correction) and `
 - **Provider failures** (429/503/timeouts after all retries) are listed separately and
   **excluded** from every quality metric: metrics are over answered cases.
 - **Latency**: per answered call.
+- **Why no correction** (scouting 2026-12-12): every answered model turn without a correction
+  keeps `no_correction_reason` and the first 300 characters of the raw answer (`raw_answer`):
+  `no_correction_key` = the model ignored the JSON schema, `null` = it saw no error,
+  `dropped` = it sent a correction the normaliser / phantom guard removed. Counts are in
+  `summary.no_correction_reasons`; the markdown shows them when the schema was broken or a
+  correction was dropped, and the raw answer next to "no correction" under Misses.
 
 ## Cases
 - `es_roman.jsonl`: Roman's real utterances (from `docs/learner/roman-spanish.md`).
