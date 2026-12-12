@@ -38,6 +38,7 @@ skipped failures and the report says so (PR #8, nightly eval 2026-11-09).
 """
 
 import argparse
+import copy
 import datetime as dt
 import json
 import os
@@ -87,6 +88,50 @@ class CheckerProvider(LLMProvider):
 
     def generate_json(self, system_prompt, user_prompt):  # pragma: no cover
         raise RuntimeError("checker provider has no model")
+
+
+RAW_EXCERPT_CHARS = 300
+
+
+class _RawRecorder:
+    """Keeps the model's last raw JSON answer, before the app's normaliser (scouting 2026-12-12).
+
+    granite4.2:3b and aya-expanse:8b scored 0% on all 43 cases on 06.12 with no provider
+    failure: the report could not say whether the model left out the ``correction`` key,
+    sent null, or sent something the normaliser dropped. The recorder wraps the provider's
+    ``generate_json`` on the instance; nothing changes for the app.
+    """
+
+    def __init__(self, provider: LLMProvider):
+        self.last: Any = None
+        inner = provider.generate_json
+
+        def recording(system_prompt, user_prompt):
+            self.last = None
+            out = inner(system_prompt, user_prompt)
+            self.last = copy.deepcopy(out)   # the service rewrites the dict in place
+            return out
+
+        provider.generate_json = recording
+
+
+def raw_diagnosis(raw: Any, final: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Why an answered turn has no correction: ``no_correction_key`` (the model ignored the
+    schema), ``null`` (the model saw no error), ``dropped`` (the model sent a correction that
+    the normaliser / phantom guard removed). None when there is a correction or no raw answer."""
+    if final is not None or raw is None:
+        return None
+    if not isinstance(raw, dict) or "correction" not in raw:
+        return "no_correction_key"
+    value = raw.get("correction")
+    if value in (None, False, "", [], {}) or (isinstance(value, str) and value.strip().lower() in {"null", "none"}):
+        return "null"
+    return "dropped"
+
+
+def _excerpt(raw: Any) -> str:
+    text = json.dumps(raw, ensure_ascii=False) if not isinstance(raw, str) else raw
+    return text if len(text) <= RAW_EXCERPT_CHARS else text[:RAW_EXCERPT_CHARS] + "…"
 
 
 def _lt_args(case: Dict[str, Any]) -> Dict[str, Any]:
@@ -160,6 +205,7 @@ def run(cases: List[Dict[str, Any]], provider: LLMProvider, *, retry_delay: floa
     svc.retry_delay = retry_delay
     svc.retry_delays = retry_delays
     expect_model = provider.name != "rule"
+    recorder = None if isinstance(provider, (CheckerProvider, RuleProvider)) else _RawRecorder(provider)
     filled = 0
     rows, latencies = [], []
     quota_stop: Optional[str] = None
@@ -173,6 +219,8 @@ def run(cases: List[Dict[str, Any]], provider: LLMProvider, *, retry_delay: floa
         if i and sleep > 0:
             sleeper(sleep)
         start = clock()
+        if recorder:
+            recorder.last = None
         error, lt_error, lt_filled = None, None, False
         try:
             if isinstance(provider, CheckerProvider):
@@ -199,6 +247,12 @@ def run(cases: List[Dict[str, Any]], provider: LLMProvider, *, retry_delay: floa
                     "tone_issues": [] if failed else turn_tone_issues(out)})
         if error:
             row["error"] = error
+        why = None if failed or recorder is None else raw_diagnosis(recorder.last, out.get("correction"))
+        if why:
+            # Only turns without a correction keep the raw answer: enough to tell a schema
+            # problem from a model that saw no error, without bloating the report.
+            row["no_correction_reason"] = why
+            row["raw_answer"] = _scrub(_excerpt(recorder.last))
         if precheck is not None:
             row["precheck_filled"] = lt_filled
             if lt_error:
@@ -217,6 +271,9 @@ def run(cases: List[Dict[str, Any]], provider: LLMProvider, *, retry_delay: floa
                          f"{len(cases) - len(rows)} (retry another day or with fewer cases)")
     summary = aggregate(rows, latencies)
     summary["quota_stopped"] = quota_stop
+    if recorder is not None:
+        reasons = [r.get("no_correction_reason") for r in rows if r.get("no_correction_reason")]
+        summary["no_correction_reasons"] = {k: reasons.count(k) for k in ("no_correction_key", "null", "dropped")}
     if precheck is not None:
         summary["precheck_filled"] = filled
         summary["precheck_errors"] = sum(1 for r in rows if r.get("precheck_error"))
@@ -259,6 +316,11 @@ def to_markdown(report: Dict[str, Any]) -> str:
         lines += [f"**Stopped early: provider quota exhausted** after "
                   f"{sum(1 for r in report['cases'] if r.get('source') != 'skipped')} cases; "
                   "the rest were skipped. Compare this model on another day or with fewer cases.", ""]
+    why = s.get("no_correction_reasons")
+    if why and why.get("no_correction_key", 0) + why.get("dropped", 0):
+        lines += [f"Turns without a correction: {why['null']} model said null, "
+                  f"**{why['no_correction_key']} answers had no `correction` key** (schema not followed), "
+                  f"{why['dropped']} corrections dropped by the normaliser. Raw answers are under Misses.", ""]
     lines += [
         "| Metric | Value |", "|---|---|",
         f"| Detection (error cases) | {_pct(s['detection_rate'])} |",
@@ -283,6 +345,8 @@ def to_markdown(report: Dict[str, Any]) -> str:
         for r in misses:
             c = r.get("correction") or {}
             got = f"{c.get('original', '')} → {c.get('corrected', '')} [{c.get('error_category')}]" if c else "no correction"
+            if not c and r.get("no_correction_reason") in ("no_correction_key", "dropped"):
+                got += f" ({r['no_correction_reason']}; raw: `{r['raw_answer'][:160].replace('`', chr(39))}`)"
             lines.append(f"- `{r['id']}` gold {r['gold_categories'] or 'none'}: {got}")
     toned = [r for r in report["cases"] if r.get("tone_issues")]
     if toned:

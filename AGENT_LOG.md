@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-12 — 5.7 model scouting (scheduled run)
+- Branch `agent/model-scouting-2026-12-12` → PR into `agent/dev`. Saturday, ISO week 50 (even) → scouting day (CLAUDE.md 2b). No open PRs (#44 merged), no comments. docs/feedback: nothing new after 2026-12-05. Notion: page last edited 11.12, the 11.12 entry is already synced → nothing new.
+- Read the 06.12 night: the restart-after-pull fix worked (LanguageTool + hybrid ran). gemma4:e2b best local (35% / 46%, 0% FP, still 0% on ser_estar / mood / clitic); Gemini flash-lite 84–86% with profile, FP 0%.
+- Candidates: −ministral-3:3b (11% / 14%, last chance since 28.11); +gemma4:e2b-it-qat (4.3 GB, A/B with gemma4:e2b); granite4.2:3b and aya-expanse:8b kept one more night — both 0% on all 43 answered cases with no failure, which points to a schema problem (answer has `reply` but no usable `correction`), not to the models finding no error.
+- Code: `eval/run.py` raw-answer trace — for answered turns without a correction the row keeps `no_correction_reason` (`no_correction_key` / `null` / `dropped`) and `raw_answer` (≤ 300 chars, scrubbed); summary `no_correction_reasons`; markdown line + raw excerpt under Misses. The raw dict is deep-copied because `LLMService._finish` rewrites it in place (found by the test for `dropped`). App unchanged. Prompt length checked: ~1.1K / ~1.4K tokens (no profile / profile), well under `num_ctx` 4096.
+- Web: no new ≤ 8B text model with Spanish evidence since 28.11 (Nanbeige4.3-3B no Ollama tag / no languages; Molmo 3 is vision, Apple silicon only; MedGemma 2 E4B 6.6 GB; Qwen4 only 35B-A3B). Groq free tier: models now gpt-oss-120b/20b, qwen3.8-27b; reported cut to 10 RPM / 100 req/day from 14.12 (third-party). `proofbird/gector-bert-es` noted as a possible second pre-check (needs onnxruntime → Roman).
+- Tests: 520 → 525. Self-test: `eval.run --provider ollama --model granite4.2:3b --profile roman` against a local fake Ollama server (answers without `correction`, checks `think: false`) → report line «2 answers had no `correction` key», raw answer under Misses. No UI change → no browser test.
+- Open for Roman: merge before Sunday 19:00; after the night, look at the granite / aya Misses lines; gector-bert-es as a new dependency?
+
 ## 2026-12-11 — C.1 slice 7: unit «¿Cómo llego a la estación?» + C.2 placement sampling (scheduled run)
 - Branch `agent/curriculum-como-llego` → PR into `agent/dev`. No open PRs (#43 merged 10.12), no comments. docs/feedback: nothing new after 2026-12-05. Friday, ISO week 50 → ordinary day.
 - Notion: new entry 11.12 (six words he could not recall: бояться, at least, встречаться, сравнивать, прямо, обратно) → `docs/learner/roman-spanish.md` (+ recurrent pattern row «one RU word → several Spanish ones»); synthetic eval cases `syn-lexical-en-devolver` (*volver este billete*, EN return), `syn-preposition-ru-miedo` (*tengo miedo los perros*); map rules `ru_es.pryamo`, `ru_es.miedo`, `en_es.return` (+ bridges `ru_es.vernut`, `it_es.dritto`).
