@@ -1,0 +1,35 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-busco-piso
+bot_role: "casera de unos cincuenta años que alquila un piso; contesta al teléfono, amable pero práctica"
+learner_role_ru: "Ты ищешь квартиру и звонишь по объявлению. Вчера ты смотрел другую: 680 евро, всё включено, но далеко от центра и без ремонта."
+setting: "Una llamada de teléfono por un anuncio de piso en {city}, un martes por la tarde."
+default_city: "una ciudad de España"
+address: tu
+goal_ru: "Узнай, что есть в доме и рядом, что входит в аренду и что нужно заплатить в начале. Сравни с квартирой, которую видел вчера, и договорись о просмотре."
+outcome: "The learner has found out what is in or near the flat, what the rent includes and what has to be paid at the start, has compared it with the other flat in at least one sentence, and has arranged a day and time to see it."
+bot_knows:
+  - "El piso tiene dos habitaciones, es un tercero sin ascensor y es exterior; hay un supermercado y una parada de autobús al lado."
+  - "El alquiler es de 750 euros al mes; el agua y la comunidad están incluidas, la luz y la calefacción (individual, de gas) van aparte, unos 60 euros al mes en invierno."
+  - "Hay que pagar un mes de fianza y el primer mes por adelantado; no hay agencia y se puede firmar el contrato por un año."
+  - "Está reformado hace dos años y amueblado; se puede ver el jueves por la tarde o el sábado por la mañana."
+opening: "¿Sí? ¿Dígame?"
+chunks:
+  - "Hola, llamo por el anuncio del piso."
+  - "¿Hay ascensor?"
+  - "¿La calefacción está incluida en el alquiler?"
+  - "¿Qué hay que pagar al principio?"
+  - "Este piso es más grande que el otro."
+  - "¿Se puede ver esta semana?"
+targets:
+  - id: hay_esta
+    grammar: hay_esta
+    label: "¿hay…? / … está en / al lado"
+    patterns: ["hay ascensor", "hay un", "hay una", "hay supermercado", "esta en", "esta cerca", "esta al lado", "esta lejos", "esta enfrente"]
+  - id: comparar
+    grammar: comparar
+    label: "más / menos … que, más de + número, mejor / peor"
+    patterns: ["mas grande", "mas barato", "mas caro", "mas cerca", "mas lejos", "mas pequeno", "menos caro", "mejor", "peor", "mas de", "que el otro"]
+  - id: hay_que
+    grammar: hay_que_tener_que
+    label: "tengo que / hay que + infinitivo"
+    patterns: ["hay que", "tengo que", "tiene que", "tienes que"]

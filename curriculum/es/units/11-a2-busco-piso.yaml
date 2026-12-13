@@ -1,0 +1,76 @@
+# Level and place in the course (Roman 2026-12-07: follow PCIC / textbooks / developmental stages):
+# describing a flat and its surroundings (hay / está), comparing two options (más / menos … que,
+# más de + number, mejor / peor) and asking what one has to do or pay (tener que / hay que + inf.)
+# are A1–A2 in the PCIC (Funciones: pedir información, comparar, expresar obligación y necesidad;
+# Gramática: hay / está, comparativos; Nociones específicas: vivienda), and housing / renting is a
+# standard A2 textbook topic. No subjunctive → before the B1 units (Processability, morphosyntax §10).
+# Fourth relocation unit (roadmap 4.3 seed «renting / talking to a landlord»). From Roman's Notion
+# entries 06.11 («¿La calefacción está incluida en el alquiler?»), 22.11 (reformado / a reformar)
+# and 11.12 («сравнивать»).
+id: es-a2-busco-piso
+language: es
+variant: es-ES
+level: A2
+order: 11
+title_ru: "Ищу квартиру: что рядом, что включено, какую выбрать (hay / está, más… que, hay que)"
+title_target: "Busco piso"
+can_do:
+  - ru: "Могу позвонить по объявлению и узнать главное о квартире: этаж, лифт, что рядом, что входит в цену."
+    cefr_scale: "Information exchange"
+    cefr_level: A2
+  - ru: "Могу сравнить две квартиры простыми фразами: больше, дешевле, лучше, ближе к центру."
+    cefr_scale: "Sustained monologue: describing experience"
+    cefr_level: A2
+  - ru: "Могу спросить, что нужно заплатить и сделать, чтобы снять квартиру, и договориться о просмотре."
+    cefr_scale: "Goal-oriented co-operation"
+    cefr_level: A2
+pcic:
+  - inventory: funciones
+    band: A1-A2
+    title: "Pedir y dar información sobre lugares; comparar; expresar obligación y necesidad (tener que / hay que + infinitivo)"
+  - inventory: gramatica
+    band: A1-A2
+    title: "Hay (existencia, + un / una / sin artículo) frente a está (localización, + el / la); comparativos de superioridad e inferioridad, más de + numeral, mejor / peor"
+  - inventory: nociones_especificas
+    band: A1-A2
+    title: "Vivienda: alquiler, gastos, fianza, piso amueblado / reformado, ascensor, barrio"
+grammar:
+  - id: hay_esta
+    label_ru: "hay или está — «есть» и «находится»"
+    tip_ru: "Есть ли вообще (новое, неизвестное) — hay + un / una / несколько / без артикля: Hay un supermercado al lado. ¿Hay ascensor? Где находится конкретное, известное — el / la … está: El metro está a cinco minutos. Не «hay el metro» и не «está un supermercado»."
+    examples: ["¿Hay ascensor?", "Hay un supermercado al lado.", "El piso está en el centro."]
+    error_categories: [ser_estar, article]
+  - id: comparar
+    label_ru: "más / menos … que, más de + число, mejor / peor"
+    tip_ru: "Сравниваешь две вещи — más / menos + прилагательное + que: Este piso es más grande que el otro. С числом — de: más de 700 euros. Лучше / хуже — mejor / peor, без más: es mejor (не «más mejor»)."
+    examples: ["Este piso es más grande que el otro.", "No quiero pagar más de 700 euros.", "Es más caro, pero está mejor."]
+    error_categories: [preposition, lexical]
+  - id: hay_que_tener_que
+    label_ru: "tengo que / hay que + инфинитив — «мне нужно» и «нужно (всем)»"
+    tip_ru: "Мне / тебе нужно что-то сделать — tener que + инфинитив, que обязательно: Tengo que pagar la fianza. Правило для всех, без «кто» — hay que: Hay que pagar un mes por adelantado. Не «tengo pagar» и не «hay que yo pago»."
+    examples: ["¿Qué hay que pagar al principio?", "Tengo que verlo antes de decidir."]
+    error_categories: [lexical]
+chunks:
+  - {es: "Hola, llamo por el anuncio del piso.", ru: "Здравствуйте, я звоню по объявлению о квартире."}
+  - {es: "¿Todavía está disponible?", ru: "Она ещё свободна?"}
+  - {es: "¿Hay ascensor?", ru: "Лифт есть?"}
+  - {es: "¿La calefacción está incluida en el alquiler?", ru: "Отопление входит в аренду?"}
+  - {es: "¿Qué hay que pagar al principio?", ru: "Что нужно заплатить в начале?"}
+  - {es: "Este piso es más grande que el otro.", ru: "Эта квартира больше, чем та."}
+  - {es: "¿Se puede ver esta semana?", ru: "Можно посмотреть на этой неделе?"}
+vocabulary:
+  - {es: "el piso, el estudio, la habitación", ru: "квартира, студия, комната"}
+  - {es: "el alquiler", ru: "аренда (и сама плата за неё)"}
+  - {es: "los gastos (incluidos / aparte)", ru: "коммунальные платежи (включены / отдельно)"}
+  - {es: "la fianza", ru: "залог"}
+  - {es: "amueblado / sin amueblar", ru: "с мебелью / без мебели"}
+  - {es: "reformado / a reformar", ru: "с ремонтом / требует ремонта"}
+  - {es: "el ascensor, la planta, exterior / interior", ru: "лифт, этаж, окна на улицу / во двор"}
+  - {es: "el casero / la casera, el propietario", ru: "хозяин (хозяйка) квартиры"}
+  - {es: "la inmobiliaria", ru: "агентство недвижимости"}
+situations:
+  scenarios: []
+  learner: ["06.11.2026 — «Отопление»", "22.11.2026 — «Overhaul»", "11.12.2026 — Words he could not recall"]
+  seeds: ["llamar por un anuncio de piso", "comparar dos pisos con un amigo", "visitar un piso con el casero"]
+culture_ru: "В Испании квартиру ищут на Idealista, Fotocasa или через inmobiliaria (с 2023 года комиссию агентства за аренду по закону платит хозяин, а не жилец). В объявлениях: reformado — с ремонтом, a reformar — требует ремонта, exterior — окна на улицу (светлее), interior — во двор. Обычно платят fianza — залог, по закону минимум один месяц, — и первый месяц вперёд. Gastos (свет, газ, вода, взнос в comunidad de vecinos) бывают incluidos или aparte — спрашивай, это может быть +100 евро. В старых домах Витории часто нет лифта, а отопление бывает central (общее) или individual (свой котёл)."
+prerequisites: [es-a2-en-casa, es-a2-tramites]

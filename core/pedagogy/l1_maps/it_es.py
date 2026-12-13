@@ -96,4 +96,15 @@ RULES = (
         kind="bridge",
         corrected_markers=(r"\btodo recto\b",),
     ),
+    # Unit es-a2-busco-piso.
+    TransferRule(
+        "it_es.piu_di", _S, _T, "preposition", "più grande di → más grande que",
+        "Questo appartamento è più grande dell'altro.", "Este piso es más grande que el otro.",
+        {"ru": "più grande di te — две вещи сравнивают через di, а в испанском через que: "
+               "más grande que tú. De остаётся только перед числом: más de 700 (как più di 700).",
+         "en": "Italian compares with di (più grande di te); Spanish uses que (más grande que tú), "
+               "de only before numbers."},
+        original_markers=(r"\b(mas|menos)\s+(?!cerca\b|lejos\b|antes\b|despues\b|delante\b|detras\b|dentro\b|fuera\b|encima\b|debajo\b)\w+\s+(de|del)\s+(?!\d)\w+",),
+        corrected_markers=(r"\bque\b",),
+    ),
 )

@@ -173,3 +173,28 @@ def test_notion_11_12_words_are_confirmed_transfer():
     # «vuelvo a casa» is not a «return a thing» error
     r = verify_transfer(_corr("Vuelvo a la casa.", "Vuelvo a casa.", "lexical", "en"), ROMAN)
     assert not (r["transfer_check"] or {}).get("rule_id") == "en_es.return"
+
+
+def test_renting_unit_rules_need_evidence():
+    """Unit es-a2-busco-piso: RU «есть» → hay / está, «более лучше», «надо» without que;
+    EN more than + number; IT più … di. Correct Spanish is never «confirmed» as transfer."""
+    r = verify_transfer(_corr("Está un supermercado al lado.", "Hay un supermercado al lado.", "ser_estar", "ru"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.est_hay"
+    r = verify_transfer(_corr("Hay el metro cerca.", "El metro está cerca.", "ser_estar", "ru"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "ru_es.est_hay"
+    r = verify_transfer(_corr("Es más mejor.", "Es mejor.", "lexical", "ru"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "ru_es.mas_mejor"
+    r = verify_transfer(_corr("Tengo pagar la fianza.", "Tengo que pagar la fianza.", "lexical", "ru"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "ru_es.nado"
+    r = verify_transfer(_corr("No quiero pagar más que 700 euros.", "No quiero pagar más de 700 euros.",
+                              "preposition", "en"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "en_es.more_than"
+    r = verify_transfer(_corr("Es más grande del otro.", "Es más grande que el otro.", "preposition", "it"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "it_es.piu_di"
+    # «más cerca del centro» is right Spanish: no Italian rule for it
+    r = verify_transfer(_corr("Está más cerca del centro.", "Está más cerca del centro que el otro.",
+                              "preposition", "it"), ROMAN)
+    assert (r["transfer_check"] or {}).get("rule_id") != "it_es.piu_di"
+    # «tengo hambre» is not a missing que
+    r = verify_transfer(_corr("Tengo hambre mucho.", "Tengo mucha hambre.", "lexical", "ru"), ROMAN)
+    assert (r["transfer_check"] or {}).get("rule_id") != "ru_es.nado"

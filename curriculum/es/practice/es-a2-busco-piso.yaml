@@ -1,0 +1,75 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-a2-busco-piso
+exercises:
+  - id: piso-hay-gap
+    kind: gap
+    grammar: hay_esta
+    instruction_ru: "Спроси по телефону, есть ли в доме лифт."
+    prompt: "¿___ ascensor en el edificio?"
+    answers: ["Hay"]
+    hint_ru: "Ты не знаешь, есть ли он вообще, — спрашиваешь о существовании, а не о месте."
+    explain_ru: "Есть ли вообще — hay: ¿Hay ascensor? (без артикля, как «лифт есть?»)."
+  - id: piso-esta-choose
+    kind: choose
+    grammar: hay_esta
+    instruction_ru: "Скажи, где находится метро (это конкретное метро, о котором вы говорите)."
+    prompt: "El metro ___ a cinco minutos andando."
+    options: ["está", "hay", "es"]
+    answers: ["está"]
+    hint_ru: "С el / la речь о конкретном, известном — нужно «находится»."
+    explain_ru: "El metro está a cinco minutos: где находится известное — estar. Hay — когда сообщаешь, что что-то есть (hay un metro cerca)."
+    error_category: ser_estar
+  - id: piso-hay-transform
+    kind: transform
+    grammar: hay_esta
+    instruction_ru: "Исправь: так говорят, когда сообщают, что рядом есть (какой-то) супермаркет."
+    prompt: "Está un supermercado al lado."
+    answers: ["Hay un supermercado al lado."]
+    hint_ru: "С un / una сообщаешь, что что-то есть, — другой глагол."
+    explain_ru: "Hay un supermercado al lado. — un + новое → hay; está — с el / la: el supermercado está al lado."
+    error_category: ser_estar
+  - id: piso-que-choose
+    kind: choose
+    grammar: comparar
+    instruction_ru: "Сравни две квартиры."
+    prompt: "Este piso es más luminoso ___ el de ayer."
+    options: ["que", "de", "como"]
+    answers: ["que"]
+    hint_ru: "Сравниваешь две вещи между собой, а не с числом."
+    explain_ru: "Две вещи — más … que: más luminoso que el de ayer. De — только перед числом (más de 700)."
+    error_category: preposition
+  - id: piso-de-gap
+    kind: gap
+    grammar: comparar
+    instruction_ru: "Скажи агенту, что не хочешь платить больше 700 евро."
+    prompt: "No quiero pagar más ___ setecientos euros."
+    answers: ["de"]
+    hint_ru: "После más идёт число — здесь нужен не тот же предлог, что при сравнении двух вещей."
+    explain_ru: "С числом — más de: más de setecientos euros. More than 700 / больше чем 700 → más de."
+    error_category: preposition
+  - id: piso-mejor-choose
+    kind: choose
+    grammar: comparar
+    instruction_ru: "Скажи, что эта квартира дороже, но лучше."
+    prompt: "Es más caro, pero está ___."
+    options: ["mejor", "más mejor", "más bien"]
+    answers: ["mejor"]
+    hint_ru: "«Лучше» уже само по себе сравнение — второе «более» не нужно."
+    explain_ru: "Mejor = «лучше», без más (как не говорят «более лучше»). Más bien — «скорее»."
+    error_category: lexical
+  - id: piso-tengo-que
+    kind: gap
+    grammar: hay_que_tener_que
+    instruction_ru: "Скажи, что тебе нужно сначала посмотреть квартиру."
+    prompt: "Tengo ___ verlo antes de decidir."
+    answers: ["que"]
+    hint_ru: "Между tener и инфинитивом есть маленькое обязательное слово."
+    explain_ru: "Tener que + инфинитив: tengo que verlo. Без que (tengo verlo) так не говорят."
+  - id: piso-order-hay-que
+    kind: order
+    grammar: hay_que_tener_que
+    instruction_ru: "Собери вопрос: что нужно заплатить в начале?"
+    prompt: "Что нужно заплатить в начале?"
+    answers: ["¿Qué hay que pagar al principio?"]
+    hint_ru: "Сначала вопросительное слово, потом «нужно» для всех (без «кто»), потом глагол."
+    explain_ru: "¿Qué hay que pagar al principio? — hay que + инфинитив: правило для всех, без лица."
