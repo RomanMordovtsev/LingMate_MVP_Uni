@@ -1,6 +1,6 @@
 {
  "root": "D:\\Downloads\\Обучение",
- "note": "Files already distilled into docs/research (state 2026-12-06). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments.",
+ "note": "Files already distilled into docs/research (state 2026-12-13). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments.",
  "processed": [
   {
    "path": "Morphosyntax/Assignments/Assignment_1_The_Acquisition_of_Morphosyntax.docx",
@@ -1073,6 +1073,10 @@
   {
    "path": "Multilingual Education/Материалы/PRINCIPIO Y RECOMENDACIONES USO IA_EHU.pdf",
    "size": 570342
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Valenzuela_2020 [chapter on applications of semantics in TESOL]_ok.pdf",
+   "size": 20041069
   }
  ],
  "excluded": [
@@ -1108,6 +1112,11 @@
    "path": "Pragmatics/Saying No (for Google Drive).zip",
    "size": 12628744,
    "reason": "Roman's own project (refusal simulator), zipped copy"
+  },
+  {
+   "path": "Semantic Analysis/Semantics Introduction Speech.docx",
+   "size": 11479,
+   "reason": "Roman's own presentation script (Zhao & Shirai group presentation)"
   }
  ]
 }
