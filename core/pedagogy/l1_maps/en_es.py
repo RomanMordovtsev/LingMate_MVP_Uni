@@ -125,4 +125,23 @@ RULES = (
         original_markers=(r"\bretorn\w*", r"\b(volver|vuelvo|vuelve|volvi|volvio)\s+(este|esta|estos|estas|el|la|los|las|lo|mi|mis)\b"),
         corrected_markers=(r"\b(devolv|devuelv|devolvi|volv|vuelv)\w*",),
     ),
+    # Unit es-a2-busco-piso.
+    TransferRule(
+        "en_es.more_than", _S, _T, "preposition", "more than 700 → más de 700",
+        "I don't want to pay more than 700 euros.", "No quiero pagar más de 700 euros.",
+        {"ru": "more than — и «больше чем» в сравнении, и «больше» с числом; по-испански "
+               "с числом нужен de: más de 700 euros. Que — только когда сравниваешь две вещи "
+               "(más grande que el otro).",
+         "en": "With a number Spanish uses más de (más de 700), not más que."},
+        original_markers=(r"\b(mas|menos)\s+que\s+(\d|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|cien|mil)\w*",),
+        corrected_markers=(r"\b(mas|menos)\s+de\b",),
+    ),
+    TransferRule(
+        "en_es.have_to", _S, _T, "lexical", "Как have to + verb",
+        "I have to see the flat first.", "Tengo que ver el piso primero.",
+        {"ru": "have to see → tengo que ver: «иметь + чтобы сделать», только вместо to — que.",
+         "en": "Like have to + verb: tener que + infinitive (tengo que ver)."},
+        kind="bridge",
+        corrected_markers=(r"\b(tengo|tienes|tiene|tenemos|teneis|tienen)\s+que\b",),
+    ),
 )

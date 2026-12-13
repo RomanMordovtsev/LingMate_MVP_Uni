@@ -157,6 +157,21 @@ items:
      source: "PCIC A2 Nociones específicas: compras y transporte (devolver un producto, billete de ida y vuelta)",
      stem: "Estos zapatos me quedan pequeños. ¿Los puedo ___ y me dan el dinero?",
      options: ["devolver", "volver", "regresar", "dar"], answer: "devolver"}
+  - {id: a2-hay-esta, level: A2, category: ser_estar, grammar: hay_esta,
+     topic_ru: "hay (есть ли вообще) / está (где находится известное)",
+     source: "PCIC A2 Gramática: hay (existencia) frente a está (localización); Nociones específicas: vivienda y barrio",
+     stem: "Mi barrio es muy tranquilo. ___ una farmacia en la esquina y la biblioteca está detrás de la iglesia.",
+     options: ["Hay", "Está", "Es", "Tiene"], answer: "Hay"}
+  - {id: a2-mas-de, level: A2, category: preposition, grammar: comparar,
+     topic_ru: "comparativos: más … que / más de + número / mejor",
+     source: "PCIC A2 Gramática: comparativos de superioridad, más de + numeral; Funciones: comparar",
+     stem: "El viaje en tren dura más ___ tres horas, pero es más cómodo que el autobús.",
+     options: ["de", "que", "como", "a"], answer: "de"}
+  - {id: a2-hay-que, level: A2, category: lexical, grammar: hay_que_tener_que,
+     topic_ru: "tener que / hay que + infinitivo (obligación)",
+     source: "PCIC A2 Funciones: expresar obligación y necesidad (tener que / hay que + infinitivo)",
+     stem: "En esta biblioteca ___ dejar las mochilas en la entrada; es la norma para todos.",
+     options: ["hay que", "hay", "tiene", "es que"], answer: "hay que"}
 
   # --- B1 -----------------------------------------------------------------
   - {id: b1-que-tengas, level: B1, category: mood, grammar: que_subjuntivo_deseo,

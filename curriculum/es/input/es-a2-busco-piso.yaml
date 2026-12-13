@@ -1,0 +1,72 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-busco-piso
+setting_ru: "Ты ищешь квартиру и звонишь по объявлению. Отвечает хозяйка, Begoña. Вчера ты уже смотрел другую квартиру — дешевле, но дальше от центра."
+lines:
+  - who: Tú
+    es: "Hola, buenas tardes. Llamo por el anuncio del piso. ¿Todavía está disponible?"
+    ru: "Здравствуйте. Я звоню по объявлению о квартире. Она ещё свободна?"
+  - who: Begoña
+    es: "Sí, todavía está libre. Tiene dos habitaciones y está reformado."
+    ru: "Да, ещё свободна. Две комнаты, с ремонтом."
+  - who: Tú
+    es: "¿En qué planta está? ¿Hay ascensor?"
+    ru: "На каком этаже? Лифт есть?"
+    notice: [{text: "Hay ascensor", grammar: hay_esta}]
+  - who: Begoña
+    es: "Es un tercero, pero no hay ascensor. Eso sí, la parada del autobús está justo enfrente y hay un supermercado al lado."
+    ru: "Четвёртый этаж (третий по-испански), лифта нет. Зато остановка прямо напротив, а рядом есть супермаркет."
+    notice: [{text: "la parada del autobús está", grammar: hay_esta}, {text: "hay un supermercado", grammar: hay_esta}]
+  - who: Tú
+    es: "¿Y cuánto es el alquiler? ¿La calefacción está incluida en el alquiler?"
+    ru: "А сколько аренда? Отопление входит в аренду?"
+  - who: Begoña
+    es: "Son setecientos cincuenta al mes. El agua y la comunidad están incluidas; la luz y la calefacción, aparte."
+    ru: "Семьсот пятьдесят в месяц. Вода и взнос за дом включены, свет и отопление — отдельно."
+  - who: Tú
+    es: "¿Qué hay que pagar al principio?"
+    ru: "Что нужно заплатить в начале?"
+    notice: [{text: "hay que pagar", grammar: hay_que_tener_que}]
+  - who: Begoña
+    es: "Hay que pagar un mes de fianza y el primer mes por adelantado. No hay agencia."
+    ru: "Нужно заплатить залог за месяц и первый месяц вперёд. Агентства нет."
+    notice: [{text: "Hay que pagar", grammar: hay_que_tener_que}]
+  - who: Tú
+    es: "Vale. Ayer vi otro piso: era más barato que este, pero está más lejos del centro."
+    ru: "Понятно. Вчера я смотрел другую квартиру: она дешевле этой, но дальше от центра."
+    notice: [{text: "más barato que", grammar: comparar}, {text: "más lejos", grammar: comparar}]
+  - who: Begoña
+    es: "Este es un poco más caro, sí, pero está mucho mejor. Y no vas a pagar más de cincuenta euros de luz."
+    ru: "Эта немного дороже, да, но гораздо лучше. И за свет будешь платить не больше пятидесяти евро."
+    notice: [{text: "mejor", grammar: comparar}, {text: "más de cincuenta", grammar: comparar}]
+  - who: Tú
+    es: "Tengo que verlo antes de decidir. ¿Se puede ver esta semana?"
+    ru: "Мне нужно её посмотреть, прежде чем решать. Можно посмотреть на этой неделе?"
+    notice: [{text: "Tengo que verlo", grammar: hay_que_tener_que}]
+  - who: Begoña
+    es: "Claro. ¿Te va bien el jueves a las seis?"
+    ru: "Конечно. Тебе удобно в четверг в шесть?"
+questions:
+  - id: piso-in-meaning
+    focus: meaning
+    question_ru: "Что не входит в аренду 750 евро?"
+    options: ["Свет и отопление", "Вода и взнос за дом", "Ничего, всё включено"]
+    answer: "Свет и отопление"
+    explain_ru: "«El agua y la comunidad están incluidas; la luz y la calefacción, aparte» — aparte = оплачиваются отдельно."
+  - id: piso-in-hay
+    focus: form
+    grammar: hay_esta
+    question_ru: "Почему «hay un supermercado», но «la parada está justo enfrente»?"
+    options: ["hay — есть ли вообще (что-то новое, с un), está — где находится известное (с la)", "hay — для магазинов, está — для транспорта", "Разницы нет, можно наоборот"]
+    answer: "hay — есть ли вообще (что-то новое, с un), está — где находится известное (с la)"
+    explain_ru: "Hay + un / una / без артикля — сообщаем, что что-то есть (¿Hay ascensor?). El / la … está — где находится то, о чём уже знаем (la parada está enfrente)."
+  - id: piso-in-comparar
+    focus: form
+    grammar: comparar
+    question_ru: "«más barato que este», но «más de cincuenta euros» — почему que и de?"
+    options: ["que — когда сравниваем две вещи, de — перед числом", "que — в прошедшем, de — в настоящем", "Это синонимы"]
+    answer: "que — когда сравниваем две вещи, de — перед числом"
+    explain_ru: "Сравнение двух вещей: más barato que este. Количество: más de cincuenta euros. А «лучше» — просто mejor, без más."
+transfer:
+  hay_esta: [ru_es.est_hay]
+  comparar: [ru_es.mas_mejor, en_es.more_than, it_es.piu_di]
+  hay_que_tener_que: [ru_es.nado, en_es.have_to]

@@ -204,4 +204,36 @@ RULES = (
         kind="bridge",
         corrected_markers=(r"\b(devolv|devuelv|devolvi)\w*",),
     ),
+    # Unit es-a2-busco-piso + Notion 06.11 / 11.12 («отопление входит в аренду?», «сравнивать»).
+    TransferRule(
+        "ru_es.est_hay", _S, _T, "ser_estar", "«есть / находится» → hay / está",
+        "Рядом есть супермаркет. Метро — в пяти минутах.", "Hay un supermercado al lado. El metro está a cinco minutos.",
+        {"ru": "«Рядом супермаркет» обходится без глагола, а в испанском его выбирают: "
+               "есть ли вообще (новое, un / una) — hay: hay un supermercado; где находится известное "
+               "(el / la) — está: el metro está al lado. Не «hay el metro», не «está un supermercado».",
+         "en": "Russian often drops 'there is'; Spanish needs hay (+ un / una) for existence and "
+               "está (+ el / la) for location."},
+        original_markers=(r"\b(esta|estan)\s+(un|una|unos|unas|muchos|muchas)\b",
+                          r"\bhay\s+(el|la|los|las|mi|tu|su|este|esta)\b"),
+        corrected_markers=(r"\bhay\b", r"\b(esta|estan)\b"),
+    ),
+    TransferRule(
+        "ru_es.mas_mejor", _S, _T, "lexical", "«более лучший» → mejor (без más)",
+        "Эта квартира более лучше.", "Este piso es mejor.",
+        {"ru": "mejor / peor / mayor / menor уже значат «лучше / хуже / больше / меньше» — más перед ними "
+               "не ставят, как не говорят «более лучше».",
+         "en": "Mejor, peor, mayor, menor are already comparatives: no más before them."},
+        original_markers=(r"\bmas\s+(mejor|peor|mayor|menor)\w*",),
+        corrected_markers=(r"\b(mejor|peor|mayor|menor)\w*",),
+    ),
+    TransferRule(
+        "ru_es.nado", _S, _T, "lexical", "«мне надо / нужно» → tengo que / hay que + инфинитив",
+        "Мне надо посмотреть квартиру. Что нужно заплатить?", "Tengo que ver el piso. ¿Qué hay que pagar?",
+        {"ru": "«Надо / нужно» — безличное слово, в испанском его роль играет глагол: кому-то конкретно — "
+               "tener que (tengo que ver, не «tengo ver»), всем как правило — hay que (hay que pagar la fianza).",
+         "en": "Obligation is tener que + infinitive (que is required) or impersonal hay que."},
+        original_markers=(r"\b(tengo|tienes|tiene|tenemos|teneis|tienen)\s+(?!que\b)\w+(ar|er|ir)\b",
+                          r"\bhay\s+(?!que\b)\w+(ar|er|ir)\b"),
+        corrected_markers=(r"\b(tengo|tienes|tiene|tenemos|teneis|tienen|hay)\s+que\b",),
+    ),
 )

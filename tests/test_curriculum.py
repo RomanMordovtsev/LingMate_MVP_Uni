@@ -280,3 +280,30 @@ def test_c1_slice7_directions_unit():
                                             {"code": "it", "level": "A1"}]}),
                       ensure_ascii=False)
     assert "justo" in text and "return" in text and "dritto" in text
+
+
+def test_c1_slice8_renting_unit():
+    """C.1 slice 8: «Busco piso» (Notion 06.11 calefacción incluida, 22.11 reformado, 11.12 comparar;
+    roadmap 4.3 seed renting): A2, last A2 unit before the subjunctive units; every grammar point is
+    diagnosable in placement; rule cards by repertoire (RU hay/está, EN more than, IT più di)."""
+    from core.lesson_input import input_for, public
+    from core.placement import bank
+    unit = next(u for u in UNITS if u.id == "es-a2-busco-piso")
+    assert unit.level == "A2" and unit.prerequisites == ["es-a2-en-casa", "es-a2-tramites"]
+    assert {g.id for g in unit.grammar} == {"hay_esta", "comparar", "hay_que_tener_que"}
+    ids = [u.id for u in UNITS]
+    assert ids.index("es-a2-como-llego") < ids.index("es-a2-busco-piso") < ids.index("es-b1-buenos-deseos")
+    assert any(s.startswith("06.11.2026") for s in unit.situations.learner)
+    a2 = {i.grammar for i in bank("es").items if i.level == "A2"}
+    assert {"hay_esta", "comparar", "hay_que_tener_que"} <= a2
+    text = json.dumps(public(input_for("es", unit.id), unit,
+                             {"native_language": "ru", "target_language": "es",
+                              "languages": [{"code": "ru", "level": "L1"}, {"code": "en", "level": "C1"},
+                                            {"code": "it", "level": "A1"}]}),
+                      ensure_ascii=False)
+    assert "hay el metro" in text and "más de 700" in text and "più grande di" in text
+    # a learner without Italian gets no Italian card
+    ru_only = json.dumps(public(input_for("es", unit.id), unit,
+                                {"native_language": "ru", "target_language": "es",
+                                 "languages": [{"code": "ru", "level": "L1"}]}), ensure_ascii=False)
+    assert "più" not in ru_only
