@@ -144,4 +144,23 @@ RULES = (
         kind="bridge",
         corrected_markers=(r"\b(tengo|tienes|tiene|tenemos|teneis|tienen)\s+que\b",),
     ),
+    # Unit es-b1-secretaria.
+    TransferRule(
+        "en_es.need_you_to", _S, _T, "mood", "I need you to sign → necesito que firme",
+        "I need you to sign this form.", "Necesito que me firme este formulario.",
+        {"ru": "I need you to sign — «нужно тебе подписать»; в испанском так нельзя: "
+               "кто-то другой → necesito que + subjuntivo (necesito que me firme).",
+         "en": "Spanish has no 'need you to + verb': use necesito que + present subjunctive."},
+        original_markers=(r"\b(necesit|quier|quer|pid)\w*\s+(a\s+)?(usted|te|le|tu|ti|ella|el|les)\s+(a\s+|que\s+)?\w+(ar|er|ir)\b",),
+        corrected_markers=(r"\bque\b",),
+    ),
+    TransferRule(
+        "en_es.by_date", _S, _T, "preposition", "by Friday → para el viernes / antes del viernes",
+        "It will be ready by Friday.", "Estará listo para el viernes.",
+        {"ru": "by Friday — «к пятнице»: para el viernes (к этому дню) или antes del viernes (раньше). "
+               "Por el viernes значит «где-то в пятницу».",
+         "en": "'By Friday' is para el viernes / antes del viernes; por el viernes means 'around Friday'."},
+        original_markers=(r"\bpor\s+(el\s+)?(lunes|martes|miercoles|jueves|viernes|sabado|domingo|\d+)\b",),
+        corrected_markers=(r"\b(para|antes de|antes del|hasta)\s+(el\s+)?(lunes|martes|miercoles|jueves|viernes|sabado|domingo|\d+)\b",),
+    ),
 )

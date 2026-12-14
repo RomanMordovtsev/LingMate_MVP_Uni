@@ -236,4 +236,34 @@ RULES = (
                           r"\bhay\s+(?!que\b)\w+(ar|er|ir)\b"),
         corrected_markers=(r"\b(tengo|tienes|tiene|tenemos|teneis|tienen|hay)\s+que\b",),
     ),
+    # Unit es-b1-secretaria (roadmap 4.3 seed «university secretariat»).
+    TransferRule(
+        "ru_es.dayte", _S, _T, "register", "«Дайте / я хочу справку» → ¿Podría…? / Quería…",
+        "Дайте справку. Я хочу справку о зачислении.", "¿Me podría dar un certificado? Quería pedir un certificado.",
+        {"ru": "По-русски «Дайте…» и «Я хочу…» в окошке звучат нормально, а в испанском офисе "
+               "Deme… и Quiero… звучат как требование — нужна смягчённая форма.",
+         "en": "Russian service requests are direct (imperative, «I want»); Spanish offices expect "
+               "¿Podría…? / Quería… / Me gustaría…."},
+        original_markers=(r"\b(quiero|deme|dame|necesito)\b",),
+        corrected_markers=(r"\b(podria|podrias|queria|quisiera|gustaria)\b",),
+    ),
+    TransferRule(
+        "ru_es.chtoby_past", _S, _T, "mood", "«нужно, чтобы подписали» → necesito que firme",
+        "Мне нужно, чтобы вы подписали заявление.", "Necesito que me firme la solicitud.",
+        {"ru": "В русском после «чтобы» глагол в прошедшем (чтобы подписали), а в испанском после "
+               "necesito / pido / quiero que — presente de subjuntivo: necesito que me firme, а не «firmó». "
+               "Если делаешь сам — инфинитив: necesito firmar.",
+         "en": "Russian «чтобы» takes a past-tense form; Spanish necesito que takes the present subjunctive."},
+        original_markers=(r"\b(necesit|pid|ped|quier|quer)\w*\s+que\s+(me\s+|te\s+|le\s+|nos\s+|les\s+|lo\s+|la\s+)?\w+(o|aste|io|aron|ieron|aba|ia)\b",),
+        corrected_markers=(r"\bque\b",),
+    ),
+    TransferRule(
+        "ru_es.cherez", _S, _T, "preposition", "«через неделю» → dentro de una semana",
+        "Будет готово через три дня.", "Estará listo dentro de tres días.",
+        {"ru": "Русское «через» во времени — dentro de (или en): dentro de tres días. A través de — "
+               "«сквозь, через» в пространстве: a través de la ventana.",
+         "en": "Russian «через» + time is dentro de / en, not a través de (= through, across)."},
+        original_markers=(r"\ba traves de\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b", r"\bpor\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b"),
+        corrected_markers=(r"\b(dentro de|en)\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b",),
+    ),
 )

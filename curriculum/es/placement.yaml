@@ -202,6 +202,21 @@ items:
      source: "PCIC B1 Gramática: oraciones condicionales reales (si + presente de indicativo); concesivas con incluso si",
      stem: "Iremos de excursión incluso si ___ un poco de frío.",
      options: ["haga", "hace", "hará", "hacer"], answer: "hace"}
+  - {id: b1-podria-cortesia, level: B1, category: register, grammar: podria_cortesia,
+     topic_ru: "вежливая просьба: ¿Podría…? (condicional de cortesía)",
+     source: "PCIC B1 Funciones: pedir algo / pedir un favor con cortesía; Gramática: condicional simple (cortesía)",
+     stem: "(En una oficina, a una persona que no conoces) Perdone, ¿___ decirme dónde está la sala de reuniones?",
+     options: ["podría", "puedes", "dime", "quiero"], answer: "podría"}
+  - {id: b1-necesito-que, level: B1, category: mood, grammar: necesito_que,
+     topic_ru: "necesitar / pedir que + subjuntivo (другой субъект)",
+     source: "PCIC B1 Gramática: subjuntivo en oraciones sustantivas con verbos de necesidad e influencia",
+     stem: "El profesor nos pide que ___ el trabajo antes de las vacaciones.",
+     options: ["entregamos", "entreguemos", "entregar", "entregaremos"], answer: "entreguemos"}
+  - {id: b1-dentro-de, level: B1, category: preposition, grammar: plazos,
+     topic_ru: "сроки: dentro de / hasta / para + fecha",
+     source: "PCIC B1 Nociones generales: tiempo (dentro de + cantidad de tiempo, hasta / para + fecha)",
+     stem: "El técnico no puede venir hoy; vendrá ___ dos días.",
+     options: ["dentro de", "a través de", "entre", "por"], answer: "dentro de"}
   - {id: b1-mientras-imperfecto, level: B1, category: tense_aspect, topic_ru: "imperfecto vs indefinido (фон и событие)",
      source: "PCIC B1 Gramática: contraste imperfecto / indefinido (acción en desarrollo interrumpida)",
      stem: "Mientras ___ la cena, sonó el teléfono.", options: ["preparé", "he preparado", "preparaba", "prepararé"],
