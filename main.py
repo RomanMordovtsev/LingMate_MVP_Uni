@@ -559,8 +559,23 @@ def srs_review(user_id: str, req: SrsReviewRequest):
     → next due day in settings["srs"][language]; the review counts toward today's goal."""
     settings, card, today, tz_offset = _srs_card(user_id, req)
     mode = req.mode if req.mode in ("typed", "spoken") else "typed"
-    res = srs.check(card, req.response, mode, _learner_level(settings, req.language))
     states = settings.setdefault("srs", {}).setdefault(req.language, {})
+    card = srs.with_state(card, states.get(card["id"]))
+    res = srs.check(card, req.response, mode, _learner_level(settings, req.language))
+    if srs.needs_judge(card, res):
+        # The stored correction is one right version, not the only one (Roman 2026-12-15, option b).
+        res = srs.judged(res, llm.judge_alternative(
+            wrong=card["prompt"], corrected=card["answer"], response=res["response"], category=card["category"],
+            explanation=card.get("explain_ru", ""), target_language=settings.get("target_language") or req.language))
+        if res["result"] == "alternative":
+            st = states.setdefault(card["id"], {})
+            st["accepted"] = list(dict.fromkeys((st.get("accepted") or []) + [res["response"]]))[-5:]
+    if res["grade"] is None:      # unverified: no model to judge a different version → no grade
+        settings.setdefault("user_id", user_id)
+        store.save_settings(user_id, settings)
+        cards = _srs_cards(req.language, settings, tz_offset, user_id)
+        return {"card_id": card["id"], **res, "state": states.get(card["id"]),
+                **srs.summary(cards, states, today, _reviews_today(settings, req.language, today))}
     states[card["id"]] = srs.schedule(states.get(card["id"]), res["grade"], today)
     log = settings.setdefault("srs_log", {}).setdefault(req.language, {})
     log[today.isoformat()] = int(log.get(today.isoformat(), 0)) + 1

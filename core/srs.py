@@ -15,6 +15,9 @@ settings["srs"][language][card_id] (additive, no schema change). Two card source
   forms per category (recurrent forms first, then the most recent). Drill slips never make a card here
   (they already have `exercise` cards). A correction can be wrong (it comes from an LLM), so the learner
   can remove such a card («Это не ошибка»): the state keeps `suspended`, the card leaves the queue.
+  The stored correction is one right version, not the only one (Roman 2026-12-15, option b): an
+  answer that does not match is judged by the LLM (`judged`); an accepted variant is stored in the
+  card's state (`accepted`) and counts as right without a new call; without a model it is not graded.
 
 A card enters the deck on the day its source step was done and is first due the *next* local day
 (multilingual-education §4: spacing beats cramming; a same-day re-test would be massed practice).
@@ -153,6 +156,30 @@ def error_cards(entries: List[dict], language: str, now: Optional[datetime] = No
 def active(cards: Iterable[dict], states: Dict[str, dict]) -> List[dict]:
     """Cards the learner has not removed («Это не ошибка»)."""
     return [c for c in cards if not (states.get(c["id"]) or {}).get("suspended")]
+
+
+def with_state(card: dict, state: Optional[dict]) -> dict:
+    """Variants the LLM accepted earlier for this learner's error card count as right answers."""
+    extra = (state or {}).get("accepted") or []
+    return {**card, "accept": list(dict.fromkeys((card.get("accept") or [card["answer"]]) + extra))} if extra else card
+
+
+def needs_judge(card: dict, res: dict) -> bool:
+    """A typed / spoken answer to an error card that is neither right nor an accent slip."""
+    return card.get("kind") == "error" and res.get("result") == "wrong"
+
+
+def judged(res: dict, verdict: Optional[dict]) -> dict:
+    """Merge the LLM verdict into a check result. None (no model) → `unverified`, not graded."""
+    if verdict is None:
+        return {**res, "result": "unverified", "grade": None, "diff": None,
+                "note_ru": "Не совпало с исправлением, которое я сохранил, а проверить другой вариант сейчас не "
+                           "могу: модель недоступна. Карточка не засчитана ни так, ни так — вернётся позже."}
+    if verdict["acceptable"]:
+        return {**res, "result": "alternative", "grade": "good", "diff": None,
+                "note_ru": "Тоже правильно! Я раньше исправил по-другому — оба варианта годятся.",
+                "reason_ru": verdict.get("reason_ru", "")}
+    return {**res, "reason_ru": verdict.get("reason_ru", "")}
 
 
 def due_day(card: dict, state: Optional[dict]) -> date:

@@ -256,3 +256,65 @@ def test_api_error_cards_review_and_suspend(client):
     main.store.save_settings("u2", {**main.store.get_settings("u2"), "input": {UNIT.id: {"at": "2026-11-01T10:00:00+00:00"}}})
     chunk = c.get("/api/srs/u2?language=es").json()["cards"][0]
     assert c.post("/api/srs/u2/suspend", json={"card_id": chunk["id"]}).status_code == 400
+
+
+class _Judge:
+    """Fake LLM provider for the alternative-answer judge (no network)."""
+    name = "fake"
+
+    def __init__(self, acceptable):
+        self.acceptable, self.calls = acceptable, []
+
+    def is_configured(self):
+        return True
+
+    def generate_json(self, system_prompt, user_prompt):
+        self.calls.append(user_prompt)
+        return {"acceptable": self.acceptable, "reason_ru": "fila — тоже «очередь»." if self.acceptable else "Так не говорят."}
+
+
+def _seed_cola(main):
+    main.store.save_settings("u3", {"user_id": "u3", "target_language": "es"})
+    for d in (1, 5, 9):
+        main.store.add_error("u3", _err(d, "línea", "cola", cat="lexical", message="La línea es muy larga hoy",
+                                        expl="Очередь — la cola."), created_at=f"2026-12-{d:02d}T10:00:00")
+
+
+def test_api_other_right_variant_is_judged_and_remembered(client):
+    """Roman 2026-12-15 (option b): a different right fix is not an error."""
+    from core.llm_service import LLMService
+    c, main = client
+    _seed_cola(main)
+    judge = _Judge(True)
+    main.llm = LLMService(provider=judge)
+    card = c.get("/api/srs/u3?language=es").json()["cards"][0]
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "La fila es muy larga hoy"}).json()
+    assert (r["result"], r["grade"]) == ("alternative", "good") and r["reason_ru"] and not r.get("diff")
+    assert "La línea es muy larga hoy" in judge.calls[0] and "La fila es muy larga hoy" in judge.calls[0]
+    st = main.store.get_settings("u3")["srs"]["es"][card["id"]]
+    assert st["accepted"] == ["La fila es muy larga hoy"] and st["reps"] == 1
+    # next time the same variant is right without a model call
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "la fila es muy larga hoy"}).json()
+    assert r["result"] == "correct" and len(judge.calls) == 1
+    # the stored correction itself never needs the model
+    c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "La cola es muy larga hoy"})
+    assert len(judge.calls) == 1
+
+
+def test_api_wrong_variant_stays_wrong_and_no_model_means_no_grade(client):
+    from core.llm_service import LLMService
+    c, main = client
+    _seed_cola(main)
+    main.llm = LLMService(provider=_Judge(False))
+    card = c.get("/api/srs/u3?language=es").json()["cards"][0]
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "La línea es muy larga hoy"}).json()
+    assert (r["result"], r["grade"]) == ("wrong", "again") and r["reason_ru"] and r["diff"]
+    _seed_cola(main)                                    # fresh state
+    main.llm = LLMService(provider=_Judge(None))         # model answers without a verdict → like no model
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "La fila es muy larga hoy"}).json()
+    assert (r["result"], r["grade"]) == ("unverified", None) and r["due"] == 1
+    assert r["reviewed_today"] == 0 and card["id"] not in (main.store.get_settings("u3").get("srs") or {}).get("es", {})
+    # empty answer («не помню») never calls the model
+    judge = _Judge(True); main.llm = LLMService(provider=judge)
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": ""}).json()
+    assert r["grade"] == "again" and judge.calls == []
