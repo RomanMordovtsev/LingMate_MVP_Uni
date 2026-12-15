@@ -40,7 +40,7 @@ RULES = (
     TransferRule(
         "it_es.congiuntivo", _S, _T, "mood", "Как congiuntivo",
         "Voglio che tu venga", "Quiero que vengas",
-        {"ru": "Как congiuntivo — voglio che tu venga → quiero que vengas.",
+        {"ru": "voglio che tu venga → quiero que vengas: subjuntivo ставят там же, где congiuntivo.",
          "en": "Like the Italian congiuntivo: voglio che tu venga → quiero que vengas."},
         kind="bridge",
     ),
@@ -106,5 +106,25 @@ RULES = (
                "de only before numbers."},
         original_markers=(r"\b(mas|menos)\s+(?!cerca\b|lejos\b|antes\b|despues\b|delante\b|detras\b|dentro\b|fuera\b|encima\b|debajo\b)\w+\s+(de|del)\s+(?!\d)\w+",),
         corrected_markers=(r"\bque\b",),
+    ),
+    # Unit es-b1-secretaria.
+    TransferRule(
+        "it_es.potrebbe", _S, _T, "register", "Как Potrebbe…? / Vorrei…",
+        "Potrebbe darmi un certificato? Vorrei chiedere un'informazione.",
+        "¿Podría darme un certificado? Quería / Me gustaría pedir información.",
+        {"ru": "Potrebbe…? → ¿Podría…?: condicional смягчает просьбу так же. "
+               "Только vorrei по-испански чаще quería или me gustaría, а quisiera — совсем вежливо.",
+         "en": "Like Italian Potrebbe…? → ¿Podría…?; vorrei is usually quería / me gustaría."},
+        kind="bridge",
+        corrected_markers=(r"\b(podria|queria|quisiera|gustaria)\b",),
+    ),
+    TransferRule(
+        "it_es.fra", _S, _T, "preposition", "fra tre giorni → dentro de tres días",
+        "Sarà pronto fra tre giorni.", "Estará listo dentro de tres días.",
+        {"ru": "Итальянское fra / tra tre giorni (через три дня) — по-испански dentro de tres días; "
+               "entre — только «между»: entre el lunes y el viernes.",
+         "en": "Italian fra / tra + time is dentro de; Spanish entre only means 'between'."},
+        original_markers=(r"\bentre\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b",),
+        corrected_markers=(r"\b(dentro de|en)\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b",),
     ),
 )
