@@ -7,6 +7,14 @@ settings["srs"][language][card_id] (additive, no schema change). Two card source
   their grammar, not isolated lemmas.
 - `exercise`: a practice exercise the learner did not get right at the first try (with a hint or
   revealed) — targeted re-practice of their own weak spots (morphosyntax §10, sla §5).
+- `error`: the learner's own phrase from free production (chat / role-play) in an error category the
+  error log marks as *persistent* (1.6: several days over ≥ 1 week, or the same form on ≥ 2 days).
+  sla §5 (Han 2004): persistent errors → escalate with explicit feedback + targeted practice + pushed
+  output; the card shows the learner's sentence and asks for the fixed one (output, not recognition),
+  the feedback is the diff «not X but Y» (negative evidence, sla §9). At most ERROR_CARDS_PER_CATEGORY
+  forms per category (recurrent forms first, then the most recent). Drill slips never make a card here
+  (they already have `exercise` cards). A correction can be wrong (it comes from an LLM), so the learner
+  can remove such a card («Это не ошибка»): the state keeps `suspended`, the card leaves the queue.
 
 A card enters the deck on the day its source step was done and is first due the *next* local day
 (multilingual-education §4: spacing beats cramming; a same-day re-test would be massed practice).
@@ -23,11 +31,14 @@ from __future__ import annotations
 
 import hashlib
 import math
-from datetime import date, timedelta
+import re
+from datetime import date, datetime, timedelta
 from typing import Dict, Iterable, List, Optional
 
 from core.feedback import correction_diff
 from core.lesson_flow import _local_day
+from core.error_log import summarize
+from core.mastery import CATEGORY_RU
 from core.practice import GAP, _strip_marks, normalize
 
 GRADES = ("again", "hard", "good")
@@ -38,6 +49,8 @@ SECONDS_PER_CARD = 20
 SOURCE_STEPS = ("input", "practice", "roleplay")
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 OPTIONAL_TAIL = ("por favor",)   # a polite tail the card may or may not have is not an error
+ERROR_CARDS_PER_CATEGORY = 3
+ERROR_SENTENCE_MAX_WORDS = 16    # longer sentences: the card shows only the corrected fragment
 
 
 def _sha(text: str) -> str:
@@ -81,6 +94,67 @@ def unit_cards(unit, practice_set, settings: dict, tz_offset_min: int = 0) -> Li
     return [c for c in cards if c["kind"] == "exercise" or normalize(c["answer"]) not in ex_answers]
 
 
+def _parse_day(value) -> Optional[date]:
+    try:
+        return datetime.fromisoformat(str(value)).date()
+    except (TypeError, ValueError):
+        return None
+
+
+def _sentence_with(message: str, original: str) -> Optional[str]:
+    """The sentence of `message` that contains `original` (case-insensitive), if short enough."""
+    for sent in re.split(r"(?<=[.!?])\s+", (message or "").strip()):
+        if original.lower() in sent.lower():
+            return sent if len(sent.split()) <= ERROR_SENTENCE_MAX_WORDS else None
+    return None
+
+
+def _fix_sentence(sentence: str, original: str, corrected: str) -> str:
+    i = sentence.lower().index(original.lower())
+    return sentence[:i] + corrected + sentence[i + len(original):]
+
+
+def error_cards(entries: List[dict], language: str, now: Optional[datetime] = None) -> List[dict]:
+    """Cards from the learner's own free-production errors in persistent categories (see module doc).
+    `intro` = the day the form was first seen, so a card is due at once when the category becomes
+    persistent (the form is at least a day old), else the next day."""
+    entries = [e for e in entries if (e.get("target_language") or language) == language]
+    persistent = {p["category"]: p for p in summarize(entries, now=now)["persistent"]}
+    free = [e for e in entries if e.get("mode") != "practice" and e.get("error_category") in persistent
+            and (e.get("original") or "").strip() and (e.get("corrected") or "").strip()
+            and _parse_day(e.get("created_at"))]
+    cards: List[dict] = []
+    for cat, p in persistent.items():
+        recurrent = {(f["original"].strip().lower(), f["corrected"].strip().lower()) for f in p["recurrent_forms"]}
+        forms: Dict[tuple, List[dict]] = {}
+        for e in free:
+            if e["error_category"] == cat:
+                forms.setdefault((e["original"].strip().lower(), e["corrected"].strip().lower()), []).append(e)
+        # recurrent forms first, then the most recently seen
+        order = sorted(forms, key=lambda k: (k not in recurrent, -max(_parse_day(e["created_at"]).toordinal()
+                                                                     for e in forms[k])))
+        for key in order[:ERROR_CARDS_PER_CATEGORY]:
+            seen = forms[key]
+            last = max(seen, key=lambda e: str(e["created_at"]))
+            original, corrected = last["original"].strip(), last["corrected"].strip()
+            sentence = _sentence_with(last.get("message") or "", original)
+            prompt, answer = original, corrected
+            if sentence and normalize(sentence) != normalize(original):
+                prompt, answer = sentence, _fix_sentence(sentence, original, corrected)
+            cards.append({"id": f"err:{cat}:{_sha(normalize(original) + '→' + normalize(corrected))}",
+                          "kind": "error", "category": cat, "category_ru": CATEGORY_RU.get(cat, cat),
+                          "front_ru": f"Фраза из твоего разговора. Как сказать правильно? Тема: {CATEGORY_RU.get(cat, cat)}.",
+                          "prompt": prompt, "answer": answer, "accept": list(dict.fromkeys([answer, corrected])),
+                          "explain_ru": last.get("explanation") or "", "times": len(seen),
+                          "intro": min(_parse_day(e["created_at"]) for e in seen)})
+    return cards
+
+
+def active(cards: Iterable[dict], states: Dict[str, dict]) -> List[dict]:
+    """Cards the learner has not removed («Это не ошибка»)."""
+    return [c for c in cards if not (states.get(c["id"]) or {}).get("suspended")]
+
+
 def due_day(card: dict, state: Optional[dict]) -> date:
     if state and state.get("due"):
         return date.fromisoformat(state["due"])
@@ -110,18 +184,18 @@ def schedule(state: Optional[dict], grade: str, today: date) -> dict:
 def queue(cards: Iterable[dict], states: Dict[str, dict], today: date) -> List[dict]:
     """Due cards: most overdue first; within a day, the learner's own slips before chunks;
     cards marked «again» today come last (relearn at the end of the session)."""
-    due = [c for c in cards if due_day(c, states.get(c["id"])) <= today]
+    due = [c for c in active(cards, states) if due_day(c, states.get(c["id"])) <= today]
 
     def key(c):
         st = states.get(c["id"]) or {}
         again_today = st.get("last") == today.isoformat() and st.get("last_grade") == "again"
-        return (again_today, due_day(c, st), c["kind"] != "exercise", c["id"])
+        return (again_today, due_day(c, st), c["kind"] == "chunk", c["id"])
     return sorted(due, key=key)
 
 
 def public(card: dict) -> dict:
     """What the client shows before the attempt: the front only (the answer comes with the check)."""
-    out = {k: card[k] for k in ("id", "kind", "unit", "level", "front_ru") if k in card}
+    out = {k: card[k] for k in ("id", "kind", "unit", "level", "front_ru", "category_ru") if k in card}
     if card.get("prompt"):
         out["prompt"] = card["prompt"]
     return out
@@ -194,8 +268,9 @@ def minutes_for_reviews(n: int) -> int:
 
 def summary(cards: List[dict], states: Dict[str, dict], today: date, reviewed_today: int = 0) -> dict:
     """`reviewed_today` = reviews logged today (settings.srs_log), counted toward the daily goal."""
+    cards = active(cards, states)
     q = queue(cards, states, today)
-    out = {"deck": len(cards), "due": len(q), "warmup": min(WARMUP_SIZE, len(q)),
+    out = {"deck": len(cards), "due": len(q), "errors": sum(c["kind"] == "error" for c in cards), "warmup": min(WARMUP_SIZE, len(q)),
             "warmup_minutes": max(1, round(min(WARMUP_SIZE, len(q)) * SECONDS_PER_CARD / 60)) if q else 0,
             "reviewed_today": reviewed_today, "minutes_today": minutes_for_reviews(reviewed_today),
             "next_due": min((due_day(c, states.get(c["id"])) for c in cards), default=None)}

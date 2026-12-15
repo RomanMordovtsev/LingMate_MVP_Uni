@@ -1335,7 +1335,7 @@ function renderLessonToday(f, titles) {
   if (mem) box.appendChild(el('div', mem, 'tutor-memory'));
   const rv = f.review || {};
   if (rv.due > 0) {
-    const w = el('div', 'Разминка: ' + rv.warmup + ' ' + cardsWord(rv.warmup) + ' (~' + rv.warmup_minutes + ' мин) — повторим фразы и задания из прошлых уроков'
+    const w = el('div', 'Разминка: ' + rv.warmup + ' ' + cardsWord(rv.warmup) + ' (~' + rv.warmup_minutes + ' мин) — повторим фразы и задания из прошлых уроков' + (rv.errors ? ' и твои частые ошибки' : '')
       + (rv.due > rv.warmup ? ' (к повторению всего ' + rv.due + ')' : '') + '.');
     box.appendChild(w);
     const rb = el('button', 'Разминка', f.today.length ? 'ghost' : 'primary');
@@ -1491,8 +1491,8 @@ function renderReview() {
   inp.style.display = ''; inp.disabled = false;
   inp.placeholder = SpeechRec ? 'Напиши по-испански или нажми «Сказать»' : 'Напиши по-испански';
   document.getElementById('reviewCounter').textContent = 'Карточка ' + (REVIEW.i + 1) + ' из ' + REVIEW.cards.length
-    + (c.kind === 'exercise' ? ' · из твоих упражнений' : ' · фраза урока');
-  document.getElementById('reviewFront').textContent = c.kind === 'exercise' ? c.front_ru : 'Как сказать: «' + c.front_ru + '»';
+    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений' }[c.kind] || ' · фраза урока');
+  document.getElementById('reviewFront').textContent = c.kind === 'chunk' ? 'Как сказать: «' + c.front_ru + '»' : c.front_ru;
   document.getElementById('reviewPrompt').textContent = c.prompt || '';
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitReview(inp.value, 'typed'); } };
   acts.appendChild(reviewButton('Проверить', 'on', () => submitReview(inp.value, 'typed')));
@@ -1544,7 +1544,25 @@ async function submitReview(response, mode) {
   if (r.grade === 'again') fb.appendChild(el('div', 'Карточка вернётся в конце разминки.', 'muted'));
   const acts = document.getElementById('reviewActions');
   acts.innerHTML = '';
+  if (c.kind === 'error' && r.result !== 'correct') acts.appendChild(reviewButton('Это не ошибка — убрать карточку', 'ghost', () => suspendReview(c)));
   if (r.result === 'wrong' && mode === 'spoken') acts.appendChild(reviewButton('🎤 Ещё раз', 'ghost', listenReview));
+  const next = reviewButton('Дальше', 'on', () => { REVIEW.i += 1; renderReview(); });
+  acts.appendChild(next);
+  next.focus();
+}
+
+async function suspendReview(c) {
+  let r;
+  try { r = await api('/api/srs/' + encodeURIComponent(document.getElementById('userId').value) + '/suspend', 'POST',
+    reviewBody({ card_id: c.id })); }
+  catch (err) { console.error(err); return; }
+  REVIEW.due = r.due;
+  REVIEW.cards = REVIEW.cards.filter((x, j) => j <= REVIEW.i || x.id !== c.id);
+  const fb = document.getElementById('reviewFeedback');
+  fb.innerHTML = '';
+  fb.appendChild(el('div', 'Убрал карточку. Спасибо, что поправил(а) меня — исправления делает модель, она тоже ошибается.', 'muted'));
+  const acts = document.getElementById('reviewActions');
+  acts.innerHTML = '';
   const next = reviewButton('Дальше', 'on', () => { REVIEW.i += 1; renderReview(); });
   acts.appendChild(next);
   next.focus();
