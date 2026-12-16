@@ -27,7 +27,9 @@ from typing import Dict, Iterable, List, Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from core import pretask
 from core.curriculum import CURRICULUM_DIR, Unit
+from core.mastery import CATEGORY_RU
 from core.pedagogy.l1_maps import fold
 
 SCENARIO_PREFIX = "unit:"
@@ -118,17 +120,27 @@ def roleplay_for(language: str, unit_id: str) -> Optional[RoleplaySet]:
     return load_set(language, unit) if unit else None
 
 
-def focus_tip(unit: Unit, error_entries: Iterable[dict] = ()) -> dict:
-    """One pre-task form tip: the grammar point whose error categories the learner has logged most
-    (morphosyntax §5); without a matching history, the unit's first grammar point."""
-    counts = Counter(e.get("error_category") for e in error_entries if e.get("error_category"))
-    best, best_n = unit.grammar[0], 0
+def focus_tip(unit: Unit, error_entries: Iterable[dict] = (), now: Optional[datetime] = None) -> dict:
+    """One pre-task form tip (morphosyntax §5, roadmap 3.3): the grammar point whose error categories
+    weigh most in the learner's own log (`core.pretask`: free production > drill slips, recent > old,
+    persistent first, this target language only), with one of their sentences as the example;
+    without a relevant history, the unit's first grammar point."""
+    cats = [c for g in unit.grammar for c in g.error_categories]
+    scored = pretask.score_categories(pretask.relevant_entries(error_entries, unit.language), now=now,
+                                      categories=cats)
+    best, best_score = unit.grammar[0], 0.0
     for g in unit.grammar:
-        n = sum(counts.get(c, 0) for c in g.error_categories)
-        if n > best_n:
-            best, best_n = g, n
-    return {"grammar": best.id, "label_ru": best.label_ru, "tip_ru": best.tip_ru,
-            "from_errors": best_n > 0}
+        s = sum(scored[c]["score"] for c in set(g.error_categories) if c in scored)
+        if s > best_score:
+            best, best_score = g, s
+    tip = {"grammar": best.id, "label_ru": best.label_ru, "tip_ru": best.tip_ru,
+           "from_errors": best_score >= pretask.MIN_SCORE}
+    if tip["from_errors"]:
+        top = max((scored[c] for c in best.error_categories if c in scored), key=lambda c: c["score"])
+        tip.update({"category": top["category"], "category_ru": CATEGORY_RU.get(top["category"], top["category"]),
+                    "persistent": top["persistent"], "example": top["example"],
+                    "reason_ru": pretask.reason_ru(top)})
+    return tip
 
 
 def city_for(rp: RoleplaySet, settings: Optional[dict]) -> str:
@@ -139,6 +151,7 @@ def build_lesson(rp: RoleplaySet, unit: Unit, settings: Optional[dict] = None,
                  error_entries: Iterable[dict] = ()) -> dict:
     """Lesson dict in the SCENARIOS shape (+ unit fields) for the existing lesson turn."""
     city = city_for(rp, settings)
+    tip = focus_tip(unit, error_entries)
     chunk_ru = {c.es: c.ru for c in unit.chunks}
     register = {"tu": "Use tú with the learner.", "usted": "Use usted with the learner (and expect usted).",
                 "mixed": "Start with usted; switch to tú only if the learner does."}[rp.address]
@@ -158,8 +171,9 @@ def build_lesson(rp: RoleplaySet, unit: Unit, settings: Optional[dict] = None,
             f"Task outcome (set should_finish only when it is reached or the learner closes): {rp.outcome} "
             f"Facts only you know — reveal them only when the learner asks: {' '.join(rp.bot_knows)} "
             f"Give the learner natural chances to use: {', '.join(t.label for t in rp.targets)}. "
-            "Do not hand them the forms; if they avoid a form, ask a question that needs it."),
-        "form_tip": focus_tip(unit, error_entries),
+            "Do not hand them the forms; if they avoid a form, ask a question that needs it."
+            + pretask.focus_note(tip)),
+        "form_tip": tip,
         "targets": [{"id": t.id, "label": t.label, "grammar": t.grammar} for t in rp.targets],
         "targets_used": [],
         "turns": 0,

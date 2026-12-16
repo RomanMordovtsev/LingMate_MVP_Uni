@@ -18,7 +18,7 @@ from core.curriculum import curriculum, get_unit, next_units
 from core import placement as placement_test
 from core import practice
 from core import lesson_input
-from core import roleplay
+from core import pretask, roleplay
 from core import lesson_flow
 from core import srs
 from core import mastery
@@ -198,7 +198,11 @@ def lesson_start(req: LessonStartRequest):
     if req.scenario_id not in SCENARIOS:
         raise HTTPException(status_code=404, detail="Scenario not found")
 
-    lesson = SCENARIOS[req.scenario_id]
+    lesson = dict(SCENARIOS[req.scenario_id])
+    # Pre-task focus on form from the learner's own errors (roadmap 3.3, morphosyntax §5).
+    tip = pretask.scenario_tip(store.get_errors(req.user_id), lesson.get("target_language"))
+    lesson["form_tip"] = tip
+    lesson["teacher_notes"] = lesson.get("teacher_notes", "") + pretask.focus_note(tip)
     store.save_active_lesson(req.user_id, {"scenario_id": req.scenario_id, **lesson})
 
     intro = {
@@ -206,7 +210,8 @@ def lesson_start(req: LessonStartRequest):
         "goal": lesson["goal"],
         "situation": lesson["situation"],
         "example_dialogue": lesson["example_dialogue"],
-        "key_phrases": lesson["key_phrases"]
+        "key_phrases": lesson["key_phrases"],
+        "form_tip": tip,
     }
     return intro
 

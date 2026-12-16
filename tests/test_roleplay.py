@@ -62,9 +62,22 @@ def test_targets_match_whole_words_ignoring_accents_case_punctuation():
 def test_focus_tip_follows_the_learners_errors():
     unit = get_unit("es", "es-a2-en-el-bar")
     assert focus_tip(unit)["grammar"] == "poner_pedir" and focus_tip(unit)["from_errors"] is False
-    errs = [{"error_category": "register"}] * 3 + [{"error_category": "lexical"}]
+    from datetime import datetime
+    now = datetime.now().isoformat(timespec="seconds")
+    errs = [{"error_category": "register", "created_at": now, "target_language": "es-ES",
+             "original": "Quiero una Coca-Cola", "corrected": "¿Me pones una Coca-Cola?"}] * 3 \
+        + [{"error_category": "lexical", "created_at": now}]
     tip = focus_tip(unit, errs)
     assert tip["grammar"] == "tu_usted_servicio" and tip["from_errors"] is True and tip["tip_ru"]
+    assert tip["category"] == "register" and tip["example"]["corrected"] == "¿Me pones una Coca-Cola?"
+    assert "3 раза" in tip["reason_ru"]
+    # errors made while learning another language do not pick the tip
+    other = [{**e, "target_language": "it"} for e in errs]
+    assert focus_tip(unit, other)["from_errors"] is False
+    # and the model is told to prompt self-repair on that category
+    lesson = build_lesson(roleplay_for("es", unit.id), unit, {}, errs)
+    assert "prompt them to fix it themselves" in lesson["teacher_notes"]
+    assert "prompt them to fix it" not in build_lesson(roleplay_for("es", unit.id), unit, {})["teacher_notes"]
 
 
 def test_build_lesson_uses_the_learners_city_and_hides_the_gap():
