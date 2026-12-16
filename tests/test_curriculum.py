@@ -307,3 +307,27 @@ def test_c1_slice8_renting_unit():
                                 {"native_language": "ru", "target_language": "es",
                                  "languages": [{"code": "ru", "level": "L1"}]}), ensure_ascii=False)
     assert "più" not in ru_only
+
+
+def test_c1_slice9_secretariat_unit():
+    """C.1 slice 9: «En la secretaría» (roadmap 4.3 seed university secretariat; Notion-linked 05.12
+    classes, 31.10 bus request): B1 right after buenos-deseos (same que + subjuntivo mechanism),
+    before aunque; every grammar point diagnosable in placement; rule cards by repertoire."""
+    from core.lesson_input import input_for, public
+    from core.placement import bank
+    unit = next(u for u in UNITS if u.id == "es-b1-secretaria")
+    assert unit.level == "B1" and unit.prerequisites == ["es-a2-tramites", "es-b1-buenos-deseos"]
+    assert {g.id for g in unit.grammar} == {"podria_cortesia", "necesito_que", "plazos"}
+    ids = [u.id for u in UNITS]
+    assert ids.index("es-b1-buenos-deseos") < ids.index("es-b1-secretaria") < ids.index("es-b1-aunque")
+    assert ids[-1] == "es-b1-aunque"
+    b1 = {i.grammar for i in bank("es").items if i.level == "B1"}
+    assert {"podria_cortesia", "necesito_que", "plazos"} <= b1
+    full = {"native_language": "ru", "target_language": "es",
+            "languages": [{"code": "ru", "level": "L1"}, {"code": "en", "level": "C1"}, {"code": "it", "level": "A1"}]}
+    text = json.dumps(public(input_for("es", unit.id), unit, full), ensure_ascii=False)
+    assert "a través de" in text and "need you to" in text and "Potrebbe" in text
+    ru_only = json.dumps(public(input_for("es", unit.id), unit,
+                                {"native_language": "ru", "target_language": "es",
+                                 "languages": [{"code": "ru", "level": "L1"}]}), ensure_ascii=False)
+    assert "Potrebbe" not in ru_only and "need you to" not in ru_only

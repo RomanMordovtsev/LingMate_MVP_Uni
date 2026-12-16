@@ -198,3 +198,29 @@ def test_renting_unit_rules_need_evidence():
     # «tengo hambre» is not a missing que
     r = verify_transfer(_corr("Tengo hambre mucho.", "Tengo mucha hambre.", "lexical", "ru"), ROMAN)
     assert (r["transfer_check"] or {}).get("rule_id") != "ru_es.nado"
+
+
+def test_secretariat_unit_rules_need_evidence():
+    """Unit es-b1-secretaria: RU «дайте / хочу» → ¿podría?, «чтобы подписали» (past) → subjuntivo,
+    «через» + time → dentro de; EN need you to, by Friday; IT fra + time. Right Spanish is never
+    confirmed as transfer."""
+    r = verify_transfer(_corr("Quiero un certificado de matrícula.", "¿Me podría dar un certificado de matrícula?",
+                              "register", "ru"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.dayte"
+    r = verify_transfer(_corr("Necesito que me firmó este papel.", "Necesito que me firme este papel.", "mood", "ru"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "ru_es.chtoby_past"
+    r = verify_transfer(_corr("Estará listo a través de tres días.", "Estará listo dentro de tres días.",
+                              "preposition", "ru"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "ru_es.cherez"
+    r = verify_transfer(_corr("Necesito usted firmar.", "Necesito que usted firme.", "mood", "en"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "en_es.need_you_to"
+    r = verify_transfer(_corr("Estará listo por el viernes.", "Estará listo para el viernes.", "preposition", "en"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "en_es.by_date"
+    r = verify_transfer(_corr("Vendrá entre dos días.", "Vendrá dentro de dos días.", "preposition", "it"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "it_es.fra"
+    # «entre el lunes y el viernes» is right Spanish: no Italian rule for it
+    r = verify_transfer(_corr("Abre entre el lunes y viernes.", "Abre entre el lunes y el viernes.", "article", "it"), ROMAN)
+    assert (r["transfer_check"] or {}).get("rule_id") != "it_es.fra"
+    # a subjunctive the learner already used is not «чтобы + past»
+    r = verify_transfer(_corr("Necesito que me firme este papel.", "Necesito que me firme el papel.", "mood", "ru"), ROMAN)
+    assert (r["transfer_check"] or {}).get("rule_id") != "ru_es.chtoby_past"
