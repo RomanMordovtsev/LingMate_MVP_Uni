@@ -215,6 +215,7 @@
     .practice-feedback { margin-top: 8px; line-height: 1.5; }
     .practice-ok { color: #067647; font-weight: 600; }
     .rp-tip { margin-top: 8px; padding: 8px; border-radius: 10px; background: #fff8e1; }
+    .rp-tip-ex { margin-top: 4px; }
     .rp-label { margin-top: 8px; font-weight: 600; }
     .rp-targets .chip { display: inline-block; margin: 2px 6px 2px 0; }
     .rp-targets .rp-on { background: #d1fadf; }
@@ -1138,6 +1139,7 @@ async function startLesson() {
       `).join('')}
     </ul>
   `;
+  if (data.form_tip) intro.insertBefore(formTipBox(data.form_tip), intro.children[4] || null);  // after goal + situation
 }
 
 async function sendLesson() {
@@ -1709,6 +1711,22 @@ function el(tag, text, cls) {
   return d;
 }
 
+// Pre-task focus on form (roadmap 3.3): one tip, chosen from the learner's own errors when there are
+// any, with one of their sentences as the example (morphosyntax §5).
+function formTipBox(tip) {
+  const box = el('div', null, 'rp-tip');
+  box.appendChild(el('b', 'Перед началом: ' + tip.label_ru));
+  if (tip.tip_ru) box.appendChild(el('div', tip.tip_ru));
+  if (tip.example) {
+    const ex = el('div', null, 'rp-tip-ex');
+    ex.appendChild(document.createTextNode((tip.example.source === 'practice' ? 'Из упражнений' : 'Из твоих сообщений') + ': «' + tip.example.original + '» → '));
+    ex.appendChild(el('b', '«' + tip.example.corrected + '»'));
+    box.appendChild(ex);
+  }
+  if (tip.from_errors) box.appendChild(el('div', tip.reason_ru || 'Выбрано по твоим ошибкам.', 'muted'));
+  return box;
+}
+
 async function startUnitRoleplay(unitId) {
   const user = document.getElementById('userId').value;
   let data;
@@ -1724,11 +1742,7 @@ async function startUnitRoleplay(unitId) {
   intro.appendChild(el('div', data.learner_role_ru));
   const goal = el('div'); goal.appendChild(el('b', 'Задача: ')); goal.appendChild(document.createTextNode(data.goal)); intro.appendChild(goal);
   intro.appendChild(el('div', data.situation, 'muted'));
-  const tip = el('div', null, 'rp-tip');
-  tip.appendChild(el('b', 'Перед началом: ' + data.form_tip.label_ru));
-  tip.appendChild(el('div', data.form_tip.tip_ru));
-  if (data.form_tip.from_errors) tip.appendChild(el('div', 'Выбрано по твоим ошибкам — на это стоит обратить внимание.', 'muted'));
-  intro.appendChild(tip);
+  intro.appendChild(formTipBox(data.form_tip));
   intro.appendChild(el('div', uiLabel('key_phrases') + ':', 'rp-label'));
   const ul = el('ul');
   data.key_phrases.forEach(k => { const li = el('li'); li.appendChild(el('b', k.phrase)); li.appendChild(document.createTextNode(' — ' + k.meaning)); ul.appendChild(li); });
