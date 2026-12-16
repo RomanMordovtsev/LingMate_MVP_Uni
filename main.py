@@ -482,7 +482,7 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
                               extra_minutes_today=srs.minutes_for_reviews(reviews))
     unit = get_unit(language, result["unit"]) if result["unit"] else None
     result["unit_title"] = unit.title_ru if unit else None
-    cards = _srs_cards(language, settings, tz_offset)
+    cards = _srs_cards(language, settings, tz_offset, user_id)
     result["review"] = srs.summary(cards, _srs_states(settings, language), today, reviews)
     # C.4: mastery on evidence (not steps) + one earlier unit for spiral review.
     result["mastery"] = _mastery_overview(user_id, settings, language, units)
@@ -507,9 +507,13 @@ def _local_today(tz_offset: int):
     return tz_offset, (datetime.now(timezone.utc) - timedelta(minutes=tz_offset)).date()
 
 
-def _srs_cards(language: str, settings: dict, tz_offset: int) -> list:
-    return [c for u in curriculum(language)
-            for c in srs.unit_cards(u, practice.practice_for(language, u.id), settings, tz_offset)]
+def _srs_cards(language: str, settings: dict, tz_offset: int, user_id: str | None = None) -> list:
+    """Lesson cards (chunks, missed exercises) + the learner's own persistent errors (3.1 slice 2)."""
+    cards = [c for u in curriculum(language)
+             for c in srs.unit_cards(u, practice.practice_for(language, u.id), settings, tz_offset)]
+    if user_id:
+        cards += srs.error_cards(store.get_errors(user_id), language)
+    return cards
 
 
 def _srs_states(settings: dict, language: str) -> dict:
@@ -534,7 +538,7 @@ def srs_queue(user_id: str, language: str = "es", tz_offset: int = 0, limit: int
     the warm-up size; the learner can ask for more (no cap, Roman 2026-12-01)."""
     tz_offset, today = _local_today(tz_offset)
     settings = store.get_settings(user_id) or {}
-    cards, states = _srs_cards(language, settings, tz_offset), _srs_states(settings, language)
+    cards, states = _srs_cards(language, settings, tz_offset, user_id), _srs_states(settings, language)
     q = srs.queue(cards, states, today)
     return {"language": language, **srs.summary(cards, states, today, _reviews_today(settings, language, today)),
             "cards": [srs.public(c) for c in q[:max(1, min(limit, 50))]]}
@@ -543,7 +547,7 @@ def srs_queue(user_id: str, language: str = "es", tz_offset: int = 0, limit: int
 def _srs_card(user_id: str, req: SrsReviewRequest):
     tz_offset, today = _local_today(req.tz_offset)
     settings = store.get_settings(user_id) or {}
-    card = next((c for c in _srs_cards(req.language, settings, tz_offset) if c["id"] == req.card_id), None)
+    card = next((c for c in _srs_cards(req.language, settings, tz_offset, user_id) if c["id"] == req.card_id), None)
     if card is None:
         raise HTTPException(status_code=404, detail="Card not in the learner's deck")
     return settings, card, today, tz_offset
@@ -555,16 +559,47 @@ def srs_review(user_id: str, req: SrsReviewRequest):
     → next due day in settings["srs"][language]; the review counts toward today's goal."""
     settings, card, today, tz_offset = _srs_card(user_id, req)
     mode = req.mode if req.mode in ("typed", "spoken") else "typed"
-    res = srs.check(card, req.response, mode, _learner_level(settings, req.language))
     states = settings.setdefault("srs", {}).setdefault(req.language, {})
+    card = srs.with_state(card, states.get(card["id"]))
+    res = srs.check(card, req.response, mode, _learner_level(settings, req.language))
+    if srs.needs_judge(card, res):
+        # The stored correction is one right version, not the only one (Roman 2026-12-15, option b).
+        res = srs.judged(res, llm.judge_alternative(
+            wrong=card["prompt"], corrected=card["answer"], response=res["response"], category=card["category"],
+            explanation=card.get("explain_ru", ""), target_language=settings.get("target_language") or req.language))
+        if res["result"] == "alternative":
+            st = states.setdefault(card["id"], {})
+            st["accepted"] = list(dict.fromkeys((st.get("accepted") or []) + [res["response"]]))[-5:]
+    if res["grade"] is None:      # unverified: no model to judge a different version → no grade
+        settings.setdefault("user_id", user_id)
+        store.save_settings(user_id, settings)
+        cards = _srs_cards(req.language, settings, tz_offset, user_id)
+        return {"card_id": card["id"], **res, "state": states.get(card["id"]),
+                **srs.summary(cards, states, today, _reviews_today(settings, req.language, today))}
     states[card["id"]] = srs.schedule(states.get(card["id"]), res["grade"], today)
     log = settings.setdefault("srs_log", {}).setdefault(req.language, {})
     log[today.isoformat()] = int(log.get(today.isoformat(), 0)) + 1
     settings.setdefault("user_id", user_id)
     store.save_settings(user_id, settings)
-    cards = _srs_cards(req.language, settings, tz_offset)
+    cards = _srs_cards(req.language, settings, tz_offset, user_id)
     return {"card_id": card["id"], **res, "state": states[card["id"]],
             **srs.summary(cards, states, today, log[today.isoformat()])}
+
+
+@app.post("/api/srs/{user_id}/suspend")
+def srs_suspend(user_id: str, req: SrsReviewRequest):
+    """«Это не ошибка»: remove a card made from the learner's own error (the correction came from an
+    LLM and can be wrong). Only `error` cards; the state keeps `suspended`, nothing is deleted."""
+    settings, card, today, tz_offset = _srs_card(user_id, req)
+    if card["kind"] != "error":
+        raise HTTPException(status_code=400, detail="Only cards from the learner's own errors can be removed")
+    states = settings.setdefault("srs", {}).setdefault(req.language, {})
+    states[card["id"]] = {**(states.get(card["id"]) or {}), "suspended": today.isoformat()}
+    settings.setdefault("user_id", user_id)
+    store.save_settings(user_id, settings)
+    cards = _srs_cards(req.language, settings, tz_offset, user_id)
+    return {"card_id": card["id"], "suspended": True,
+            **srs.summary(cards, states, today, _reviews_today(settings, req.language, today))}
 
 
 def _placement_bank(language: str):

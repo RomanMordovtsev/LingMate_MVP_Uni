@@ -175,3 +175,146 @@ def test_api_empty_deck(client):
     q = c.get("/api/srs/nobody?language=es").json()
     assert (q["deck"], q["due"], q["cards"]) == (0, 0, [])
     assert c.get("/api/lesson-flow/nobody?language=es").json()["review"]["due"] == 0
+
+
+# --- 3.1 slice 2: cards from the learner's own persistent errors (sla §5) -------------------
+NOW = __import__("datetime").datetime(2026, 12, 15, 21, 0)
+
+
+def _err(day, original, corrected, cat="ser_estar", message=None, mode="free_talk", lang="es", expl="Состояние → estar."):
+    return {"error_category": cat, "original": original, "corrected": corrected, "message": message or original,
+            "mode": mode, "explanation": expl, "target_language": lang,
+            "created_at": f"2026-12-{day:02d}T10:00:00"}
+
+
+def test_no_error_cards_without_a_persistent_category():
+    entries = [_err(14, "soy cansado", "estoy cansado"), _err(15, "es lejos", "está lejos")]
+    assert srs.error_cards(entries, "es", now=NOW) == []
+
+
+def test_persistent_category_gives_sentence_cards_recurrent_first_and_capped():
+    entries = [_err(1, "soy cansado", "estoy cansado", message="Hoy soy cansado. Voy a dormir."),
+               _err(5, "es lejos", "está lejos"),
+               _err(9, "soy cansado", "estoy cansado", message="Uf, soy cansado"),
+               _err(12, "es en Vitoria", "está en Vitoria", message="Mi piso es en Vitoria"),
+               _err(14, "es abierto", "está abierto"),
+               _err(14, "Tengo pagar", "Tengo que pagar", cat="lexical"),
+               _err(13, "soy enfermo", "estoy enfermo", mode="practice")]
+    cards = srs.error_cards(entries, "es", now=NOW)
+    assert len(cards) == srs.ERROR_CARDS_PER_CATEGORY and {c["category"] for c in cards} == {"ser_estar"}
+    first = cards[0]                                      # same form on 2 days → first
+    assert (first["prompt"], first["answer"]) == ("Uf, soy cansado", "Uf, estoy cansado")
+    assert first["kind"] == "error" and first["times"] == 2 and first["intro"] == date(2026, 12, 1)
+    assert "estoy cansado" in first["accept"] and first["explain_ru"]
+    assert [c["answer"] for c in cards[1:]] == ["está abierto", "Mi piso está en Vitoria"]  # then the most recent
+    assert all("enfermo" not in c["prompt"] for c in cards)  # drill slips never make error cards
+    assert len({c["id"] for c in cards}) == len(cards)
+    assert srs.error_cards(entries, "it", now=NOW) == []     # per target language
+
+
+def test_error_card_check_and_queue_order():
+    entries = [_err(1, "soy cansado", "estoy cansado"), _err(5, "soy cansado", "estoy cansado"),
+               _err(9, "soy cansado", "estoy cansado")]
+    card = srs.error_cards(entries, "es", now=NOW)[0]
+    assert srs.check(card, "Estoy cansado.")["grade"] == "good"
+    r = srs.check(card, "soy cansado")
+    assert r["grade"] == "again" and r["diff"] and r["explain_ru"] == "Состояние → estar." and r["stage"] == "now"
+    chunk = {"id": "chunk:x", "kind": "chunk", "intro": date(2026, 12, 1), "answer": "x"}
+    assert [c["kind"] for c in srs.queue([chunk, card], {}, date(2026, 12, 15))] == ["error", "chunk"]
+    assert srs.public(card)["prompt"] == "soy cansado" and "answer" not in srs.public(card)
+    # «Это не ошибка»: a suspended card leaves the queue and the deck
+    states = {card["id"]: {"suspended": "2026-12-15"}}
+    assert srs.queue([chunk, card], states, date(2026, 12, 15)) == [chunk]
+    assert srs.summary([chunk, card], states, date(2026, 12, 15))["deck"] == 1
+
+
+def test_long_message_keeps_only_the_fragment():
+    long = "Ayer fui al centro con mis amigos de la universidad y después de cenar soy cansado y me fui a casa muy tarde"
+    entries = [_err(d, "soy cansado", "estoy cansado", message=long) for d in (1, 5, 9)]
+    card = srs.error_cards(entries, "es", now=NOW)[0]
+    assert (card["prompt"], card["answer"]) == ("soy cansado", "estoy cansado")
+
+
+def test_api_error_cards_review_and_suspend(client):
+    c, main = client
+    main.store.save_settings("u2", {"user_id": "u2", "target_language": "es"})
+    for d in (1, 5, 9):
+        main.store.add_error("u2", _err(d, "es lejos", "está lejos", message="La estación es lejos"),
+                             created_at=f"2026-12-{d:02d}T10:00:00")
+    q = c.get("/api/srs/u2?language=es").json()
+    assert q["errors"] == 1 and q["due"] == 1
+    card = q["cards"][0]
+    assert card["kind"] == "error" and card["prompt"] == "La estación es lejos" and "answer" not in card
+    r = c.post("/api/srs/u2/review", json={"card_id": card["id"], "response": "La estación está lejos"}).json()
+    assert r["grade"] == "good" and r["due"] == 0
+    s = c.post("/api/srs/u2/suspend", json={"card_id": card["id"]}).json()
+    assert s["suspended"] and s["deck"] == 0 and s["errors"] == 0
+    stored = main.store.get_settings("u2")["srs"]["es"][card["id"]]
+    assert stored["suspended"] and stored["reps"] == 1                     # review history kept
+    assert c.get("/api/lesson-flow/u2?language=es").json()["review"]["deck"] == 0
+    # lesson cards cannot be removed this way
+    main.store.save_settings("u2", {**main.store.get_settings("u2"), "input": {UNIT.id: {"at": "2026-11-01T10:00:00+00:00"}}})
+    chunk = c.get("/api/srs/u2?language=es").json()["cards"][0]
+    assert c.post("/api/srs/u2/suspend", json={"card_id": chunk["id"]}).status_code == 400
+
+
+class _Judge:
+    """Fake LLM provider for the alternative-answer judge (no network)."""
+    name = "fake"
+
+    def __init__(self, acceptable):
+        self.acceptable, self.calls = acceptable, []
+
+    def is_configured(self):
+        return True
+
+    def generate_json(self, system_prompt, user_prompt):
+        self.calls.append(user_prompt)
+        return {"acceptable": self.acceptable, "reason_ru": "fila — тоже «очередь»." if self.acceptable else "Так не говорят."}
+
+
+def _seed_cola(main):
+    main.store.save_settings("u3", {"user_id": "u3", "target_language": "es"})
+    for d in (1, 5, 9):
+        main.store.add_error("u3", _err(d, "línea", "cola", cat="lexical", message="La línea es muy larga hoy",
+                                        expl="Очередь — la cola."), created_at=f"2026-12-{d:02d}T10:00:00")
+
+
+def test_api_other_right_variant_is_judged_and_remembered(client):
+    """Roman 2026-12-15 (option b): a different right fix is not an error."""
+    from core.llm_service import LLMService
+    c, main = client
+    _seed_cola(main)
+    judge = _Judge(True)
+    main.llm = LLMService(provider=judge)
+    card = c.get("/api/srs/u3?language=es").json()["cards"][0]
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "La fila es muy larga hoy"}).json()
+    assert (r["result"], r["grade"]) == ("alternative", "good") and r["reason_ru"] and not r.get("diff")
+    assert "La línea es muy larga hoy" in judge.calls[0] and "La fila es muy larga hoy" in judge.calls[0]
+    st = main.store.get_settings("u3")["srs"]["es"][card["id"]]
+    assert st["accepted"] == ["La fila es muy larga hoy"] and st["reps"] == 1
+    # next time the same variant is right without a model call
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "la fila es muy larga hoy"}).json()
+    assert r["result"] == "correct" and len(judge.calls) == 1
+    # the stored correction itself never needs the model
+    c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "La cola es muy larga hoy"})
+    assert len(judge.calls) == 1
+
+
+def test_api_wrong_variant_stays_wrong_and_no_model_means_no_grade(client):
+    from core.llm_service import LLMService
+    c, main = client
+    _seed_cola(main)
+    main.llm = LLMService(provider=_Judge(False))
+    card = c.get("/api/srs/u3?language=es").json()["cards"][0]
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "La línea es muy larga hoy"}).json()
+    assert (r["result"], r["grade"]) == ("wrong", "again") and r["reason_ru"] and r["diff"]
+    _seed_cola(main)                                    # fresh state
+    main.llm = LLMService(provider=_Judge(None))         # model answers without a verdict → like no model
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": "La fila es muy larga hoy"}).json()
+    assert (r["result"], r["grade"]) == ("unverified", None) and r["due"] == 1
+    assert r["reviewed_today"] == 0 and card["id"] not in (main.store.get_settings("u3").get("srs") or {}).get("es", {})
+    # empty answer («не помню») never calls the model
+    judge = _Judge(True); main.llm = LLMService(provider=judge)
+    r = c.post("/api/srs/u3/review", json={"card_id": card["id"], "response": ""}).json()
+    assert r["grade"] == "again" and judge.calls == []

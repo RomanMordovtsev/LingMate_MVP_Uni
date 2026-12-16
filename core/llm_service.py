@@ -284,6 +284,29 @@ class LLMService:
             return result
         return self._finish(result, used_name, settings, message)
 
+    def judge_alternative(self, *, wrong: str, corrected: str, response: str, category: str,
+                          explanation: str = "", target_language: str = "es-ES") -> Optional[Dict[str, Any]]:
+        """Warm-up error cards (3.1 slice 2, Roman 2026-12-15, option b): the learner fixed their own
+        sentence differently from the stored correction. Ask the model whether the learner's version is
+        also right. None = no model reachable (the caller must not grade it as wrong).
+        Returns {"acceptable": bool, "reason_ru": str}. Short prompt, one call per new variant."""
+        if not self.is_configured():
+            return None
+        system_prompt = (
+            "You check a language learner's self-correction. Target language: " + target_language + ".\n"
+            "The learner once wrote WRONG; a tutor corrected it to CORRECTED (error category: " + category + ").\n"
+            "Now the learner wrote RESPONSE instead. Decide if RESPONSE is also an acceptable version: "
+            "grammatical, natural for a native speaker of " + target_language + ", the error is fixed, and the "
+            "meaning is the same as CORRECTED. Other right words or word orders are acceptable; varieties of the "
+            "language are acceptable. Accents and spelling count. Be strict: if unsure, it is not acceptable.\n"
+            'Answer JSON only: {"acceptable": true|false, "reason_ru": "<one short sentence in Russian>"}')
+        user_prompt = json.dumps({"WRONG": wrong, "CORRECTED": corrected, "RESPONSE": response,
+                                  "tutor_explanation": explanation}, ensure_ascii=False)
+        result, _ = self._try_chain(system_prompt, user_prompt)
+        if not isinstance(result, dict) or not isinstance(result.get("acceptable"), bool):
+            return None
+        return {"acceptable": result["acceptable"], "reason_ru": str(result.get("reason_ru") or "")[:300]}
+
     def lesson_turn(
         self,
         *,
