@@ -331,3 +331,26 @@ def test_c1_slice9_secretariat_unit():
                                 {"native_language": "ru", "target_language": "es",
                                  "languages": [{"code": "ru", "level": "L1"}]}), ensure_ascii=False)
     assert "Potrebbe" not in ru_only and "need you to" not in ru_only
+
+
+def test_c1_slice10_phone_shop_unit():
+    """C.1 slice 10: «En la tienda de móviles» (roadmap 4.3 seed phone / SIM shop): last A2 unit,
+    before the B1 units; every grammar point diagnosable in placement; rule cards by repertoire."""
+    from core.lesson_input import input_for, public
+    from core.placement import bank
+    unit = next(u for u in UNITS if u.id == "es-a2-tienda-movil")
+    assert unit.level == "A2" and unit.prerequisites == ["es-a2-tramites", "es-a2-centro-de-salud"]
+    assert {g.id for g in unit.grammar} == {"funcionar", "se_impersonal", "precio_al_mes"}
+    ids = [u.id for u in UNITS]
+    assert ids.index("es-a2-busco-piso") < ids.index("es-a2-tienda-movil") < ids.index("es-b1-buenos-deseos")
+    assert [u.order for u in UNITS] == sorted(u.order for u in UNITS)
+    a2 = {i.grammar for i in bank("es").items if i.level == "A2"}
+    assert {"funcionar", "se_impersonal", "precio_al_mes"} <= a2
+    full = {"native_language": "ru", "target_language": "es",
+            "languages": [{"code": "ru", "level": "L1"}, {"code": "en", "level": "C1"}, {"code": "it", "level": "A1"}]}
+    text = json.dumps(public(input_for("es", unit.id), unit, full), ensure_ascii=False)
+    assert "работает" in text and "phone doesn" in text and "Si può" in text
+    ru_only = json.dumps(public(input_for("es", unit.id), unit,
+                                {"native_language": "ru", "target_language": "es",
+                                 "languages": [{"code": "ru", "level": "L1"}]}), ensure_ascii=False)
+    assert "Si può" not in ru_only and "phone doesn" not in ru_only

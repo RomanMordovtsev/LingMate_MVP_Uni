@@ -266,4 +266,34 @@ RULES = (
         original_markers=(r"\ba traves de\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b", r"\bpor\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b"),
         corrected_markers=(r"\b(dentro de|en)\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b",),
     ),
+    # Unit es-a2-tienda-movil (roadmap 4.3 seed «phone / SIM shop»).
+    TransferRule(
+        "ru_es.rabotat", _S, _T, "lexical", "«не работает» (техника) → no funciona",
+        "У меня не работает интернет.", "No me funciona internet.",
+        {"ru": "Про технику — funcionar: no me funciona el móvil. Trabajar — только про людей и их работу, "
+               "хотя по-русски в обоих случаях «работает».",
+         "en": "Russian «работать» covers people and machines; Spanish machines funcionan, "
+               "people trabajan."},
+        original_markers=(r"\b(no\s+)?(me\s+|te\s+|le\s+)?trabaj(a|an|aba|aban|o)\b",),
+        corrected_markers=(r"\bfuncion(a|an|aba|aban|o)\b",),
+    ),
+    TransferRule(
+        "ru_es.mozhno", _S, _T, "clitic", "«можно заплатить?» → ¿se puede pagar?",
+        "Можно заплатить картой? Что нужно для договора?", "¿Se puede pagar con tarjeta? ¿Qué se necesita?",
+        {"ru": "Безличные «можно / нужно» по-русски без местоимения; в испанском нужно se: "
+               "¿se puede pagar…?, ¿qué se necesita…? Без se ¿puede pagar? — «Вы можете заплатить?».",
+         "en": "Russian impersonal «можно / нужно» has no pronoun; Spanish needs se: ¿se puede…?"},
+        original_markers=(r"(?<!\bse )\b(puede|necesita|necesitan)\s+(pagar|hacer|cambiar|usar|ver|entrar|aparcar|firmar|traer|para)\b",
+                          r"^[^a-z]*(que|que cosa)\s+necesita\b"),
+        corrected_markers=(r"\bse\s+(puede|necesita|necesitan|paga)\b",),
+    ),
+    TransferRule(
+        "ru_es.v_mesyac", _S, _T, "preposition", "«15 евро в месяц» → quince euros al mes",
+        "Тариф стоит 15 евро в месяц.", "La tarifa cuesta quince euros al mes.",
+        {"ru": "«В месяц / в день / в неделю» про цену или частоту — al mes, al día, a la semana "
+               "(можно por mes), а не en mes: en un mes — «за месяц, в течение месяца».",
+         "en": "Russian «в месяц» is al mes / por mes in Spanish, not en mes."},
+        original_markers=(r"\b(euros?|centimos?|gigas?|veces)\s+(en|a)\s+(el\s+|un\s+)?(mes|dia|semana|ano)\b",),
+        corrected_markers=(r"\b(al|por)\s+(mes|dia|ano)\b", r"\b(a la|por)\s+semana\b"),
+    ),
 )

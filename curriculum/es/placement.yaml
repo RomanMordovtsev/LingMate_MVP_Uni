@@ -172,6 +172,21 @@ items:
      source: "PCIC A2 Funciones: expresar obligación y necesidad (tener que / hay que + infinitivo)",
      stem: "En esta biblioteca ___ dejar las mochilas en la entrada; es la norma para todos.",
      options: ["hay que", "hay", "tiene", "es que"], answer: "hay que"}
+  - {id: a2-no-funciona, level: A2, category: lexical, grammar: funcionar,
+     topic_ru: "funcionar (техника) / trabajar (люди)",
+     source: "PCIC A2 Funciones: describir un problema sencillo; Nociones específicas: aparatos, servicios técnicos",
+     stem: "Voy a llamar al técnico porque la lavadora no ___ desde el lunes.",
+     options: ["funciona", "trabaja", "está", "hace"], answer: "funciona"}
+  - {id: a2-se-puede, level: A2, category: clitic, grammar: se_impersonal,
+     topic_ru: "se impersonal: ¿se puede…?, se necesita",
+     source: "PCIC A2 Funciones: pedir permiso (¿Se puede…?); Gramática: se impersonal con verbos frecuentes",
+     stem: "Perdone, ¿___ entrar con el perro en el museo?",
+     options: ["se puede", "puede se", "es puede", "se pueden"], answer: "se puede"}
+  - {id: a2-al-mes, level: A2, category: preposition, grammar: precio_al_mes,
+     topic_ru: "precio por periodo: al mes / a la semana",
+     source: "PCIC A2 Nociones generales: frecuencia y periodos (al día, al mes); Funciones: preguntar por el precio",
+     stem: "El gimnasio cuesta treinta euros ___ mes y puedes ir todos los días.",
+     options: ["al", "en el", "de", "a"], answer: "al"}
 
   # --- B1 -----------------------------------------------------------------
   - {id: b1-que-tengas, level: B1, category: mood, grammar: que_subjuntivo_deseo,

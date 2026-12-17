@@ -1,0 +1,35 @@
+# Role-play hand-off (roadmap C.3 slice 3), see core/roleplay.py.
+unit: es-a2-tienda-movil
+bot_role: "dependiente joven de una tienda de móviles; simpático, habla de tú y contesta solo lo que le preguntan"
+learner_role_ru: "Ты недавно переехал. С российской SIM-картой в Испании не работает мобильный интернет, нужен испанский номер. Бюджет — до 15 евро в месяц, и ты часто звонишь родителям в Россию. У тебя есть NIE и испанский счёт."
+setting: "Una tienda de móviles en el centro de {city}, un sábado por la mañana."
+default_city: "una ciudad de España"
+address: tu
+goal_ru: "Объясни, что у тебя не работает, узнай, что нужно для договора, сколько стоят тарифы и звонки за границу, выбери тариф и спроси, можно ли заплатить картой."
+outcome: "The learner has explained what does not work, found out what is needed for a contract and how much the tariffs and calls abroad cost, chosen a tariff within the budget and asked how to pay."
+bot_knows:
+  - "Hay dos tarifas sin permanencia: diez euros al mes con quince gigas, o dieciocho euros al mes con cincuenta gigas; las dos con llamadas ilimitadas a números españoles."
+  - "Para el contrato se necesitan el NIE o el pasaporte y una cuenta bancaria española; para el prepago basta con el pasaporte."
+  - "Las llamadas a otros países no están incluidas: cuestan veinticinco céntimos el minuto; hay un bono internacional de cinco euros al mes con cien minutos."
+  - "Se puede pagar con tarjeta o en efectivo; la SIM funciona en unos diez minutos y la portabilidad del número tarda un día laborable."
+opening: "¡Hola! ¿Qué tal? ¿En qué te puedo ayudar?"
+chunks:
+  - "Necesito una tarjeta SIM española."
+  - "No me funcionan los datos."
+  - "¿Qué se necesita para el contrato?"
+  - "¿Cuánto cuesta al mes?"
+  - "¿Las llamadas están incluidas?"
+  - "¿Se puede pagar con tarjeta?"
+targets:
+  - id: funcionar
+    grammar: funcionar
+    label: "no me funciona / no me funcionan"
+    patterns: ["no me funciona", "no me funcionan", "no funciona", "no funcionan"]
+  - id: se_impersonal
+    grammar: se_impersonal
+    label: "¿se puede…? / ¿qué se necesita?"
+    patterns: ["se puede", "se necesita", "se necesitan", "se paga"]
+  - id: precio_al_mes
+    grammar: precio_al_mes
+    label: "¿cuánto cuesta(n)? / … al mes"
+    patterns: ["al mes", "por mes", "cuanto cuesta", "cuanto cuestan"]
