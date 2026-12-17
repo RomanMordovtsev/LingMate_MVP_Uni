@@ -1,0 +1,77 @@
+# Controlled practice (roadmap C.3 slice 1): auto-checked without an LLM, see core/practice.py.
+unit: es-a2-tienda-movil
+exercises:
+  - id: movil-funciona-choose
+    kind: choose
+    grammar: funcionar
+    instruction_ru: "Скажи, что ноутбук не работает со вчерашнего дня."
+    prompt: "Mi portátil no ___ desde ayer."
+    options: ["funciona", "trabaja", "hace"]
+    answers: ["funciona"]
+    hint_ru: "Про технику «работать» — другой глагол, не тот, что про работу в офисе."
+    explain_ru: "Техника — funcionar: no funciona. Trabajar — работать (о людях): trabajo en una tienda."
+    error_category: lexical
+  - id: movil-funcionan-gap
+    kind: gap
+    grammar: funcionar
+    instruction_ru: "Скажи, что у тебя не работает мобильный интернет (los datos)."
+    prompt: "No me ___ los datos."
+    answers: ["funcionan"]
+    hint_ru: "Глагол согласуется не с «я», а с тем, что не работает, — а los datos во множественном числе."
+    explain_ru: "No me funcionan los datos — как me duelen los pies: глагол по вещи (los datos → -an)."
+    error_category: agreement
+  - id: movil-wifi-transform
+    kind: transform
+    grammar: funcionar
+    instruction_ru: "Исправь фразу «У меня не работает вайфай»."
+    prompt: "Mi wifi no trabaja."
+    answers: ["No me funciona el wifi.", "Mi wifi no funciona.", "El wifi no funciona."]
+    hint_ru: "Wifi не ходит на работу — нужен глагол про технику; можно построить как me duele."
+    explain_ru: "No me funciona el wifi (или: el wifi no funciona). Trabajar — только о людях и их работе."
+    error_category: lexical
+  - id: movil-se-necesita-gap
+    kind: gap
+    grammar: se_impersonal
+    instruction_ru: "Спроси, что нужно для договора (любому клиенту, без «кто»)."
+    prompt: "¿Qué ___ necesita para el contrato?"
+    answers: ["se"]
+    hint_ru: "Не хватает маленького слова, которое делает фразу безличной — «нужно вообще»."
+    explain_ru: "¿Qué se necesita…? — se + 3-е лицо = «нужно (вообще)». Без se — «что ему / Вам нужно?»."
+    error_category: clitic
+  - id: movil-se-necesitan-choose
+    kind: choose
+    grammar: se_impersonal
+    instruction_ru: "Продавец говорит, что для договора нужны два документа."
+    prompt: "Para el contrato se ___ dos documentos."
+    options: ["necesita", "necesitan", "necesito"]
+    answers: ["necesitan"]
+    hint_ru: "После se глагол согласуется с тем, что нужно, — а документов два."
+    explain_ru: "Se necesitan dos documentos (мн. ч.), но se necesita el pasaporte (одна вещь)."
+    error_category: agreement
+  - id: movil-se-puede-order
+    kind: order
+    grammar: se_impersonal
+    instruction_ru: "Собери вопрос: можно заплатить картой?"
+    prompt: "Можно заплатить картой?"
+    answers: ["¿Se puede pagar con tarjeta?"]
+    hint_ru: "Начни с безличного «можно» из двух слов, потом инфинитив."
+    explain_ru: "¿Se puede pagar con tarjeta? — se puede + инфинитив = «можно (вообще)»."
+  - id: movil-al-mes-gap
+    kind: gap
+    grammar: precio_al_mes
+    instruction_ru: "Скажи, что тариф стоит пятнадцать евро в месяц."
+    prompt: "La tarifa cuesta quince euros ___ mes."
+    answers: ["al", "por"]
+    hint_ru: "«В месяц» — предлог, слитый с артиклем; не «в» (en)."
+    explain_ru: "Quince euros al mes (можно и por mes). En un mes — это «за месяц, в течение месяца»."
+    error_category: preposition
+  - id: movil-cuestan-choose
+    kind: choose
+    grammar: precio_al_mes
+    instruction_ru: "Спроси, сколько стоят звонки в Россию."
+    prompt: "¿Cuánto ___ las llamadas a Rusia?"
+    options: ["cuesta", "cuestan", "cuestas"]
+    answers: ["cuestan"]
+    hint_ru: "Звонков много — глагол согласуется с ними."
+    explain_ru: "¿Cuánto cuestan las llamadas? (мн. ч.); ¿Cuánto cuesta la tarifa? (одна вещь)."
+    error_category: agreement

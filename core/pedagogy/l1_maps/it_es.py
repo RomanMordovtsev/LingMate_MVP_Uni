@@ -127,4 +127,21 @@ RULES = (
         original_markers=(r"\bentre\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b",),
         corrected_markers=(r"\b(dentro de|en)\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|\d+)\s+(dia|dias|semana|semanas|mes|meses|hora|horas|minuto|minutos|ano|anos)\b",),
     ),
+    # Unit es-a2-tienda-movil.
+    TransferRule(
+        "it_es.funziona", _S, _T, "lexical", "Как Non mi funziona…",
+        "Non mi funziona il telefono.", "No me funciona el móvil.",
+        {"ru": "Non mi funziona il telefono → No me funciona el móvil: та же конструкция и тот же глагол.",
+         "en": "Like Italian non mi funziona → no me funciona: same verb, same construction."},
+        kind="bridge",
+        corrected_markers=(r"\b(me|te|le|nos)\s+funcion(a|an)\b",),
+    ),
+    TransferRule(
+        "it_es.si_puo", _S, _T, "clitic", "Как Si può…?",
+        "Si può pagare con la carta?", "¿Se puede pagar con tarjeta?",
+        {"ru": "Si può pagare…? → ¿Se puede pagar…?: безличное si = испанское se, и глагол так же в 3-м лице.",
+         "en": "Italian impersonal si può → se puede: same construction."},
+        kind="bridge",
+        corrected_markers=(r"\bse\s+(puede|necesita|necesitan)\b",),
+    ),
 )

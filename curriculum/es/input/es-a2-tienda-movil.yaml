@@ -1,0 +1,73 @@
+# Input + noticing (roadmap C.3 slice 2), see core/lesson_input.py.
+unit: es-a2-tienda-movil
+setting_ru: "Ты недавно переехал в Испанию. С российской SIM-картой не работает мобильный интернет, и ты заходишь в магазин мобильной связи. Продавщица — Ane."
+lines:
+  - who: Ane
+    es: "Hola, ¿qué tal? ¿Te puedo ayudar?"
+    ru: "Привет! Чем могу помочь?"
+  - who: Tú
+    es: "Hola. Mi móvil funciona, pero con mi tarjeta rusa no me funcionan los datos. Necesito una tarjeta SIM española."
+    ru: "Здравствуйте. Телефон работает, но с моей российской картой не работает интернет. Мне нужна испанская SIM-карта."
+    notice: [{text: "no me funcionan los datos", grammar: funcionar}]
+  - who: Ane
+    es: "Vale. ¿Prepago o contrato?"
+    ru: "Хорошо. Предоплата или договор?"
+  - who: Tú
+    es: "Contrato, creo. ¿Qué se necesita para el contrato?"
+    ru: "Договор, наверное. Что нужно для договора?"
+    notice: [{text: "Qué se necesita", grammar: se_impersonal}]
+  - who: Ane
+    es: "Se necesitan el NIE y una cuenta bancaria española. Para el prepago se necesita solo el pasaporte."
+    ru: "Нужны NIE и испанский банковский счёт. Для предоплаты — только паспорт."
+    notice: [{text: "Se necesitan el NIE y una cuenta", grammar: se_impersonal}, {text: "se necesita solo el pasaporte", grammar: se_impersonal}]
+  - who: Tú
+    es: "Tengo el NIE y una cuenta aquí. ¿Cuánto cuesta al mes?"
+    ru: "У меня есть NIE и счёт здесь. Сколько стоит в месяц?"
+    notice: [{text: "Cuánto cuesta al mes", grammar: precio_al_mes}]
+  - who: Ane
+    es: "Esta tarifa cuesta quince euros al mes: treinta gigas y llamadas ilimitadas. Y no tiene permanencia."
+    ru: "Этот тариф стоит пятнадцать евро в месяц: тридцать гигабайт и безлимитные звонки. И без минимального срока."
+    notice: [{text: "cuesta quince euros al mes", grammar: precio_al_mes}]
+  - who: Tú
+    es: "¿Y cuánto cuestan las llamadas a Rusia? ¿Están incluidas?"
+    ru: "А сколько стоят звонки в Россию? Они входят?"
+    notice: [{text: "cuánto cuestan las llamadas", grammar: precio_al_mes}]
+  - who: Ane
+    es: "No, esas no están incluidas: cuestan veinte céntimos el minuto. Mucha gente usa WhatsApp."
+    ru: "Нет, они не входят: двадцать центов за минуту. Многие звонят через WhatsApp."
+  - who: Tú
+    es: "Vale, me quedo con esta. ¿Se puede pagar con tarjeta?"
+    ru: "Хорошо, беру этот. Можно заплатить картой?"
+    notice: [{text: "Se puede pagar", grammar: se_impersonal}]
+  - who: Ane
+    es: "Claro. En diez minutos ya tienes datos. Y si mañana no te funciona algo, vuelves y lo miramos."
+    ru: "Конечно. Через десять минут интернет уже будет. А если завтра что-то не заработает, приходи — посмотрим."
+    notice: [{text: "no te funciona algo", grammar: funcionar}]
+  - who: Tú
+    es: "Perfecto. ¡Muchas gracias!"
+    ru: "Отлично. Большое спасибо!"
+questions:
+  - id: movil-in-meaning
+    focus: meaning
+    question_ru: "Что не входит в тариф за 15 евро?"
+    options: ["Звонки в Россию", "Мобильный интернет", "Звонки по Испании"]
+    answer: "Звонки в Россию"
+    explain_ru: "«¿Están incluidas? — No, esas no están incluidas: cuestan veinte céntimos el minuto». Интернет (treinta gigas) и звонки по Испании (llamadas ilimitadas) входят."
+  - id: movil-in-funcionar
+    focus: form
+    grammar: funcionar
+    question_ru: "Почему «no me funcionan los datos» — во множественном числе?"
+    options: ["Глагол согласуется с тем, что не работает (los datos), как me duelen los pies", "Потому что «я» — me — всегда с множественным числом", "Так говорят только про интернет"]
+    answer: "Глагол согласуется с тем, что не работает (los datos), как me duelen los pies"
+    explain_ru: "Funcionar здесь как gustar и doler: me — «у меня», а подлежащее — вещь. Одна вещь — no me funciona el móvil, несколько — no me funcionan los datos."
+  - id: movil-in-se
+    focus: form
+    grammar: se_impersonal
+    question_ru: "Что значит se в «¿Qué se necesita para el contrato?»"
+    options: ["«Нужно вообще, любому клиенту» — без конкретного лица", "«Ему / ей нужно»", "«Нужно себе»"]
+    answer: "«Нужно вообще, любому клиенту» — без конкретного лица"
+    explain_ru: "Se + глагол в 3-м лице — безличное «нужно / можно»: ¿Se puede pagar con tarjeta? С несколькими вещами — se necesitan el NIE y una cuenta."
+transfer:
+  funcionar: [ru_es.rabotat, en_es.work, it_es.funziona]
+  se_impersonal: [ru_es.mozhno, it_es.si_puo]
+  precio_al_mes: [ru_es.v_mesyac]

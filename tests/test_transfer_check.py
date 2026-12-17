@@ -224,3 +224,24 @@ def test_secretariat_unit_rules_need_evidence():
     # a subjunctive the learner already used is not «чтобы + past»
     r = verify_transfer(_corr("Necesito que me firme este papel.", "Necesito que me firme el papel.", "mood", "ru"), ROMAN)
     assert (r["transfer_check"] or {}).get("rule_id") != "ru_es.chtoby_past"
+
+
+def test_phone_shop_unit_rules_need_evidence():
+    """Unit es-a2-tienda-movil: RU / EN «работать / work» for machines → funcionar, RU impersonal
+    «можно / нужно» without se, RU «в месяц» → al mes. Right Spanish is never confirmed as transfer."""
+    r = verify_transfer(_corr("Mi móvil no trabaja.", "Mi móvil no funciona.", "lexical", "ru"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.rabotat"
+    r = verify_transfer(_corr("My internet no trabaja.", "No me funciona internet.", "lexical", "en"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "en_es.work"
+    r = verify_transfer(_corr("¿Puede pagar con tarjeta?", "¿Se puede pagar con tarjeta?", "clitic", "ru"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "ru_es.mozhno"
+    r = verify_transfer(_corr("¿Qué necesita para el contrato?", "¿Qué se necesita para el contrato?", "clitic", "ru"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "ru_es.mozhno"
+    r = verify_transfer(_corr("Cuesta quince euros en mes.", "Cuesta quince euros al mes.", "preposition", "ru"), ROMAN)
+    assert r["transfer_check"]["rule_id"] == "ru_es.v_mesyac"
+    # a person who works is right Spanish: no «работать» rule without funcionar in the fix
+    r = verify_transfer(_corr("Mi hermano trabaja en una tienda.", "Mi hermano trabaja en la tienda.", "lexical", "ru"), ROMAN)
+    assert (r["transfer_check"] or {}).get("rule_id") != "ru_es.rabotat"
+    # «se puede» already there is not a missing se
+    r = verify_transfer(_corr("¿Se puede pagar con tarjeta, por favor?", "¿Se puede pagar con tarjeta?", "clitic", "ru"), ROMAN)
+    assert (r["transfer_check"] or {}).get("rule_id") != "ru_es.mozhno"

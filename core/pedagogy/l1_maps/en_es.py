@@ -163,4 +163,14 @@ RULES = (
         original_markers=(r"\bpor\s+(el\s+)?(lunes|martes|miercoles|jueves|viernes|sabado|domingo|\d+)\b",),
         corrected_markers=(r"\b(para|antes de|antes del|hasta)\s+(el\s+)?(lunes|martes|miercoles|jueves|viernes|sabado|domingo|\d+)\b",),
     ),
+    # Unit es-a2-tienda-movil.
+    TransferRule(
+        "en_es.work", _S, _T, "lexical", "my phone doesn't work → no me funciona el móvil",
+        "My phone doesn't work.", "No me funciona el móvil.",
+        {"ru": "My phone doesn't work → no me funciona el móvil: work про технику — funcionar, "
+               "trabajar — только про людей.",
+         "en": "English 'work' for machines is funcionar; trabajar is only for people doing a job."},
+        original_markers=(r"\b(no\s+)?(me\s+|te\s+|le\s+)?trabaj(a|an|aba|aban|o)\b",),
+        corrected_markers=(r"\bfuncion(a|an|aba|aban|o)\b",),
+    ),
 )

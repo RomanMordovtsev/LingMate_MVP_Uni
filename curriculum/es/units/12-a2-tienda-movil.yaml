@@ -1,0 +1,76 @@
+# Level and place in the course (Roman 2026-12-07: follow PCIC / textbooks / developmental stages):
+# saying that something does not work (no me funciona, a gustar-type verb like doler), asking what is
+# needed or allowed without naming a person (impersonal se: ¿se puede…?, se necesita…) and asking
+# prices per period (cuesta / cuestan + al mes) are A1–A2 in the PCIC (Funciones: pedir información,
+# pedir permiso; Gramática: verbos del tipo gustar, se impersonal; Nociones específicas: servicios,
+# telecomunicaciones, compras). Shopping for a phone plan is a standard A2 textbook topic.
+# No subjunctive → before the B1 units (Processability, morphosyntax §10).
+# Fifth relocation unit (roadmap 4.3 seed «phone / SIM shop»). No Notion situation yet.
+id: es-a2-tienda-movil
+language: es
+variant: es-ES
+level: A2
+order: 12
+title_ru: "Испанская SIM-карта: что не работает, что нужно, сколько стоит (no me funciona, se puede, al mes)"
+title_target: "En la tienda de móviles"
+can_do:
+  - ru: "Могу объяснить в магазине, что у меня не работает: интернет, звонки, телефон."
+    cefr_scale: "Goal-oriented co-operation"
+    cefr_level: A2
+  - ru: "Могу узнать, какие документы нужны для договора и можно ли заплатить картой."
+    cefr_scale: "Information exchange"
+    cefr_level: A2
+  - ru: "Могу сравнить тарифы по цене в месяц и выбрать подходящий."
+    cefr_scale: "Obtaining goods and services"
+    cefr_level: A2
+pcic:
+  - inventory: funciones
+    band: A1-A2
+    title: "Pedir información; pedir permiso (¿Se puede…?); describir un problema sencillo"
+  - inventory: gramatica
+    band: A1-A2
+    title: "Verbos con construcción del tipo gustar (me funciona / me funcionan); se impersonal con verbos frecuentes (se puede, se necesita); concordancia sujeto-verbo con el sujeto pospuesto"
+  - inventory: nociones_especificas
+    band: A1-A2
+    title: "Telecomunicaciones y servicios: móvil, tarjeta SIM, tarifa, contrato / prepago, datos, llamadas; precios y periodos (al mes)"
+grammar:
+  - id: funcionar
+    label_ru: "No me funciona — «у меня не работает»"
+    tip_ru: "Про технику «работать» — funcionar, а не trabajar (trabajar — работать на работе). «У меня не работает» строится как me duele: No me funciona el móvil. Глагол — по тому, что не работает: No me funcionan los datos."
+    examples: ["No me funciona el móvil.", "No me funcionan los datos.", "Mi móvil funciona, pero no tengo internet."]
+    error_categories: [lexical, agreement]
+  - id: se_impersonal
+    label_ru: "¿Se puede…? / ¿Qué se necesita? — «можно», «нужно» без лица"
+    tip_ru: "«Можно / нужно / платят» вообще, без «кто» — se + глагол в 3-м лице: ¿Se puede pagar con tarjeta? ¿Qué se necesita para el contrato? С несколькими вещами — множественное: se necesitan dos documentos."
+    examples: ["¿Se puede pagar con tarjeta?", "¿Qué se necesita para el contrato?", "Se necesitan el NIE y una cuenta."]
+    error_categories: [clitic, agreement]
+  - id: precio_al_mes
+    label_ru: "¿Cuánto cuesta al mes? — цена за месяц"
+    tip_ru: "«В месяц» — al mes (можно и por mes), не en mes. Cuesta — про одну вещь, cuestan — про несколько: la tarifa cuesta 15 euros, las llamadas cuestan 20 céntimos."
+    examples: ["¿Cuánto cuesta al mes?", "Cuesta quince euros al mes.", "¿Cuánto cuestan las llamadas a Rusia?"]
+    error_categories: [preposition, agreement]
+chunks:
+  - {es: "Necesito una tarjeta SIM española.", ru: "Мне нужна испанская SIM-карта."}
+  - {es: "No me funcionan los datos.", ru: "У меня не работает мобильный интернет."}
+  - {es: "¿Qué se necesita para el contrato?", ru: "Что нужно для договора?"}
+  - {es: "¿Cuánto cuesta al mes?", ru: "Сколько стоит в месяц?"}
+  - {es: "¿Las llamadas están incluidas?", ru: "Звонки входят (в тариф)?"}
+  - {es: "¿Tiene permanencia?", ru: "Есть минимальный срок договора?"}
+  - {es: "Me quedo con esta.", ru: "Беру этот (тариф)."}
+  - {es: "¿Se puede pagar con tarjeta?", ru: "Можно заплатить картой?"}
+vocabulary:
+  - {es: "el móvil, la tarjeta SIM, la eSIM", ru: "мобильный телефон, SIM-карта, eSIM"}
+  - {es: "la tarifa", ru: "тариф"}
+  - {es: "el contrato / el prepago", ru: "договор (постоплата) / предоплата"}
+  - {es: "los datos, los gigas", ru: "мобильный интернет, гигабайты"}
+  - {es: "las llamadas ilimitadas", ru: "безлимитные звонки"}
+  - {es: "sin permanencia", ru: "без минимального срока договора"}
+  - {es: "la cobertura", ru: "покрытие, сигнал сети"}
+  - {es: "la portabilidad", ru: "перенос номера к другому оператору"}
+  - {es: "la compañía, el operador", ru: "мобильный оператор"}
+situations:
+  scenarios: []
+  learner: []
+  seeds: ["comprar una tarjeta SIM al llegar", "cambiarse de compañía con portabilidad", "llamar al servicio técnico porque no hay cobertura"]
+culture_ru: "Чтобы получить испанскую SIM-карту, даже предоплаченную, по закону нужен документ: паспорт или NIE. Для договора (contrato) обычно просят ещё испанский банковский счёт — плата списывается каждый месяц. Тарифы часто sin permanencia — без минимального срока, можно уйти в любой момент; с permanencia обычно дешевле телефон, но за ранний уход платят штраф. Номер можно сохранить при смене оператора (portabilidad), это занимает обычно день-два. Крупные операторы — Movistar, Vodafone, Orange; есть дешёвые (Digi, Lowi, Simyo и др.), в Стране Басков ещё Euskaltel. В магазинах продавцы обычно говорят на tú с молодыми клиентами."
+prerequisites: [es-a2-tramites, es-a2-centro-de-salud]
