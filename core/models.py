@@ -72,3 +72,10 @@ class SrsReviewRequest(BaseModel):
 
 class RoleplayRequest(BaseModel):
     user_id: str
+
+
+class AuthRequest(BaseModel):          # roadmap C.8 (a): login / sign-up
+    email: str
+    password: str
+    signup_code: Optional[str] = None  # needed after the first account when LINGMATE_SIGNUP_CODE is set
+    user_id: Optional[str] = None      # first account only: keep an existing local user's data

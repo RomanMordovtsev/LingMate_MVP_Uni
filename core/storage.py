@@ -12,6 +12,7 @@ HISTORY_PATH = DATA_DIR / "chat_history.json"
 PROGRESS_PATH = DATA_DIR / "progress.json"
 LESSONS_PATH = DATA_DIR / "active_lessons.json"
 ERRORS_PATH = DATA_DIR / "error_log.json"
+ACCOUNTS_PATH = DATA_DIR / "accounts.json"   # roadmap C.8: login (only when LINGMATE_AUTH is on)
 
 class JsonStore:
     def __init__(self) -> None:
@@ -79,6 +80,29 @@ class JsonStore:
     def get_errors(self, user_id: str) -> List[Dict[str, Any]]:
         return self._load(ERRORS_PATH).get(user_id, [])
 
+    # --- accounts (roadmap C.8) --------------------------------------------
+    def get_account(self, email: str) -> Optional[Dict[str, Any]]:
+        if not ACCOUNTS_PATH.exists():
+            return None
+        acc = self._load(ACCOUNTS_PATH).get(email)
+        return {**acc, "email": email} if acc else None
+
+    def create_account(self, email: str, user_id: str, password_hash: str) -> bool:
+        data = self._load(ACCOUNTS_PATH) if ACCOUNTS_PATH.exists() else {}
+        if email in data or any(a["user_id"] == user_id for a in data.values()):
+            return False
+        data[email] = {"user_id": user_id, "password_hash": password_hash, "created_at": _now()}
+        self._save(ACCOUNTS_PATH, data)
+        return True
+
+    def account_owns(self, user_id: str) -> bool:
+        if not ACCOUNTS_PATH.exists():
+            return False
+        return any(a["user_id"] == user_id for a in self._load(ACCOUNTS_PATH).values())
+
+    def count_accounts(self) -> int:
+        return len(self._load(ACCOUNTS_PATH)) if ACCOUNTS_PATH.exists() else 0
+
 
 # ---------------------------------------------------------------------------
 # SQLite storage (roadmap 1.1). Same public interface as JsonStore.
@@ -135,13 +159,19 @@ CREATE TABLE IF NOT EXISTS error_log (   -- roadmap 1.6: one row per structured 
     payload TEXT NOT NULL                -- JSON: the entry from core.error_log.make_entry
 );
 CREATE INDEX IF NOT EXISTS idx_error_log_user ON error_log(user_id, error_category, id);
+CREATE TABLE IF NOT EXISTS accounts (    -- roadmap C.8: login; data stays keyed by user_id
+    email TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS active_lessons (
     user_id TEXT PRIMARY KEY,
     lesson TEXT NOT NULL,                -- JSON object
     updated_at TEXT NOT NULL
 );
 """
-SCHEMA_VERSION = 2  # 2: error_log table (additive; v1 databases get it on start)
+SCHEMA_VERSION = 3  # 2: error_log table; 3: accounts table (both additive, created on start)
 
 
 def _now() -> str:
@@ -283,6 +313,30 @@ class SqliteStore:
             rows = conn.execute(
                 "SELECT payload, created_at FROM error_log WHERE user_id = ? ORDER BY id", (user_id,)).fetchall()
         return [{**json.loads(p), "created_at": ts} for p, ts in rows]
+
+    # --- accounts (roadmap C.8) --------------------------------------------
+    def get_account(self, email: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute("SELECT email, user_id, password_hash, created_at FROM accounts WHERE email = ?",
+                               (email,)).fetchone()
+        return dict(zip(["email", "user_id", "password_hash", "created_at"], row)) if row else None
+
+    def create_account(self, email: str, user_id: str, password_hash: str) -> bool:
+        try:
+            with self._conn() as conn:
+                conn.execute("INSERT INTO accounts (email, user_id, password_hash, created_at) VALUES (?, ?, ?, ?)",
+                             (email, user_id, password_hash, _now()))
+        except sqlite3.IntegrityError:
+            return False
+        return True
+
+    def account_owns(self, user_id: str) -> bool:
+        with self._conn() as conn:
+            return conn.execute("SELECT 1 FROM accounts WHERE user_id = ?", (user_id,)).fetchone() is not None
+
+    def count_accounts(self) -> int:
+        with self._conn() as conn:
+            return conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0]
 
 
 # ---------------------------------------------------------------------------
