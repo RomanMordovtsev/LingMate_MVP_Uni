@@ -1,0 +1,32 @@
+# Render Blueprint for LingMate (roadmap C.8 c, option A: Render free web + Neon free Postgres).
+# Step-by-step guide in Russian: docs/hosting/deploy-ru.md. No secrets in this file:
+# values marked `sync: false` are asked for in the Render Dashboard when the Blueprint is created.
+services:
+  - type: web
+    name: lingmate
+    runtime: python
+    plan: free
+    region: frankfurt          # EU, next to Neon's Frankfurt region; cannot be changed later
+    branch: agent/dev          # Roman merges here; main stays the defended thesis version
+    autoDeployTrigger: commit
+    buildCommand: pip install -r requirements.txt
+    # --proxy-headers: Render terminates https, so the session cookie gets the Secure flag
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /healthz   # no database call: Neon can still scale to zero
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: LINGMATE_AUTH
+        value: "1"
+      - key: LINGMATE_SECRET_KEY   # signs session cookies; generated once by Render
+        generateValue: true
+      - key: LINGMATE_DATABASE_URL # Neon connection string (postgresql://…?sslmode=require)
+        sync: false
+      - key: LINGMATE_SIGNUP_CODE  # invite code for testers after Roman's own account
+        sync: false
+      - key: LLM_PROVIDER          # Ollama is not reachable from Render; rule-based fallback stays
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite

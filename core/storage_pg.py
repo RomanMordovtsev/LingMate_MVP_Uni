@@ -235,3 +235,48 @@ def copy_sqlite_to_postgres(sqlite_path, pg: PostgresStore) -> Dict[str, int]:
     finally:
         src.close()
     return counts
+
+
+# --- Postgres → SQLite export (roadmap C.8 c: nightly backup) ----------------
+# Order keeps insertion order for tables with an id and a stable order for keyed ones.
+EXPORT_ORDER = {
+    "user_settings": "user_id", "messages": "id", "mistakes": "id", "vocabulary": "id",
+    "completed_scenarios": "id", "error_log": "id", "active_lessons": "user_id", "accounts": "created_at, email",
+}
+
+
+def copy_postgres_to_sqlite(pg, sqlite_path) -> Dict[str, int]:
+    """Copy every row of the hosted database into a new local SQLite file.
+
+    The result opens with the local app (``LINGMATE_DB_PATH``) and copies back with
+    ``python -m core.migrate_pg``. Postgres is only read. The file is written next to the
+    target under a temporary name and renamed at the end, so a failed run leaves no half backup.
+    """
+    import os
+    import sqlite3
+    from pathlib import Path
+
+    from core.storage import SqliteStore
+
+    target = Path(sqlite_path)
+    tmp = target.with_name(target.name + ".part")
+    tmp.unlink(missing_ok=True)
+    SqliteStore(tmp)  # empty file with the current schema
+    dst = sqlite3.connect(tmp)
+    counts = {}
+    try:
+        with pg._conn() as cur:
+            for table, cols in COPY_COLUMNS.items():
+                cur.execute(f"SELECT {', '.join(cols)} FROM {table} ORDER BY {EXPORT_ORDER[table]}")
+                rows = cur.fetchall()
+                dst.executemany(f"INSERT INTO {table} ({', '.join(cols)}) "
+                                f"VALUES ({', '.join(['?'] * len(cols))})", rows)
+                counts[table] = len(rows)
+        dst.commit()
+    except BaseException:
+        dst.close()
+        tmp.unlink(missing_ok=True)
+        raise
+    dst.close()
+    os.replace(tmp, target)
+    return counts
