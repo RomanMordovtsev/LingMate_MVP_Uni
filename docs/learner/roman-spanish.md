@@ -47,6 +47,13 @@ Note: many of Roman's errors come from **English** (C1), not Russian — the tra
 
 ## Situations (newest first)
 
+### 18.12.2026 — What does «chaval» mean
+- Comprehension question (no utterance of his own → over-correction eval case `syn-clean-chaval`: *Su hermano es un chaval muy majo.* among friends must not be "corrected").
+- **chaval / chavala** (Spain, colloquial) — lad, kid, girl; plural **los chavales** — kids, lads. Uses: address *¡Oye, chaval!* (friendly, or an older person to a younger one), description *Es un chaval muy majo*, age *Cuando era un chaval…*, *Los chavales del barrio juegan al fútbol*.
+- Scale from neutral to colloquial: **chico / chica** → **chaval / chavala** → **tío / tía** (¡Qué pasa, tío!, any age) → *mozo / moza* (old-fashioned, rural). LatAm hardly uses *chaval*: *chamo* (VE), *pibe* (AR), *chavo* (MX), *cabro* (CL).
+- Register: not with unknown adults or teachers (sounds over-familiar) → pairs with the tú / usted pattern (bus 31.10).
+- Uses: 4.12 (varieties: Spain-only colloquial word, LatAm equivalents), 4.10 pragmatic layer (address forms by social distance), SRS chunk *Es un chaval muy majo*.
+
 ### 11.12.2026 — Words he could not recall: «бояться», «at least», «встречаться», «сравнивать», «прямо», «обратно»
 - Six words he could not recall (no utterance → synthetic eval cases `syn-lexical-ru-devolver` (*volver este billete* → **devolver**), `syn-preposition-ru-miedo` (*tengo miedo los perros* → **tengo miedo de los perros / me dan miedo los perros**); map rules `ru_es.vernut`, `ru_es.pryamo`, `en_es.return`).
 - **Бояться:** **tener miedo de / a** (Tengo miedo de las arañas / a las alturas); **dar miedo** like *gustar* (Me dan miedo los perros grandes; Me da miedo hablar en público); *temer* (bookish, *temo que* + subjuntivo); **No tengas miedo.**; *¡Qué miedo!*

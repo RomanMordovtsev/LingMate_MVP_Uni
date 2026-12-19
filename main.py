@@ -1,6 +1,7 @@
+import hmac
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -23,19 +24,48 @@ from core import lesson_flow
 from core import srs
 from core import mastery
 from core import tutor_memory
+from core import auth
+from core.models import AuthRequest
 
 from dotenv import load_dotenv
 
 load_dotenv()
 
-app = FastAPI(title="LingMate MVP", version="0.2.0")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Roadmap C.8 (a): with LINGMATE_AUTH on, /api/* needs a session and a user may only touch
+# their own data. These need no session: the page itself, status, and the auth endpoints.
+_OPEN_API = {"/api/status", "/api/auth/me", "/api/auth/login", "/api/auth/signup", "/api/auth/logout"}
+
+
+async def guard(request: Request) -> None:
+    path = request.url.path
+    if not auth.enabled() or not path.startswith("/api/") or path in _OPEN_API:
+        return
+    session_user = auth.read_token(request.cookies.get(auth.COOKIE_NAME))
+    if not session_user:
+        raise HTTPException(status_code=401, detail="Нужно войти в аккаунт.")
+    named = [request.path_params.get("user_id"), request.query_params.get("user_id")]
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"} and await request.body():
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        if isinstance(body, dict) and isinstance(body.get("user_id"), str):
+            named.append(body["user_id"])
+    if not auth.check_owner(session_user, named):
+        raise HTTPException(status_code=403, detail="Это данные другого пользователя.")
+    request.state.user_id = session_user
+
+
+app = FastAPI(title="LingMate MVP", version="0.2.0", dependencies=[Depends(guard)])
+if not auth.enabled():
+    # Local single-user mode keeps the open CORS of the MVP; with login the page is same-origin.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 store = make_store()  # SQLite by default; LINGMATE_STORAGE=json for the old files
 llm = LLMService()
@@ -128,6 +158,74 @@ def status():
         "gemini_configured": llm.provider_name == "gemini" and llm.is_configured(),
         "scenarios": [{"id": key, **value} for key, value in SCENARIOS.items()]
     }
+
+
+# --- login (roadmap C.8 a) ---------------------------------------------------
+throttle = auth.LoginThrottle()
+
+
+def _set_session(request: Request, response: Response, user_id: str) -> None:
+    secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    response.set_cookie(auth.COOKIE_NAME, auth.make_token(user_id), max_age=auth.SESSION_DAYS * 86400,
+                        httponly=True, samesite="lax", secure=secure, path="/")
+
+
+@app.get("/api/auth/me")
+def auth_me(request: Request):
+    if not auth.enabled():
+        return {"auth_enabled": False, "user_id": None}
+    user_id = auth.read_token(request.cookies.get(auth.COOKIE_NAME))
+    first = store.count_accounts() == 0
+    return {"auth_enabled": True, "user_id": user_id, "first_account": first,
+            "signup_open": first or bool(auth.signup_code())}
+
+
+@app.post("/api/auth/signup")
+def auth_signup(req: AuthRequest, request: Request, response: Response):
+    if not auth.enabled():
+        raise HTTPException(status_code=404, detail="Вход выключен (LINGMATE_AUTH).")
+    email = auth.normalize_email(req.email)
+    if not auth.valid_email(email):
+        raise HTTPException(status_code=400, detail="Проверь адрес почты.")
+    if len(req.password) < auth.MIN_PASSWORD:
+        raise HTTPException(status_code=400, detail=f"Пароль — минимум {auth.MIN_PASSWORD} символов.")
+    first = store.count_accounts() == 0
+    code = auth.signup_code()
+    if not first and not (code and hmac.compare_digest(req.signup_code or "", code)):
+        raise HTTPException(status_code=403, detail="Регистрация по приглашению: нужен код.")
+    # The first account (the owner) may keep the data of an existing local user id, e.g. roman-demo.
+    wanted = (req.user_id or "").strip()
+    if wanted and first and not store.account_owns(wanted):
+        user_id = wanted
+    else:
+        user_id = auth.unique_user_id(auth.user_id_from_email(email),
+                                      lambda uid: store.account_owns(uid) or store.get_settings(uid) is not None)
+    if not store.create_account(email, user_id, auth.hash_password(req.password)):
+        raise HTTPException(status_code=409, detail="Аккаунт с этой почтой уже есть — войди.")
+    _set_session(request, response, user_id)
+    return {"ok": True, "user_id": user_id}
+
+
+@app.post("/api/auth/login")
+def auth_login(req: AuthRequest, request: Request, response: Response):
+    if not auth.enabled():
+        raise HTTPException(status_code=404, detail="Вход выключен (LINGMATE_AUTH).")
+    email = auth.normalize_email(req.email)
+    if throttle.locked(email):
+        raise HTTPException(status_code=429, detail="Слишком много попыток. Попробуй через 15 минут.")
+    account = store.get_account(email)
+    if not account or not auth.verify_password(req.password, account["password_hash"]):
+        throttle.fail(email)
+        raise HTTPException(status_code=401, detail="Почта или пароль не подходят.")
+    throttle.clear(email)
+    _set_session(request, response, account["user_id"])
+    return {"ok": True, "user_id": account["user_id"]}
+
+
+@app.post("/api/auth/logout")
+def auth_logout(response: Response):
+    response.delete_cookie(auth.COOKIE_NAME, path="/")
+    return {"ok": True}
 
 
 @app.post("/api/setup")

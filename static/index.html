@@ -398,10 +398,33 @@
     .lang-row button { width: 44px; flex: 0 0 44px; padding: 10px 0; }
     #obLanguages + button { width: auto; }
     .ob-error { color: var(--accent); min-height: 1em; }
-  </style>
+    .auth-locked .wrap > :not(#authCard) { display: none !important; }
+</style>
 </head>
 <body>
 <div class="wrap">
+  <div class="card" id="authCard" style="display:none; max-width:420px; margin:40px auto;">
+    <img src="/static/yuji-lingmate.png" alt="Юдзи" style="width:96px; display:block; margin:0 auto 8px;" />
+    <h2 style="text-align:center;">Вход в LingMate</h2>
+    <p class="ob-hint" id="authHint">Войди, чтобы твой прогресс был одинаковым на всех устройствах.</p>
+    <label>Почта</label>
+    <input id="authEmail" type="email" autocomplete="username" />
+    <label style="margin-top:8px;">Пароль</label>
+    <input id="authPassword" type="password" autocomplete="current-password" />
+    <div id="authCodeBox" style="display:none;">
+      <label style="margin-top:8px;">Код приглашения (для нового аккаунта)</label>
+      <input id="authCode" />
+    </div>
+    <div id="authClaimBox" style="display:none;">
+      <label style="margin-top:8px;">Перенести данные пользователя (необязательно)</label>
+      <input id="authUserId" placeholder="например, roman-demo" />
+    </div>
+    <div class="pill-row" style="margin-top:12px;">
+      <button id="authLoginBtn" class="secondary" onclick="authSubmit('login')">Войти</button>
+      <button id="authSignupBtn" class="ghost" onclick="authSubmit('signup')">Создать аккаунт</button>
+    </div>
+    <div id="authError" class="ob-hint" style="color:#b42318;"></div>
+  </div>
 
   <div class="hero">
     <div class="card">
@@ -420,6 +443,7 @@
         <div>
           <label>ID пользователя</label>
           <input id="userId" value="roman-demo" />
+          <button id="logoutBtn" class="ghost" style="display:none; margin-top:6px;" onclick="authLogout()">Выйти</button>
         </div>
         <div>
           <label>Уровень</label>
@@ -961,10 +985,59 @@ function normalizeVocab(vocab) {
   return vocab.map(vocabItem).flat().filter(Boolean);
 }
 
+// Roadmap C.8 (a): login when the server runs with LINGMATE_AUTH (hosted); off locally.
+const AUTH = { enabled: false, userId: null, signupOpen: false, first: false };
+
+function showAuth(hint) {
+  document.body.classList.add('auth-locked');
+  document.getElementById('authCard').style.display = 'block';
+  document.getElementById('authCodeBox').style.display = AUTH.signupOpen && !AUTH.first ? 'block' : 'none';
+  document.getElementById('authClaimBox').style.display = AUTH.first ? 'block' : 'none';
+  document.getElementById('authSignupBtn').style.display = AUTH.signupOpen ? 'block' : 'none';
+  if (hint) document.getElementById('authHint').textContent = hint;
+}
+
+async function checkAuth() {
+  const me = await api('/api/auth/me');
+  AUTH.enabled = !!me.auth_enabled; AUTH.userId = me.user_id; AUTH.signupOpen = !!me.signup_open; AUTH.first = !!me.first_account;
+  if (!AUTH.enabled) return true;
+  if (!AUTH.userId) { showAuth(); return false; }
+  const field = document.getElementById('userId');
+  field.value = AUTH.userId; field.readOnly = true;
+  document.getElementById('logoutBtn').style.display = 'inline-block';
+  return true;
+}
+
+async function authSubmit(kind) {
+  const body = { email: document.getElementById('authEmail').value,
+                 password: document.getElementById('authPassword').value };
+  if (kind === 'signup') {
+    body.signup_code = document.getElementById('authCode').value || null;
+    body.user_id = document.getElementById('authUserId').value.trim() || null;
+  }
+  const err = document.getElementById('authError');
+  err.textContent = '';
+  const res = await fetch('/api/auth/' + kind, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                 body: JSON.stringify(body) });
+  if (!res.ok) {
+    let msg = 'Не получилось. Попробуй ещё раз.';
+    try { msg = (await res.json()).detail || msg; } catch (e) {}
+    err.textContent = typeof msg === 'string' ? msg : 'Проверь почту и пароль (пароль — минимум 8 символов).';
+    return;
+  }
+  window.location.reload();
+}
+
+async function authLogout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  window.location.reload();
+}
+
 async function api(path, method='GET', body=null) {
   const opts = { method, headers: { 'Content-Type': 'application/json' } };
   if (body) opts.body = JSON.stringify(body);
   const res = await fetch(path, opts);
+  if (res.status === 401 && AUTH.enabled && !path.startsWith('/api/auth/')) showAuth();
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
@@ -2477,6 +2550,7 @@ async function checkOnboarding() {
 }
 
 window.addEventListener('load', async () => {
+  try { if (!(await checkAuth())) return; } catch (err) { console.error(err); }
   fillVoiceSelect();
   try {
     const data = await api('/api/status');
