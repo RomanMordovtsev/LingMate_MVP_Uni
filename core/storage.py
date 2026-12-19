@@ -392,6 +392,10 @@ def make_store():
 
     On first start with an empty database, existing JSON data is imported automatically.
     """
+    database_url = os.getenv("LINGMATE_DATABASE_URL")
+    if database_url:  # roadmap C.8 (b): hosted Postgres (Neon); SQLite stays the local default
+        from core.storage_pg import PostgresStore
+        return PostgresStore(database_url)
     if os.getenv("LINGMATE_STORAGE", "sqlite").lower() == "json":
         return JsonStore()
     db_path = os.getenv("LINGMATE_DB_PATH")
