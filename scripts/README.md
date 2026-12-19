@@ -48,3 +48,14 @@ and opens a PR into `agent/dev`.
 - `pull_candidates.ps1` now also **removes** installed models that `eval/model_candidates.txt` marks as
   dropped or replaced (comment lines with `ollama rm <tag>`), unless the tag is a candidate again.
   The log says `rm <tag>`.
+
+## backup_db.ps1 — copy of the hosted database (roadmap C.8 c)
+Copies the Neon database into `backups\lingmate-<date>.sqlite3` (newest 14 kept, log
+`backups\backup.log`). Needs `LINGMATE_BACKUP_DATABASE_URL=<Neon address>` in `.env`
+(not `LINGMATE_DATABASE_URL`, so the local app keeps its own SQLite). Neon's free plan
+restores only the last 6 hours, so this file is the real backup.
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\backup_db.ps1
+
+Open a backup locally: `$env:LINGMATE_DB_PATH="backups\lingmate-2026-12-19.sqlite3"; python main.py`.
+Put it back after a loss: `python -m core.migrate_pg --from backups\lingmate-<date>.sqlite3 --to <Neon address>`.

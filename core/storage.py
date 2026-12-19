@@ -1,4 +1,5 @@
 import json
+import logging
 from pathlib import Path
 from datetime import datetime
 from typing import Any, Dict, List, Optional
@@ -396,6 +397,9 @@ def make_store():
     if database_url:  # roadmap C.8 (b): hosted Postgres (Neon); SQLite stays the local default
         from core.storage_pg import PostgresStore
         return PostgresStore(database_url)
+    if os.getenv("RENDER"):  # roadmap C.8 (c): Render's disk is wiped on every deploy / restart
+        logging.getLogger("lingmate").warning(
+            "LINGMATE_DATABASE_URL не задан: данные лягут в SQLite на диске Render и пропадут при перезапуске.")
     if os.getenv("LINGMATE_STORAGE", "sqlite").lower() == "json":
         return JsonStore()
     db_path = os.getenv("LINGMATE_DB_PATH")

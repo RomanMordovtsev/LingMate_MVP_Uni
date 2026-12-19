@@ -1,4 +1,5 @@
 import hmac
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -30,6 +31,11 @@ from core.models import AuthRequest
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Roadmap C.8 (c): a hosted instance (Render sets RENDER=true) must not run without login,
+# or anyone with the URL could read every learner's data. LINGMATE_ALLOW_OPEN=1 overrides.
+if os.getenv("RENDER") and not auth.enabled() and os.getenv("LINGMATE_ALLOW_OPEN") != "1":
+    raise RuntimeError("На хостинге нужен вход: задай LINGMATE_AUTH=1 (см. docs/hosting/deploy-ru.md).")
 
 # Roadmap C.8 (a): with LINGMATE_AUTH on, /api/* needs a session and a user may only touch
 # their own data. These need no session: the page itself, status, and the auth endpoints.
@@ -143,6 +149,21 @@ def clean_vocab(vocab: list | None) -> list[str]:
 @app.get("/")
 def root() -> FileResponse:
     return FileResponse(BASE_DIR / "static" / "index.html")
+
+
+@app.get("/healthz")
+def healthz(db: bool = False):
+    """Render's health check (every few seconds): no database call by default, so the Neon
+    compute can still scale to zero. ``/healthz?db=1`` also pings the database (manual check)."""
+    info = {"ok": True, "storage": type(store).__name__, "auth": auth.enabled()}
+    if db:
+        try:
+            store.count_accounts()
+        except Exception as exc:  # noqa: BLE001 - report any driver error as unhealthy
+            return Response(content=f'{{"ok": false, "error": "{type(exc).__name__}"}}',
+                            status_code=503, media_type="application/json")
+        info["db"] = "ok"
+    return info
 
 
 @app.get("/api/status")
@@ -412,6 +433,14 @@ def _finish_roleplay(user_id: str, lesson: dict, *, finished: bool) -> dict:
         settings.setdefault("roleplay", {})[lesson["unit_id"]] = roleplay.record(summary)
         store.save_settings(user_id, settings)
     return summary
+
+
+@app.get("/api/history/{user_id}")
+def history(user_id: str, mode: str = "free_talk", limit: int = 20):
+    """Roadmap C.8 (c): the last free-talk messages, so another device shows the same chat."""
+    limit = max(1, min(limit, 50))
+    items = [m for m in store.get_history(user_id, limit=limit * 4) if m.get("mode") == mode]
+    return {"user_id": user_id, "mode": mode, "messages": items[-limit:]}
 
 
 @app.get("/api/progress/{user_id}")
