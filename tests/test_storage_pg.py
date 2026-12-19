@@ -95,3 +95,21 @@ def test_migrate_sqlite_to_postgres(pg_url, tmp_path, capsys):
     assert migrate_main(["--from", str(src), "--to", pg_url]) == 1   # not twice by accident
     assert "уже есть данные" in capsys.readouterr().out
     pg.close()
+
+
+@needs_pg
+def test_export_postgres_to_sqlite_round_trip(pg_url, tmp_path):
+    """C.8 (c): the nightly backup = a local SQLite file equal to the hosted database."""
+    from core.export_db import main as export_main
+    from core.storage_pg import PostgresStore
+    pg = PostgresStore(pg_url)
+    _exercise(pg)
+    pg.add_error("roman", {"error_category": "lexical"}, created_at="2026-12-01T10:00:00")
+    pg.create_account("roman@x.es", "roman", "hash")
+    assert export_main(["--from", pg_url, "--out", str(tmp_path), "--date", "2026-12-19"]) == 0
+    copy = SqliteStore(tmp_path / "lingmate-2026-12-19.sqlite3")
+    assert _snapshot(copy) == _snapshot(pg)
+    assert copy.get_errors("roman") == pg.get_errors("roman")
+    assert copy.get_history("roman")[0]["timestamp"] == pg.get_history("roman")[0]["timestamp"]
+    assert copy.get_account("roman@x.es")["password_hash"] == "hash"
+    pg.close()

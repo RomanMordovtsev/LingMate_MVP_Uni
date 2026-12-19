@@ -2549,6 +2549,15 @@ async function checkOnboarding() {
   }
 }
 
+// Roadmap C.8 (c): the same free-talk chat on every device (last messages from the server).
+async function loadHistory() {
+  const box = document.getElementById('freeTalkBox');
+  if (box.children.length) return;
+  const userId = document.getElementById('userId').value;
+  const data = await api('/api/history/' + encodeURIComponent(userId) + '?mode=free_talk&limit=20');
+  data.messages.forEach(m => appendMessage('freeTalkBox', m.sender === 'user' ? 'user' : 'bot', m.message));
+}
+
 window.addEventListener('load', async () => {
   try { if (!(await checkAuth())) return; } catch (err) { console.error(err); }
   fillVoiceSelect();
@@ -2577,6 +2586,8 @@ window.addEventListener('load', async () => {
   } catch (err) {
     console.error(err);
   }
+
+  try { await loadHistory(); } catch (err) { console.error(err); }
 });
 </script>
 </body>

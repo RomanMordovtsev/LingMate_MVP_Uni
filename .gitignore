@@ -38,3 +38,6 @@ eval/reports/_local_archive/
 
 # GECToR model files (python -m core.checkers.gector --download)
 models/
+
+# C.8 c: local copies of the hosted database (python -m core.export_db)
+backups/
