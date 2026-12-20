@@ -4,6 +4,11 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-20 — Deploy done with Roman (live session) + mobile feedback recorded
+- Roman followed `docs/hosting/deploy-ru.md` with the agent: Neon project (AWS Frankfurt, direct connection, no pooler), `migrate_pg` from `D:\Downloads\LingMate_test` (user_settings 1, messages 24, mistakes 8, vocabulary 19, completed_scenarios 2, error_log 4, active_lessons 1), Render Blueprint from `agent/dev` → https://lingmate.onrender.com live, first account `roman-demo`. Laptop + iPhone show the same data; free talk with Gemini works.
+- Guide gaps found on the way (fix in the guide later): Neon's new onboarding shows the pooled string with no toggle → remove `-pooler` by hand; PowerShell needs the URL in single quotes (`&`); local untracked eval reports block `git pull` → move them to `eval/reports/_local_archive`; Render's Blueprint form defaults to `main` → pick `agent/dev`.
+- `docs/feedback/2026-12-20-mobile-after-deploy.md`: 4 mobile layout findings from Roman (block order, empty lesson box, cut selects, button under Safari's bar) → with C.8 (d); agent notes: Yuji says «lista» (feminine), `Vocab:` label in English.
+
 ## 2026-12-19 — C.8 slice (c): Render deploy config, health check, chat history, backups, Russian guide (scheduled run)
 - Branch `agent/deploy-render` → PR into `agent/dev`. No open PRs (#54, #55 merged 19.12), no new comments from Roman. docs/feedback: nothing new after 2026-12-05. Notion: page last edited 18.12, «chaval» already synced → nothing to add. Saturday, ISO week 51 (odd) → not a scouting day.
 - Task: next C.8 slice (c). `render.yaml` (free, Frankfurt, branch `agent/dev`, `--proxy-headers`, health check `/healthz`, secrets `sync: false`, generated session key); `/healthz` (no DB call; `?db=1` pings); start refused on Render without `LINGMATE_AUTH=1` (`LINGMATE_ALLOW_OPEN=1` overrides), warning when Render would use SQLite; `GET /api/history/{user}` (free talk, ≤ 50) + UI loads the last 20 messages after login; `core/export_db` (Neon → `backups/lingmate-<date>.sqlite3`, atomic, keeps 14) + `scripts/backup_db.ps1` (`LINGMATE_BACKUP_DATABASE_URL` in local `.env`); `docs/hosting/deploy-ru.md`.
