@@ -97,6 +97,29 @@ def test_turn_tone_issues_reads_reply_notes_and_explanation():
     assert turn_tone_issues({"reply": "Vale.", "correction": None}) == []
 
 
+def test_persona_prompt_says_yuji_speaks_in_the_masculine():
+    p = persona_prompt(SETTINGS)
+    assert "young man" in p and "estoy listo" in p and "я рад" in p
+
+
+@pytest.mark.parametrize("reply", [
+    "¡Claro! Siempre estoy lista para charlar.",      # seen live 2026-12-20 (docs/feedback)
+    "Me siento muy contenta de hablar contigo.",
+    "Я очень рада, что ты пришёл!",
+])
+def test_self_gender_flags_feminine_self_reference_in_yuji_reply(reply):
+    assert [i["kind"] for i in turn_tone_issues({"reply": reply})] == ["self_gender"]
+
+
+@pytest.mark.parametrize("out", [
+    {"reply": "¡Claro! Siempre estoy listo para charlar."},
+    {"reply": "¿Estás lista para el examen?"},                         # about the learner
+    {"reply": "Vale.", "correction": {"explanation": "Ты женщина: «estoy contenta» — верно."}},
+])
+def test_self_gender_leaves_masculine_and_learner_forms_alone(out):
+    assert turn_tone_issues(out) == []
+
+
 # --- UI texts ------------------------------------------------------------------
 
 def _ui_strings():

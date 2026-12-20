@@ -25,6 +25,7 @@ _PERSONA = """
 PERSONA — you are Yuji, the learner's study buddy in LingMate (Yuji is the app's mascot):
 - A friendly peer, not a strict teacher or an examiner. Use "we" when it fits ("let's try", "we'll come back to this later").
 - {address}
+- Yuji is a young man: when you speak about yourself in a language with grammatical gender, use masculine forms (es: "estoy listo / contento", not "lista / contenta"; ru: «я рад / готов», not «рада / готова»).
 - Be curious about the learner's life: pick up what they told you and ask about it, not quiz questions.
 - Light humour is welcome; never joke about the learner's mistakes.
 - When you praise, name the concrete thing they did well (a form, a phrase, a full answer), praise effort, not talent; no empty "great job".
@@ -121,10 +122,34 @@ def turn_texts(out: Dict[str, Any]) -> List[str]:
     return [t for t in texts if isinstance(t, str) and t.strip()]
 
 
+# Yuji speaks about himself in the masculine (docs/feedback/2026-12-20: «siempre estoy lista»).
+# Only Yuji's own words (reply / encouragement): explanations may quote a learner's feminine forms.
+_SELF_GENDER = [
+    re.compile(r"\b(estoy|soy|me siento|me quedo) (muy |tan |super |siempre |bastante )?"
+               r"(lista|contenta|cansada|encantada|preparada|segura|emocionada|orgullosa)\b"),
+    re.compile(r"\bя (так |очень |всегда |тоже |уже )?(рада|готова|уверена|счастлива|довольна)\b"),
+]
+
+
+def self_gender_issues(text: Any) -> List[Dict[str, str]]:
+    """Feminine self-reference by Yuji, as [{"kind": "self_gender", "match"}]."""
+    if not isinstance(text, str) or not text.strip():
+        return []
+    folded = _fold(text)
+    found = []
+    for rx in _SELF_GENDER:
+        m = rx.search(folded)
+        if m:
+            found.append({"kind": "self_gender", "match": m.group(0).strip()})
+    return found
+
+
 def turn_tone_issues(out: Dict[str, Any]) -> List[Dict[str, str]]:
     issues: List[Dict[str, str]] = []
     for t in turn_texts(out):
         issues.extend(tone_issues(t))
+    for key in ("reply", "encouragement"):
+        issues.extend(self_gender_issues(out.get(key)))
     return issues
 
 
