@@ -148,7 +148,16 @@ def clean_vocab(vocab: list | None) -> list[str]:
 
 @app.get("/")
 def root() -> FileResponse:
-    return FileResponse(BASE_DIR / "static" / "index.html")
+    # no-cache: the service worker's background check always sees a new deploy (C.8 d)
+    return FileResponse(BASE_DIR / "static" / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/sw.js")
+def service_worker() -> FileResponse:
+    """Roadmap C.8 (d) part 2: the service worker lives at the site root so its scope is the
+    whole app; ``no-cache`` makes the browser check for a new version on every visit."""
+    return FileResponse(BASE_DIR / "static" / "sw.js", media_type="application/javascript",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
 
 
 @app.get("/healthz")
