@@ -1,6 +1,6 @@
 {
  "root": "D:\\Downloads\\Обучение",
- "note": "Files already distilled into docs/research (state 2026-12-13). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments.",
+ "note": "Files already distilled into docs/research (state 2026-12-20). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments.",
  "processed": [
   {
    "path": "Morphosyntax/Assignments/Assignment_1_The_Acquisition_of_Morphosyntax.docx",
@@ -1077,6 +1077,38 @@
   {
    "path": "Semantic Analysis/Материалы/Valenzuela_2020 [chapter on applications of semantics in TESOL]_ok.pdf",
    "size": 20041069
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Essay 1.txt",
+   "size": 801
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Essay 3.txt",
+   "size": 737
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Essay 4.txt",
+   "size": 1012
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Heart of Darkness-p1.pdf",
+   "size": 5575
+  },
+  {
+   "path": "Semantic Analysis/Материалы/SemADL_Handout3_Unit3.docx",
+   "size": 183800
+  },
+  {
+   "path": "Semantic Analysis/Материалы/SemADL_Handout4.docx",
+   "size": 184667
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Unit 3 - 26-27.pdf",
+   "size": 1323043
+  },
+  {
+   "path": "Semantic Analysis/Материалы/Unit 4 - 26-27.pdf",
+   "size": 2087363
   }
  ],
  "excluded": [
