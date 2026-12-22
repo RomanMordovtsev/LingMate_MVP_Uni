@@ -2,8 +2,16 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LingMate MVP</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LingMate</title>
+  <!-- Roadmap C.8 (d): installable web app (home-screen icon, own window). -->
+  <link rel="manifest" href="/static/manifest.webmanifest" />
+  <meta name="theme-color" content="#e54d2e" />
+  <link rel="icon" type="image/png" href="/static/icons/yuji-192.png" />
+  <link rel="apple-touch-icon" href="/static/icons/yuji-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="LingMate" />
   <style>
     :root {
       --bg: #f4f7fb;
@@ -399,6 +407,46 @@
     #obLanguages + button { width: auto; }
     .ob-error { color: var(--accent); min-height: 1em; }
     .auth-locked .wrap > :not(#authCard) { display: none !important; }
+
+    /* Settings fold + compact header (docs/feedback/2026-12-20 §1) */
+    #settingsBox > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+    .hero-head { display: flex; align-items: center; gap: 12px; }
+    .hero-avatar { display: none; width: 52px; height: 52px; border-radius: 50%; flex: none; }
+    body.onboarded #modeGrid { display: none; }   /* promo cards only before onboarding */
+    .lesson-hint { margin-top: 12px; }
+    #programToggle { display: none; width: auto; margin-top: 10px; }
+
+    /* Phone layout (docs/feedback/2026-12-20 §1–4) */
+    @media (max-width: 720px) {
+      .wrap { display: flex; flex-direction: column; padding: 12px 12px calc(96px + env(safe-area-inset-bottom)); }
+      .wrap > * { margin-top: 0 !important; margin-bottom: 14px; }
+      .card, .dashboard-box { padding: 14px; }
+      /* most important first: header with settings folded → today/warm-up/lesson → chat → the rest */
+      .hero { order: 1; }
+      #onboarding { order: 2; }
+      #programCard { order: 3; }
+      .main-grid { order: 4; gap: 14px; }
+      #errorsCard { order: 5; }
+      #placementCard { order: 6; }
+      .dashboard-grid { order: 7; gap: 14px; }
+      #modeGrid { display: none; }
+      #debugSnapshot { order: 8; }
+      .footer-note { order: 9; }
+      .hero .pill-row, .hero-subtitle, .avatar-box { display: none; }
+      .hero-avatar { display: block; }
+      .hero-title { font-size: 28px; margin: 0; }
+      .hero-head { margin-bottom: 6px; }
+      .section-title { font-size: 22px; }
+      /* §3: one column, so selects are not cut */
+      .row { grid-template-columns: 1fr; }
+      .row.keep2 { grid-template-columns: 1fr 1fr; }
+      /* §4: buttons stay on one line */
+      .row button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .chatbox { height: 46vh; max-height: 340px; }
+      /* the full unit list is long: folded under «Сегодня» so the chat is not 3000 px down */
+      #programToggle { display: block; }
+      #programCard:not(.list-open) #programList { display: none; }
+    }
 </style>
 </head>
 <body>
@@ -434,11 +482,16 @@
         <span class="pill">Голосовой ввод</span>
       </div>
 
-      <h1 class="hero-title">LingMate</h1>
+      <div class="hero-head">
+        <img class="hero-avatar" src="/static/icons/yuji-192.png" alt="Юдзи" />
+        <h1 class="hero-title">LingMate</h1>
+      </div>
       <p class="hero-subtitle">
         Интеллектуальная платформа для изучения языка через живой диалог, сценарные уроки и персонализированную практику.
       </p>
 
+      <details id="settingsBox" open>
+      <summary>⚙️ Настройки и профиль</summary>
       <div class="row">
         <div>
           <label>ID пользователя</label>
@@ -499,6 +552,7 @@
         <button class="ghost" onclick="loadProgress()">Обновить прогресс</button>
         <button class="ghost" onclick="openOnboarding()">Мой профиль</button>
       </div>
+      </details>
 
       <p class="status-line" id="statusLine">Статус: не загружено</p>
     </div>
@@ -569,7 +623,7 @@
     </div>
   </div>
 
-  <div class="mode-grid">
+  <div class="mode-grid" id="modeGrid">
     <div class="mode-card accent">
       <h3>💬 Свободный разговор</h3>
       <p>
@@ -694,6 +748,7 @@
       <div class="choice-row" style="margin-top:8px;" id="reviewActions"></div>
     </div>
     <div id="lessonToday" class="lesson-today" style="display:none;"></div>
+    <button class="ghost" id="programToggle" type="button" onclick="toggleProgramList()">Вся программа ▾</button>
     <div id="programList" style="margin-top:10px;"></div>
   </div>
 
@@ -712,7 +767,7 @@
       <div class="chatbox" id="freeTalkBox"></div>
       <textarea id="freeTalkInput" placeholder="Напиши или продиктуй сообщение на изучаемом языке"></textarea>
 
-      <div class="row" style="margin-top:12px;">
+      <div class="row keep2" style="margin-top:12px;">
         <button class="secondary" onclick="sendFreeTalk()">Отправить</button>
         <button class="ghost" onclick="dictateTo('freeTalkInput')">🎤 Микрофон</button>
       </div>
@@ -730,12 +785,16 @@
       </div>
 
       <div class="lesson-meta" id="lessonIntro" style="display:none;"></div>
-      <div class="chatbox" id="lessonBox" style="margin-top:12px;"></div>
-      <textarea id="lessonInput" placeholder="Напиши или скажи на изучаемом языке"></textarea>
+      <p class="muted lesson-hint" id="lessonHint">Выбери ситуацию и нажми «Начать урок» — здесь появится разговор.</p>
+      <!-- §2 (docs/feedback/2026-12-20): the lesson chat appears only once a lesson is running -->
+      <div id="lessonChat" style="display:none;">
+        <div class="chatbox" id="lessonBox" style="margin-top:12px;"></div>
+        <textarea id="lessonInput" placeholder="Напиши или скажи на изучаемом языке"></textarea>
 
-      <div class="row" style="margin-top:12px;">
-        <button class="secondary" onclick="sendLesson()">Отправить</button>
-        <button class="ghost" onclick="dictateTo('lessonInput')">🎤 Микрофон</button>
+        <div class="row keep2" style="margin-top:12px;">
+          <button class="secondary" onclick="sendLesson()">Отправить</button>
+          <button class="ghost" onclick="dictateTo('lessonInput')">🎤 Микрофон</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1158,7 +1217,7 @@ async function sendFreeTalk() {
     }
 
     if (vocabList.length > 0) {
-      botText += '\nVocab: ' + vocabList.join(', ');
+      botText += '\nСлова: ' + vocabList.join(', ');
     }
 
     botText += modelLabel(data);
@@ -1179,6 +1238,16 @@ async function sendFreeTalk() {
   }
 }
 
+function toggleProgramList() {
+  const open = document.getElementById('programCard').classList.toggle('list-open');
+  document.getElementById('programToggle').textContent = open ? 'Свернуть программу ▴' : 'Вся программа ▾';
+}
+
+function showLessonChat() {
+  document.getElementById('lessonChat').style.display = 'block';
+  document.getElementById('lessonHint').style.display = 'none';
+}
+
 async function startLesson() {
   UNIT_RP = null;
   const scenarioId = document.getElementById('scenarioSelect').value;
@@ -1187,6 +1256,7 @@ async function startLesson() {
     scenario_id: scenarioId
   });
 
+  showLessonChat();
   document.getElementById('lessonBox').innerHTML = '';
   // Re-enable input in case it was disabled by a previous completed lesson
   document.getElementById('lessonInput').disabled = false;
@@ -1241,7 +1311,7 @@ async function sendLesson() {
     }
 
     if (vocabList.length > 0) {
-      botText += '\nVocab: ' + vocabList.join(', ');
+      botText += '\nСлова: ' + vocabList.join(', ');
     }
 
     botText += modelLabel(data);
@@ -1828,6 +1898,7 @@ async function startUnitRoleplay(unitId) {
   row.appendChild(fin);
   intro.appendChild(row);
   renderRoleplayTargets([], []);
+  showLessonChat();
   document.getElementById('lessonBox').innerHTML = '';
   document.getElementById('lessonInput').disabled = false;
   data.example_dialogue.forEach(m => appendMessage('lessonBox', 'bot', m.text));
@@ -2514,6 +2585,7 @@ async function saveProfile() {
   try {
     const data = await api('/api/profile', 'POST', body);
     applyProfileToQuickForm(data.profile);
+    document.body.classList.add('onboarded');
     closeOnboarding();
     document.getElementById('statusLine').textContent = 'Статус: профиль сохранён, можно практиковаться';
     await loadProgress();
@@ -2541,6 +2613,7 @@ function applyProfileToQuickForm(p) {
 async function checkOnboarding() {
   const userId = document.getElementById('userId').value;
   const data = await api('/api/profile/' + encodeURIComponent(userId));
+  document.body.classList.toggle('onboarded', !!data.onboarding_completed);
   if (data.onboarding_completed) {
     applyProfileToQuickForm(data.profile);
   } else {
@@ -2557,6 +2630,12 @@ async function loadHistory() {
   const data = await api('/api/history/' + encodeURIComponent(userId) + '?mode=free_talk&limit=20');
   data.messages.forEach(m => appendMessage('freeTalkBox', m.sender === 'user' ? 'user' : 'bot', m.message));
 }
+
+// Phone: settings start folded (docs/feedback/2026-12-20 §1); desktop keeps them open.
+const PHONE = window.matchMedia('(max-width: 720px)');
+function syncSettingsFold() { document.getElementById('settingsBox').open = !PHONE.matches; }
+syncSettingsFold();
+if (PHONE.addEventListener) PHONE.addEventListener('change', syncSettingsFold);
 
 window.addEventListener('load', async () => {
   try { if (!(await checkAuth())) return; } catch (err) { console.error(err); }
