@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-22 — C.8 slice (e): warm-up without internet (offline review queue) (scheduled run)
+- Branch `agent/offline-review-queue` from `agent/dev` (PRs #58–#61 merged, no open PRs, no comments from Roman). Notion page last edited 18.12, all entries already synced. docs/feedback: nothing new after 2026-12-20. Tuesday, ISO week 52 → ordinary day.
+- `srs.offline_pack` / `srs.sync_day` (pure); `GET /api/srs/{user}/offline-pack`, `POST /api/srs/{user}/sync`; the review grading moved into `_grade_review(day=…)` shared by online review and sync (no behaviour change online). Settings additive: `srs_synced[lang]` (last 300 ids).
+- Decision: offline the client **never grades** (Roman 2026-12-02 strict check); it shows the right answer after the attempt (retrieval first, then feedback), the grade comes on sync and counts for the day the answer was given. Trade-off: the pack holds the answers on the device (a learner could peek in devtools) — fine for self-study, noted in the PR; cleared on logout because error cards contain the learner's own sentences.
+- Tests 627 → 634 (`tests/test_offline_review.py`). Self-test (fresh DB, no keys, Pixel 7): pack 6 cards → offline reload → banner «Разминка без интернета (6)» → 3 answers (right / *No estoy en la línea.* / «Не помню») queued with the answer shown → back online → reload + sync «верно 1 из 3», queue empty, due 6 → 5, reviewed_today 3; no console errors. Fixed: banner text squeezed next to the button on a phone (now wraps).
+
+---
+
 ## 2026-12-21 — C.8 slice (d) part 2: service worker (offline shell) + cold-start / offline / install banner (scheduled run)
 - Branch `agent/pwa-offline-shell`, **branched from `agent/mobile-layout` (PR #59, unmerged: manifest + icons)** → PR into `agent/dev`; merge #59 first. Open PRs: #58 (research ingest), #59 (mine), #60 (eval reports task) → one agent feature PR open, 2a does not apply. No comments from Roman on #58–#60. Notion: page last edited 18.12, everything already synced. docs/feedback: nothing new after 2026-12-20 (handled in #59). Monday, ISO week 52 → ordinary day.
 - `static/sw.js` + `GET /sw.js` (root scope, `no-cache`); `/` now also `no-cache` so the background check sees a new deploy. Shell only (no user data; `/api/*` always network). Stale-while-revalidate; old `lingmate-*` caches dropped on activate; etag change on `/` → page gets `shell-updated` → «Есть новая версия LingMate» + «Обновить».

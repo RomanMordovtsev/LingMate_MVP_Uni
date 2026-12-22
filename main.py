@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 
 from core.models import (UserSettings, ChatRequest, LessonStartRequest, LessonMessageRequest, PlacementRequest,
                          PracticeCheckRequest, PracticeFinishRequest,
-                         InputCheckRequest, InputFinishRequest, RoleplayRequest, SrsReviewRequest)
+                         InputCheckRequest, InputFinishRequest, RoleplayRequest, SrsReviewRequest, SrsSyncRequest)
 from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
@@ -694,37 +694,92 @@ def _srs_card(user_id: str, req: SrsReviewRequest):
     return settings, card, today, tz_offset
 
 
+def _grade_review(settings: dict, card: dict, response, mode: str, day, language: str) -> dict:
+    """Strict check of one answer on the learner's local `day` (online: today; offline sync: the day it
+    was given). Sets the next due day and counts the review toward that day's goal; an «unverified»
+    answer (no model to judge a different version) is not graded."""
+    mode = mode if mode in ("typed", "spoken") else "typed"
+    states = settings.setdefault("srs", {}).setdefault(language, {})
+    card = srs.with_state(card, states.get(card["id"]))
+    res = srs.check(card, response, mode, _learner_level(settings, language))
+    if srs.needs_judge(card, res):
+        # The stored correction is one right version, not the only one (Roman 2026-12-15, option b).
+        res = srs.judged(res, llm.judge_alternative(
+            wrong=card["prompt"], corrected=card["answer"], response=res["response"], category=card["category"],
+            explanation=card.get("explain_ru", ""), target_language=settings.get("target_language") or language))
+        if res["result"] == "alternative":
+            st = states.setdefault(card["id"], {})
+            st["accepted"] = list(dict.fromkeys((st.get("accepted") or []) + [res["response"]]))[-5:]
+    if res["grade"] is not None:
+        states[card["id"]] = srs.schedule(states.get(card["id"]), res["grade"], day)
+        log = settings.setdefault("srs_log", {}).setdefault(language, {})
+        log[day.isoformat()] = int(log.get(day.isoformat(), 0)) + 1
+    return res
+
+
 @app.post("/api/srs/{user_id}/review")
 def srs_review(user_id: str, req: SrsReviewRequest):
     """Strict check of the typed / spoken answer; the server sets the grade (Roman 2026-12-02)
     → next due day in settings["srs"][language]; the review counts toward today's goal."""
     settings, card, today, tz_offset = _srs_card(user_id, req)
-    mode = req.mode if req.mode in ("typed", "spoken") else "typed"
-    states = settings.setdefault("srs", {}).setdefault(req.language, {})
-    card = srs.with_state(card, states.get(card["id"]))
-    res = srs.check(card, req.response, mode, _learner_level(settings, req.language))
-    if srs.needs_judge(card, res):
-        # The stored correction is one right version, not the only one (Roman 2026-12-15, option b).
-        res = srs.judged(res, llm.judge_alternative(
-            wrong=card["prompt"], corrected=card["answer"], response=res["response"], category=card["category"],
-            explanation=card.get("explain_ru", ""), target_language=settings.get("target_language") or req.language))
-        if res["result"] == "alternative":
-            st = states.setdefault(card["id"], {})
-            st["accepted"] = list(dict.fromkeys((st.get("accepted") or []) + [res["response"]]))[-5:]
-    if res["grade"] is None:      # unverified: no model to judge a different version → no grade
-        settings.setdefault("user_id", user_id)
-        store.save_settings(user_id, settings)
-        cards = _srs_cards(req.language, settings, tz_offset, user_id)
-        return {"card_id": card["id"], **res, "state": states.get(card["id"]),
-                **srs.summary(cards, states, today, _reviews_today(settings, req.language, today))}
-    states[card["id"]] = srs.schedule(states.get(card["id"]), res["grade"], today)
-    log = settings.setdefault("srs_log", {}).setdefault(req.language, {})
-    log[today.isoformat()] = int(log.get(today.isoformat(), 0)) + 1
+    res = _grade_review(settings, card, req.response, req.mode, today, req.language)
     settings.setdefault("user_id", user_id)
     store.save_settings(user_id, settings)
+    states = _srs_states(settings, req.language)
     cards = _srs_cards(req.language, settings, tz_offset, user_id)
-    return {"card_id": card["id"], **res, "state": states[card["id"]],
-            **srs.summary(cards, states, today, log[today.isoformat()])}
+    return {"card_id": card["id"], **res, "state": states.get(card["id"]),
+            **srs.summary(cards, states, today, _reviews_today(settings, req.language, today))}
+
+
+@app.get("/api/srs/{user_id}/offline-pack")
+def srs_offline_pack(user_id: str, language: str = "es", tz_offset: int = 0):
+    """Cards for a warm-up without internet (roadmap C.8 slice e): due today or in the next days,
+    with the answer that the page shows only after the attempt. Grading stays on the server (sync)."""
+    tz_offset, today = _local_today(tz_offset)
+    settings = store.get_settings(user_id) or {}
+    cards, states = _srs_cards(language, settings, tz_offset, user_id), _srs_states(settings, language)
+    return {"language": language, "user_id": user_id, "made": today.isoformat(),
+            "cards": srs.offline_pack(cards, states, today)}
+
+
+@app.post("/api/srs/{user_id}/sync")
+def srs_sync(user_id: str, req: SrsSyncRequest):
+    """Answers queued offline, graded in the order given with the same strict check, each on its own
+    local day. Status per answer: graded | unverified | duplicate (already synced) | not_due (reviewed
+    meanwhile, e.g. on another device) | missing (card left the deck) | too_old (bad day / > 14 days)."""
+    tz_offset, today = _local_today(req.tz_offset)
+    settings = store.get_settings(user_id) or {}
+    cards = {c["id"]: c for c in _srs_cards(req.language, settings, tz_offset, user_id)}
+    synced = settings.setdefault("srs_synced", {}).setdefault(req.language, [])
+    seen, results = set(synced), []
+    for rv in req.reviews:
+        out = {"id": rv.id, "card_id": rv.card_id}
+        day = srs.sync_day(rv.day, today)
+        card = cards.get(rv.card_id)
+        state = _srs_states(settings, req.language).get(rv.card_id)
+        if rv.id in seen:
+            out["status"] = "duplicate"
+        elif day is None:
+            out["status"] = "too_old"
+        elif card is None or (state or {}).get("suspended"):
+            out["status"] = "missing"
+        elif srs.due_day(card, state) > day:
+            out["status"] = "not_due"
+        else:
+            res = _grade_review(settings, card, rv.response, rv.mode, day, req.language)
+            out.update({k: res.get(k) for k in ("result", "grade", "answer", "response", "note_ru", "diff")})
+            out["status"] = "unverified" if res["grade"] is None else "graded"
+        seen.add(rv.id)
+        synced.append(rv.id)
+        results.append(out)
+    settings["srs_synced"][req.language] = synced[-srs.SYNC_KEEP_IDS:]
+    settings.setdefault("user_id", user_id)
+    store.save_settings(user_id, settings)
+    states = _srs_states(settings, req.language)
+    return {"language": req.language, "results": results,
+            "graded": sum(r["status"] == "graded" for r in results),
+            "right": sum(r.get("grade") in ("good", "hard") for r in results),
+            **srs.summary(list(cards.values()), states, today, _reviews_today(settings, req.language, today))}
 
 
 @app.post("/api/srs/{user_id}/suspend")
