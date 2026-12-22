@@ -406,7 +406,15 @@
     .lang-row button { width: 44px; flex: 0 0 44px; padding: 10px 0; }
     #obLanguages + button { width: auto; }
     .ob-error { color: var(--accent); min-height: 1em; }
-    .auth-locked .wrap > :not(#authCard) { display: none !important; }
+    .auth-locked .wrap > :not(#authCard):not(#netBanner) { display: none !important; }
+
+    /* Roadmap C.8 (d) part 2: cold start / offline / new version / install hint */
+    .net-banner { display: none; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 14px;
+                  border-radius: 14px; background: var(--bot); border: 1px solid #f5d77a; font-size: 14px; }
+    .net-banner.show { display: flex; }
+    .net-banner img { width: 32px; height: 32px; border-radius: 50%; flex: none; }
+    .net-banner span { flex: 1; }
+    .net-banner button { width: auto; flex: none; padding: 8px 12px; }
 
     /* Settings fold + compact header (docs/feedback/2026-12-20 §1) */
     #settingsBox > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
@@ -422,6 +430,7 @@
       .wrap > * { margin-top: 0 !important; margin-bottom: 14px; }
       .card, .dashboard-box { padding: 14px; }
       /* most important first: header with settings folded → today/warm-up/lesson → chat → the rest */
+      #netBanner { order: 0; }
       .hero { order: 1; }
       #onboarding { order: 2; }
       #programCard { order: 3; }
@@ -451,6 +460,11 @@
 </head>
 <body>
 <div class="wrap">
+  <div id="netBanner" class="net-banner" role="status" aria-live="polite">
+    <img src="/static/icons/yuji-192.png" alt="" />
+    <span id="netBannerText"></span>
+    <button id="netBannerBtn" class="secondary" style="display:none;"></button>
+  </div>
   <div class="card" id="authCard" style="display:none; max-width:420px; margin:40px auto;">
     <img src="/static/yuji-lingmate.png" alt="Юдзи" style="width:96px; display:block; margin:0 auto 8px;" />
     <h2 style="text-align:center;">Вход в LingMate</h2>
@@ -2637,8 +2651,79 @@ function syncSettingsFold() { document.getElementById('settingsBox').open = !PHO
 syncSettingsFold();
 if (PHONE.addEventListener) PHONE.addEventListener('change', syncSettingsFold);
 
+// Roadmap C.8 (d) part 2: the page itself comes from the service worker cache, so on the free
+// hosting it opens at once even while the server wakes up; this banner says what is going on.
+const NET_TEXT = {
+  wake: 'Юдзи просыпается: бесплатный сервер засыпает, когда им не пользуются. Обычно это до минуты — данные подтянутся сами.',
+  offline: 'Нет интернета. Страница сохранена, а уроки и разговор с Юдзи заработают, когда связь вернётся.',
+  update: 'Есть новая версия LingMate.',
+  ios: 'Можно открыть LingMate как приложение: в Safari «Поделиться» → «На экран «Домой»».',
+  install: 'Можно поставить LingMate на экран как приложение.',
+};
+const NET = { kind: null, bootFailed: false, installEvent: null };
+function showNetBanner(kind, btnText, onClick) {
+  NET.kind = kind;
+  document.getElementById('netBannerText').textContent = NET_TEXT[kind];
+  const btn = document.getElementById('netBannerBtn');
+  btn.style.display = btnText ? 'inline-block' : 'none';
+  btn.textContent = btnText || '';
+  btn.onclick = onClick || null;
+  document.getElementById('netBanner').classList.add('show');
+}
+function hideNetBanner(kind) {
+  if (kind && NET.kind !== kind) return;
+  NET.kind = null;
+  document.getElementById('netBanner').classList.remove('show');
+}
+function storageGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function storageSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+
+function isStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+}
+// Install hint: once, only after onboarding (engagement.md: no extra asks for a new learner), never inside the installed app.
+function maybeInstallHint() {
+  if (isStandalone() || storageGet('lm_install_hint') === 'done' || NET.kind) return;
+  if (!document.body.classList.contains('onboarded')) return;
+  const dismiss = () => { storageSet('lm_install_hint', 'done'); hideNetBanner(); };
+  if (NET.installEvent) {
+    showNetBanner('install', 'Установить', async () => {
+      NET.installEvent.prompt();
+      try { await NET.installEvent.userChoice; } catch (e) {}
+      NET.installEvent = null; dismiss();
+    });
+  } else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && PHONE.matches) {
+    showNetBanner('ios', 'Понятно', dismiss);
+  }
+}
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); NET.installEvent = e; maybeInstallHint(); });
+window.addEventListener('appinstalled', () => { storageSet('lm_install_hint', 'done'); hideNetBanner('install'); });
+window.addEventListener('offline', () => showNetBanner('offline'));
+window.addEventListener('online', () => {
+  hideNetBanner('offline');
+  if (NET.bootFailed) window.location.reload();  // the first load did not reach the server: start again
+});
+
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('/sw.js').catch(err => console.warn('service worker', err));
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'shell-updated') showNetBanner('update', 'Обновить', () => window.location.reload());
+  });
+}
+
 window.addEventListener('load', async () => {
-  try { if (!(await checkAuth())) return; } catch (err) { console.error(err); }
+  // a slow first answer = the free server is waking up (cold start)
+  const wakeTimer = setTimeout(() => showNetBanner(navigator.onLine === false ? 'offline' : 'wake'), 2500);
+  try {
+    if (!(await checkAuth())) return;  // login card (the finally below hides the banner)
+  } catch (err) {
+    console.error(err);
+    NET.bootFailed = true;
+    if (navigator.onLine === false) showNetBanner('offline');
+  } finally {
+    clearTimeout(wakeTimer);
+    hideNetBanner('wake');
+  }
   fillVoiceSelect();
   try {
     const data = await api('/api/status');
@@ -2667,6 +2752,7 @@ window.addEventListener('load', async () => {
   }
 
   try { await loadHistory(); } catch (err) { console.error(err); }
+  maybeInstallHint();
 });
 </script>
 </body>
