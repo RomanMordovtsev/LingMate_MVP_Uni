@@ -1,4 +1,4 @@
-# LingMate: download the Ollama candidates from eval/model_candidates.txt (roadmap 5.7).
+﻿# LingMate: download the Ollama candidates from eval/model_candidates.txt (roadmap 5.7).
 # Separate from the eval (docs/feedback/2026-11-16 §3): pulls took 1.5 h on 15.11 and ate
 # the eval's time limit. Run it any time before Sunday 19:00 (by hand or as its own task),
 # and nightly_eval.ps1 calls it again at the END of the night for anything still missing.

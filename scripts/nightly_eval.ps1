@@ -1,4 +1,4 @@
-# LingMate: weekly model comparison on Roman's Windows computer (roadmap 5.6).
+﻿# LingMate: weekly model comparison on Roman's Windows computer (roadmap 5.6).
 # Run by Windows Task Scheduler (see scripts/README.md). Uses the local .env
 # (Gemini key) and the local Ollama; keys never leave this computer.
 # Output: eval/reports/*.json + *.md, and eval/reports/nightly-<date>.log.

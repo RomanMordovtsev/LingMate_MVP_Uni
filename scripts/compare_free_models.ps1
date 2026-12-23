@@ -1,4 +1,4 @@
-# LingMate: run the eval NOW on every free cloud model (roadmap 5.8), on Roman's computer.
+﻿# LingMate: run the eval NOW on every free cloud model (roadmap 5.8), on Roman's computer.
 # Uses the OPENAI_COMPAT_<NAME>_* endpoints from the local .env (keys never leave this computer)
 # and tries several models per provider. Each model = one pass of all eval cases with the
 # "roman" profile (~65 requests), so a free tier's daily limit (Groq: ~100 requests a day per
