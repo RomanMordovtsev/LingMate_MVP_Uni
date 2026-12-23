@@ -1548,6 +1548,17 @@ function renderLessonToday(f, titles) {
   box.appendChild(head);
   const stk = streakText(f.streak);
   if (stk) box.appendChild(el('div', stk, 'streak-line'));
+  // Roadmap 2.2: wrap-up of the day — 1 highlight + 1 thing to remember (engagement.md rule 6).
+  const wu = f.wrapup;
+  if (wu) {
+    const w = el('div', '', 'day-wrapup');
+    w.appendChild(el('div', 'Итог дня: ' + wu.highlight_ru));
+    const r = wu.remember;
+    if (r && r.corrected) w.appendChild(el('div', 'Запомнить: «' + r.original + '» → «' + r.corrected + '»'
+      + (r.explanation ? ' — ' + r.explanation : ''), 'muted'));
+    else if (r && r.chunk) w.appendChild(el('div', 'Запомнить фразу: «' + r.chunk + '»', 'muted'));
+    box.appendChild(w);
+  }
   const mem = memoryText(f.memory, titles);
   if (mem) box.appendChild(el('div', mem, 'tutor-memory'));
   const rv = f.review || {};

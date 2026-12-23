@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 4) — 2.2 slice 1: day wrap-up (live)
+- Branch `agent/session-wrapup` **from `agent/forgiving-streak` (PR #67)**.
+- `core/wrapup.py` + `wrapup` in `GET /api/lesson-flow`, «Итог дня» line in «Сегодня». Grounded in engagement.md rules 3 + 6, noticing of the own error (morphosyntax §2, sla §5).
+- Decisions (reversible): own correct free production ranks first (it is the mastery evidence of C.4); texts avoid gendered past forms (the learner's gender is unknown); «remember» = the latest correction of the day, not the most frequent (persistent ones are already in the warm-up).
+- Self-test (fresh DB, no keys, Pixel 7): 2 chat messages → «Итог дня: Сегодня в разговоре с Юдзи: 2 сообщения — это живая практика.»; no console errors. Tests 666 → 672.
+
+---
+
 ## 2026-12-23 (night, 3) — 2.1 slice 1: forgiving streak (live, Roman: «можно продолжить другие PR»)
 - Branch `agent/forgiving-streak` from `agent/dev` (#63–#66 merged). Models wait for Roman's Groq / Cloudflare keys.
 - `core/streak.py` + `streak` in `GET /api/lesson-flow`; UI line in «Сегодня». Grounded in engagement.md rules 1–2 (tiny commitment, forgiving streak, totals never reset) and the Northwestern WP-26-05 streak study cited there.
