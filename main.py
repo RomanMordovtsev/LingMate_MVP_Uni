@@ -15,7 +15,7 @@ from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core.llm_service import LLMService
-from core import fair_use, my_data, streak, wrapup
+from core import fair_use, my_data, reminders, streak, wrapup
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -329,6 +329,28 @@ def my_data_delete(user_id: str, req: DeleteMyDataRequest, response: Response):
     counts = store.delete_user(user_id)
     response.delete_cookie(auth.COOKIE_NAME, path="/")
     return {"ok": True, "deleted": counts}
+
+
+# --- reminders (roadmap 2.4 slice a: settings + schedule; sending comes in b/c) -------
+@app.get("/api/reminders/{user_id}")
+def reminders_get(user_id: str, tz_offset: int = 0):
+    settings = store.get_settings(user_id) or {}
+    prefs = reminders.normalize(settings.get("reminders"))
+    _, today = _local_today(tz_offset)
+    return {"reminders": prefs, "today": reminders.day_plan(prefs, today),
+            "email_time_options": reminders.EMAIL_TIME_OPTIONS}
+
+
+@app.post("/api/reminders/{user_id}")
+def reminders_save(user_id: str, body: dict):
+    try:
+        prefs = reminders.normalize(body.get("reminders") if isinstance(body.get("reminders"), dict) else body)
+    except reminders.ReminderError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    settings["reminders"] = prefs
+    store.save_settings(user_id, settings)
+    return {"ok": True, "reminders": prefs}
 
 
 @app.post("/api/setup")
