@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 5) — 2.4 slice (a): reminder schedule + settings (live)
+- Branch `agent/reminders-schedule` **from `agent/session-wrapup` (PR #68)**.
+- `core/reminders.py` (pure) + `GET/POST /api/reminders/{user}` (stored in `settings.reminders`, additive). Roman's decision 2026-11-01 (push 3–4 a day, one email, skipped after the goal, configurable times / quiet hours), engagement.md rules 3–4 (opt-in, own goal + next task, no guilt; texts pass `persona.scan`).
+- Decisions (reversible): all channels off by default; only the latest passed slot is sent (no burst after Render's free instance slept); no UI until sending works (b: Web Push needs VAPID keys + a sender; c: email service → ask Roman).
+- No Playwright run (no UI change). Tests 672 → 679.
+
+---
+
 ## 2026-12-23 (night, 4) — 2.2 slice 1: day wrap-up (live)
 - Branch `agent/session-wrapup` **from `agent/forgiving-streak` (PR #67)**.
 - `core/wrapup.py` + `wrapup` in `GET /api/lesson-flow`, «Итог дня» line in «Сегодня». Grounded in engagement.md rules 3 + 6, noticing of the own error (morphosyntax §2, sla §5).
