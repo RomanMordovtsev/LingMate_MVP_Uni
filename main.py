@@ -16,7 +16,7 @@ from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core import scenarios as scenario_templates
 from core.llm_service import LLMService
-from core import fair_use, my_data, reminders, streak, wrapup, yuji
+from core import aspect_drills, fair_use, my_data, reminders, streak, wrapup, yuji
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -780,6 +780,10 @@ def _srs_cards(language: str, settings: dict, tz_offset: int, user_id: str | Non
     """Lesson cards (chunks, missed exercises) + the learner's own persistent errors (3.1 slice 2)."""
     cards = [c for u in curriculum(language)
              for c in srs.unit_cards(u, practice.practice_for(language, u.id), settings, tz_offset)]
+    # 3.8: aspect contrast drills (RU speakers) once the past-tense units were met.
+    met = {u.id: min([d for d in (lesson_flow._local_day((settings.get(s) or {}).get(u.id, {}).get("at"), tz_offset)
+                                  for s in srs.SOURCE_STEPS) if d], default=None) for u in curriculum(language)}
+    cards += aspect_drills.cards(language, settings, met, settings.get("native_language"))
     if user_id:
         cards += srs.error_cards(store.get_errors(user_id), language)
     return cards

@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 9) — 3.8 slice 1: aspect contrast drills in the warm-up (live)
+- Branch `agent/aspect-drills` **from `agent/eval-varieties` (PR #72)**.
+- Content grounded in semantic-analysis §14 + morphosyntax §7, Roman's own case 03.12 («выходил выбросить мусор» → he bajado) already in unit 07; cited in `curriculum/es/SOURCES.md`. Level A2 so the explanation is shown to an A2 learner (B1 would give the «разберём позже» note).
+- Self-test (Pixel 7, settings with units 03 + 07 met): 12 drill cards in the deck; «Antes aquí … una biblioteca.» + «〰〰 шло в тот момент», *vivía* → diff vivía → había + explanation; no console errors. Tests 698 → 702.
+
+---
+
 ## 2026-12-23 (night, 8) — 4.12 + 4.13: varieties, code-switching and voice transcripts in the eval (live)
 - Branch `agent/eval-varieties` **from `agent/scenario-templates` (PR #71)**.
 - `eval/cases/es_varieties.jsonl` (12 clean cases with `tag`), `scoring.aggregate` → `false_positive_by_tag`, report rows; three rules in `CORRECTION_CONTRACT` (multilingual-education §12–13).

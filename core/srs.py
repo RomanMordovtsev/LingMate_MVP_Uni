@@ -230,7 +230,7 @@ def queue(cards: Iterable[dict], states: Dict[str, dict], today: date) -> List[d
 
 def public(card: dict) -> dict:
     """What the client shows before the attempt: the front only (the answer comes with the check)."""
-    out = {k: card[k] for k in ("id", "kind", "unit", "level", "front_ru", "category_ru") if k in card}
+    out = {k: card[k] for k in ("id", "kind", "unit", "level", "front_ru", "category_ru", "timeline_ru") if k in card}
     if card.get("prompt"):
         out["prompt"] = card["prompt"]
     return out

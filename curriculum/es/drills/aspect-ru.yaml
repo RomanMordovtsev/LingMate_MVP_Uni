@@ -1,0 +1,85 @@
+# Aspect contrast drills for Russian speakers (roadmap 3.8; semantic-analysis §14, morphosyntax §7).
+# Russian perfective/imperfective maps onto pretérito indefinido/imperfecto only partly. These
+# items target where the mapping breaks: bounded durations and counted repetitions (RU
+# imperfective «жил два года», «звонил три раза» → ES indefinido), the general-factual
+# imperfective («ты читал…?» = experience → pretérito perfecto in Spain), and the true matches
+# (background, habit, description → imperfecto). They join the warm-up (spaced repetition) once
+# the learner has met the past-tense units, and stay in review at B2+.
+# timeline: closed = a finished stretch ●━━● | single = one event / experience ● |
+#           ongoing = what was going on at that moment 〰 | repeated = a habit • • •
+language: es
+after_units: [es-a2-ayer-en-el-taller, es-a2-estaba-cuando]
+level: A2
+items:
+  - id: vivi-dos-anos
+    ru: "Я жил в Москве два года, потом переехал."
+    prompt: "___ dos años en Moscú y luego me mudé."
+    answers: ["viví", "estuve viviendo"]
+    timeline: closed
+    explain_ru: "«Жил» по-русски — несовершенный вид, но у отрезка есть рамка (dos años, потом переехал) → indefinido: viví."
+  - id: esperamos-media-hora
+    ru: "Вчера мы ждали автобус полчаса."
+    prompt: "Ayer ___ el autobús media hora."
+    answers: ["esperamos", "estuvimos esperando"]
+    timeline: closed
+    explain_ru: "Полчаса — закрытый отрезок, ожидание кончилось → indefinido (esperamos), хотя по-русски «ждали»."
+  - id: llame-tres-veces
+    ru: "Вчера я три раза звонил в банк."
+    prompt: "Ayer ___ tres veces al banco."
+    answers: ["llamé"]
+    timeline: closed
+    explain_ru: "Повторы, которые посчитаны (tres veces), — это законченное целое → indefinido: llamé. Imperfecto было бы «обычно звонил»."
+  - id: trabajo-toda-la-vida
+    ru: "Мой дед всю жизнь работал учителем."
+    prompt: "Mi abuelo ___ toda su vida de profesor."
+    answers: ["trabajó"]
+    timeline: closed
+    explain_ru: "«Всю жизнь» — жизнь закончилась, отрезок закрыт → indefinido: trabajó."
+  - id: estudie-todo-el-dia
+    ru: "Вчера я весь день учил испанский."
+    prompt: "Ayer ___ español todo el día."
+    answers: ["estudié", "estuve estudiando"]
+    timeline: closed
+    explain_ru: "Весь день вчера — день прошёл, рамка есть → estudié (или estuve estudiando, если подчеркнуть процесс)."
+  - id: has-leido-quijote
+    ru: "Ты читал «Дон Кихота»?"
+    prompt: "¿___ el Quijote?"
+    answers: ["has leído", "leíste"]
+    timeline: single
+    explain_ru: "Общефактическое «читал?» — вопрос об опыте, а не о процессе → в Испании pretérito perfecto: ¿Has leído…? (Leíste — в Латинской Америке). Не «leías»."
+  - id: ya-he-visto
+    ru: "Я уже видел этот фильм."
+    prompt: "Ya ___ esta película."
+    answers: ["he visto", "vi"]
+    timeline: single
+    explain_ru: "«Уже видел» = опыт к сегодняшнему дню → he visto. Veía значило бы «смотрел (как раз тогда / обычно)»."
+  - id: quien-ha-llamado
+    ru: "Кто тебе сейчас звонил? — Мама."
+    prompt: "¿Quién te ___ hace un momento? — Mi madre."
+    answers: ["ha llamado", "llamó"]
+    timeline: single
+    explain_ru: "Русское «звонил» (факт звонка) — одно событие → ha llamado (только что, Испания) или llamó. Llamaba — «как раз звонил» или «звонил обычно»."
+  - id: llovia-cuando-llegue
+    ru: "Когда я пришёл, шёл дождь."
+    prompt: "Cuando llegué, ___."
+    answers: ["llovía", "estaba lloviendo"]
+    timeline: ongoing
+    explain_ru: "Здесь виды совпадают: дождь — фон, который шёл в тот момент → imperfecto: llovía."
+  - id: iba-a-la-playa
+    ru: "В детстве я часто ходил на море."
+    prompt: "De niño ___ a menudo a la playa."
+    answers: ["iba"]
+    timeline: repeated
+    explain_ru: "Привычка без счёта (a menudo, de niño) → imperfecto: iba. Совпадает с русским несовершенным видом."
+  - id: casa-era-vieja
+    ru: "Дом был старый, и в нём было холодно."
+    prompt: "La casa ___ vieja y hacía frío."
+    answers: ["era"]
+    timeline: ongoing
+    explain_ru: "Описание того, каким всё было, → imperfecto: era (как и hacía frío)."
+  - id: antes-habia
+    ru: "Раньше здесь была библиотека."
+    prompt: "Antes aquí ___ una biblioteca."
+    answers: ["había"]
+    timeline: ongoing
+    explain_ru: "Как было раньше (описание, без рамки) → imperfecto: había."
