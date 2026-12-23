@@ -62,6 +62,8 @@ PROFILES_DIR = ROOT / "profiles"
 REPORTS_DIR = ROOT / "reports"
 PROGRESS = {"mistakes": [], "vocabulary": [], "completed_scenarios": []}
 EVAL_RETRY_DELAYS = [5.0, 15.0, 30.0]   # waits before retries 2..4 on 429/503
+TAG_RU = {"variety": "other varieties (4.12)", "code_switch": "code-switching (4.13)",
+          "asr": "voice transcripts (4.13)"}
 DEFAULT_SLEEP_S = {"gemini": 4.0}   # LanguageTool paces itself (min_interval_s)
 
 
@@ -339,6 +341,7 @@ def to_markdown(report: Dict[str, Any]) -> str:
         f"| Category precision | {_pct(s['category_precision'])} |",
         f"| Corrected text matches gold | {_pct(s['text_match_rate'])} |",
         f"| False positives on correct input | {_pct(s['false_positive_rate'])} |",
+        *[f"| … of them: {TAG_RU.get(t, t)} | {_pct(v)} |" for t, v in (s.get("false_positive_by_tag") or {}).items()],
         f"| Transfer source right | {_pct(s['transfer_accuracy'])} |",
         f"| Transfer flagged (gold transfer, detected) | {_pct(s['transfer_flagged_rate'])} |",
         f"| Transfer claimed where gold has none (lower is better) | {_pct(s.get('false_transfer_rate'))} |",

@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 8) — 4.12 + 4.13: varieties, code-switching and voice transcripts in the eval (live)
+- Branch `agent/eval-varieties` **from `agent/scenario-templates` (PR #71)**.
+- `eval/cases/es_varieties.jsonl` (12 clean cases with `tag`), `scoring.aggregate` → `false_positive_by_tag`, report rows; three rules in `CORRECTION_CONTRACT` (multilingual-education §12–13).
+- Not checkable here: whether models follow the rules — the Sunday nightly report will show the per-tag false positives. Tests 686 → 698 (eval case validation is per case).
+
+---
+
 ## 2026-12-23 (night, 7) — 4.2 slice 1: scenarios with the learner's city (live)
 - Branch `agent/scenario-templates` **from `agent/yuji-reactions` (PR #70)**. Handles docs/feedback/2026-11-05 §7 («Cafetería en Madrid» for someone in Vitoria), open since November.
 - Decisions (reversible): the own city only when the learner lives where the scenario's language is spoken (an Italian learner in Vitoria keeps «Bar a Roma»); Turkish titles untouched (city suffix needs vowel harmony); `/api/status` keeps the defaults (open endpoint, no user data), the page reloads the list from the guarded `/api/scenarios/{user}`.
