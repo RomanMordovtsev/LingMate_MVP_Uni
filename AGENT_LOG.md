@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 3) — 2.1 slice 1: forgiving streak (live, Roman: «можно продолжить другие PR»)
+- Branch `agent/forgiving-streak` from `agent/dev` (#63–#66 merged). Models wait for Roman's Groq / Cloudflare keys.
+- `core/streak.py` + `streak` in `GET /api/lesson-flow`; UI line in «Сегодня». Grounded in engagement.md rules 1–2 (tiny commitment, forgiving streak, totals never reset) and the Northwestern WP-26-05 streak study cited there.
+- Decisions (reversible): a day counts with *any* practice, not only when the goal is reached (the step records keep only the last time a step was done, so past-day minutes are not reliable; and the streak should reward showing up); 2 rest days per calendar week, automatic; free-talk messages count (server time stamps, treated as UTC).
+- Self-test (fresh DB, no keys, Pixel 7, profile es A2): two chat messages (*Perdona, ¿puedo?*, *No estoy en la línea.*) → «🔥 Серия: 1 день (сегодня ✓)»; found and fixed: a new learner on Wednesday saw «выходных осталось: 0» (Mon/Tue counted as missed). Tests 660 → 666.
+
+---
+
 ## 2026-12-23 (night, 2) — 5.8: OpenAI-compatible provider + free-provider research (live, Roman asked)
 - Branch `agent/free-providers` **from `agent/privacy-draft` (PR #65)**. Roman: option (b) — find a good free provider; contact email + promise for `/privacy` (pushed to #65).
 - Roman offered to leave the laptop on for testing every model: this cloud session cannot reach his computer (no device bridge; CLAUDE.md: no device tasks by the agent) — the nightly script now runs every `OPENAI_COMPAT_*` endpoint from his `.env` instead.

@@ -1546,6 +1546,8 @@ function renderLessonToday(f, titles) {
   const head = el('div'); head.appendChild(el('b', 'Сегодня: «' + (titles[f.unit] || f.unit_title) + '»'));
   head.appendChild(document.createTextNode(' · урок ~' + f.lesson_minutes + ' мин, твоя цель — ' + f.daily_goal + ' мин в день'));
   box.appendChild(head);
+  const stk = streakText(f.streak);
+  if (stk) box.appendChild(el('div', stk, 'streak-line'));
   const mem = memoryText(f.memory, titles);
   if (mem) box.appendChild(el('div', mem, 'tutor-memory'));
   const rv = f.review || {};
@@ -1657,6 +1659,25 @@ function sessionsWord(n) {
 // follows the learner's stage. engagement.md rule 6: 1–2 min warm-up, counted toward the goal.
 let REVIEW = null;
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+function daysWord(n) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'день';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'дня';
+  return 'дней';
+}
+
+// Roadmap 2.1: forgiving streak (engagement.md rule 2). Rest days are automatic, totals never reset,
+// and nothing here pushes: no countdowns, no «потеряешь».
+function streakText(st) {
+  if (!st || !st.total_days) return '';
+  const total = 'Всего дней с занятиями: ' + st.total_days + '.';
+  if (!st.current) return total + ' Новая серия начнётся с любого занятия.';
+  let t = '🔥 Серия: ' + st.current + ' ' + daysWord(st.current) + (st.today_done ? ' (сегодня ✓)' : '') + '. ';
+  t += 'Выходных на этой неделе осталось: ' + st.rest_left_this_week + '.' + (st.total_days > st.current ? ' ' + total : '');
+  if (st.best > st.current) t += ' Лучшая серия: ' + st.best + ' ' + daysWord(st.best) + '.';
+  return t;
+}
 
 function cardsWord(n) {
   const m10 = n % 10, m100 = n % 100;
