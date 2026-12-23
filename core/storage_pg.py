@@ -205,6 +205,22 @@ class PostgresStore:
             cur.execute("SELECT COUNT(*) FROM accounts")
             return cur.fetchone()[0]
 
+    # --- my data (roadmap 5.5 / C.8 f) -------------------------------------
+    def account_for_user(self, user_id: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as cur:
+            cur.execute("SELECT email, user_id, password_hash, created_at FROM accounts WHERE user_id = %s", (user_id,))
+            row = cur.fetchone()
+        return dict(zip(["email", "user_id", "password_hash", "created_at"], row)) if row else None
+
+    def delete_user(self, user_id: str) -> Dict[str, int]:
+        from core.storage import USER_TABLES
+        counts = {}
+        with self._conn() as cur:
+            for name, table in USER_TABLES:
+                cur.execute(f"DELETE FROM {table} WHERE user_id = %s", (user_id,))
+                counts[name] = cur.rowcount
+        return counts
+
 
 # --- SQLite → Postgres copy (row by row, timestamps kept) -------------------
 COPY_COLUMNS = {

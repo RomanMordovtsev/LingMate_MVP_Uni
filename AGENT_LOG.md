@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (evening) — 5.5 slice 1: export / delete my data (scheduled task, manual fire)
+- Branch `agent/export-delete-data` **from `agent/fair-use-signup` (PR #63, unmerged)** — one agent PR open, so room for a feature; branched from it to avoid ROADMAP / AGENT_LOG conflicts. No new comments on #63, docs/feedback and Notion unchanged since the morning run.
+- Roman in chat (23.12): limit 100 for now, open sign-up after 5.5 → pushed to #63 (`render.yaml`: `LINGMATE_LLM_DAILY_LIMIT=100`, `LINGMATE_LLM_UNLIMITED_USERS=roman-demo`).
+- `core/my_data.py` (export dict, confirm word, file name); stores: `account_for_user`, `delete_user` (JSON / SQLite / Postgres); `GET /api/my-data/{user}/export`, `POST /api/my-data/{user}/delete` (behind the usual owner guard; password with login on). UI block «Мои данные» in «Настройки и профиль».
+- Decisions (reversible): JSON export (machine-readable, re-importable later), not CSV/PDF; deletion is immediate (no grace period) — the page offers the download first; local backups on Roman's laptop (`core/export_db`) still hold old copies until they rotate (14) — to mention in the privacy text.
+- Tests 644 → 652 (`tests/test_my_data.py`, JSON + SQLite; Postgres parity skipped without a server). Self-test (fresh DB, login on, Pixel 7): sign-up, *No estoy en la línea.* in free talk, «Скачать» → `lingmate-ana-2026-12-23.json` (2 messages, email, no hash), «Удалить» with «удалить» + password → back on the login screen; no console errors.
+
+---
+
 ## 2026-12-23 — C.8 slice (f) part 1: fair use for open sign-up (daily model limit + sign-up rate limit) (scheduled run)
 - Branch `agent/fair-use-signup` from `agent/dev` (PR #62 merged today, no open PRs, no comments from Roman on #61/#62). Notion page last edited 18.12, all entries already synced. docs/feedback: nothing new after 2026-12-20. Wednesday, ISO week 52 → ordinary day.
 - `core/fair_use.py` (pure): `status` / `record` / `note_once` on `settings.llm_use` {day, count, noted} (additive), `SignupLimiter` (in memory). `LLMService.free_talk` / `lesson_turn` take `use_model=False` → rule-based reply. `main.py`: `_count_model_use` after chat / lesson turns (only real model answers count), judge in `_grade_review` skipped over the limit (answer unverified). Sign-up: `LINGMATE_SIGNUP=open` skips the invite code (first account unchanged), 429 over the limits; UI hides the code field when `invite_required` is false.

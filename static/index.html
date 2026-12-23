@@ -567,6 +567,17 @@
         <button class="ghost" onclick="loadProgress()">Обновить прогресс</button>
         <button class="ghost" onclick="openOnboarding()">Мой профиль</button>
       </div>
+
+      <!-- Roadmap 5.5: export / delete my data -->
+      <div id="myDataBox" style="margin-top:12px;">
+        <label>Мои данные</label>
+        <p class="ob-hint">Всё, что LingMate хранит о тебе: профиль, разговоры, ошибки, повторения. Файл можно сохранить себе.</p>
+        <div class="row">
+          <button class="ghost" type="button" onclick="exportMyData()">Скачать мои данные</button>
+          <button class="ghost" type="button" onclick="deleteMyData()">Удалить аккаунт и данные</button>
+        </div>
+        <p class="ob-hint" id="myDataStatus"></p>
+      </div>
       </details>
 
       <p class="status-line" id="statusLine">Статус: не загружено</p>
@@ -1110,6 +1121,37 @@ async function authSubmit(kind) {
     return;
   }
   window.location.reload();
+}
+
+// Roadmap 5.5: the file comes from the server (same-origin cookie), nothing is built in the page.
+function exportMyData() {
+  const uid = encodeURIComponent(document.getElementById('userId').value);
+  window.location.href = '/api/my-data/' + uid + '/export';
+}
+
+async function deleteMyData() {
+  const status = document.getElementById('myDataStatus');
+  const word = window.prompt('Это удалит аккаунт, профиль, разговоры, ошибки и повторения без возможности вернуть. ' +
+                             'Сначала можно скачать свои данные. Чтобы продолжить, напиши: удалить');
+  if (word === null) return;
+  const body = { confirm: word };
+  if (AUTH.enabled) {
+    const pw = window.prompt('Пароль от аккаунта:');
+    if (pw === null) return;
+    body.password = pw;
+  }
+  const uid = encodeURIComponent(document.getElementById('userId').value);
+  const res = await fetch('/api/my-data/' + uid + '/delete', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!res.ok) {
+    let msg = 'Не получилось удалить. Попробуй ещё раз.';
+    try { msg = (await res.json()).detail || msg; } catch (e) {}
+    status.textContent = typeof msg === 'string' ? msg : 'Не получилось удалить.';
+    return;
+  }
+  clearOfflineData();
+  status.textContent = 'Готово: данные удалены.';
+  setTimeout(() => window.location.reload(), 1200);
 }
 
 async function authLogout() {
