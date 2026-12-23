@@ -14,6 +14,7 @@ from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core.llm_service import LLMService
+from core import fair_use
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -36,6 +37,10 @@ load_dotenv()
 # or anyone with the URL could read every learner's data. LINGMATE_ALLOW_OPEN=1 overrides.
 if os.getenv("RENDER") and not auth.enabled() and os.getenv("LINGMATE_ALLOW_OPEN") != "1":
     raise RuntimeError("На хостинге нужен вход: задай LINGMATE_AUTH=1 (см. docs/hosting/deploy-ru.md).")
+
+# Roadmap C.8 (f): open sign-up without a per-learner model limit could burn the free quota.
+if fair_use.signup_open() and not fair_use.daily_limit():
+    print("[LingMate] LINGMATE_SIGNUP=open без LINGMATE_LLM_DAILY_LIMIT: у новых учеников нет лимита модели.")
 
 # Roadmap C.8 (a): with LINGMATE_AUTH on, /api/* needs a session and a user may only touch
 # their own data. These need no session: the page itself, status, and the auth endpoints.
@@ -98,6 +103,23 @@ def clean_correction(correction: dict | str | None) -> list[str]:
         return []
 
     return [text]
+
+
+def _count_model_use(user_id: str, result: dict, quota: dict) -> None:
+    """C.8 (f): count a real model answer toward the learner's daily limit; tell the page how many
+    are left (only when a limit applies) and, once it is reached, why the answer is simpler."""
+    used = quota["used"]
+    if result.get("source") != "fallback":
+        settings = store.get_settings(user_id) or {"user_id": user_id}
+        used = fair_use.record(settings)
+        store.save_settings(user_id, settings)
+    if quota["limit"] is not None:
+        result["llm_quota"] = {"limit": quota["limit"], "used": used, "left": max(0, quota["limit"] - used)}
+        if not quota["allowed"] and llm.is_configured():
+            settings = store.get_settings(user_id) or {"user_id": user_id}
+            if fair_use.note_once(settings):  # said once a day, not under every simple-mode reply
+                store.save_settings(user_id, settings)
+                result["quota_note_ru"] = fair_use.QUOTA_NOTE_RU.format(limit=quota["limit"])
 
 
 def log_error(user_id: str, result: dict, *, mode: str, message: str,
@@ -192,6 +214,7 @@ def status():
 
 # --- login (roadmap C.8 a) ---------------------------------------------------
 throttle = auth.LoginThrottle()
+signup_limiter = fair_use.SignupLimiter()
 
 
 def _set_session(request: Request, response: Response, user_id: str) -> None:
@@ -206,8 +229,10 @@ def auth_me(request: Request):
         return {"auth_enabled": False, "user_id": None}
     user_id = auth.read_token(request.cookies.get(auth.COOKIE_NAME))
     first = store.count_accounts() == 0
+    open_mode = fair_use.signup_open()
     return {"auth_enabled": True, "user_id": user_id, "first_account": first,
-            "signup_open": first or bool(auth.signup_code())}
+            "signup_open": first or open_mode or bool(auth.signup_code()),
+            "invite_required": not first and not open_mode}
 
 
 @app.post("/api/auth/signup")
@@ -221,8 +246,16 @@ def auth_signup(req: AuthRequest, request: Request, response: Response):
         raise HTTPException(status_code=400, detail=f"Пароль — минимум {auth.MIN_PASSWORD} символов.")
     first = store.count_accounts() == 0
     code = auth.signup_code()
-    if not first and not (code and hmac.compare_digest(req.signup_code or "", code)):
+    open_mode = fair_use.signup_open() and not first
+    if not first and not open_mode and not (code and hmac.compare_digest(req.signup_code or "", code)):
         raise HTTPException(status_code=403, detail="Регистрация по приглашению: нужен код.")
+    ip = request.client.host if request.client else "unknown"
+    if open_mode:  # C.8 (f): open sign-up is rate-limited (per IP per hour, in total per day)
+        reason = signup_limiter.blocked(ip)
+        if reason == "ip":
+            raise HTTPException(status_code=429, detail="С этого адреса уже создали несколько аккаунтов. Попробуй через час.")
+        if reason == "day":
+            raise HTTPException(status_code=429, detail="Сегодня регистраций уже много. Попробуй завтра.")
     # The first account (the owner) may keep the data of an existing local user id, e.g. roman-demo.
     wanted = (req.user_id or "").strip()
     if wanted and first and not store.account_owns(wanted):
@@ -232,6 +265,8 @@ def auth_signup(req: AuthRequest, request: Request, response: Response):
                                       lambda uid: store.account_owns(uid) or store.get_settings(uid) is not None)
     if not store.create_account(email, user_id, auth.hash_password(req.password)):
         raise HTTPException(status_code=409, detail="Аккаунт с этой почтой уже есть — войди.")
+    if open_mode:
+        signup_limiter.add(ip)
     _set_session(request, response, user_id)
     return {"ok": True, "user_id": user_id}
 
@@ -293,12 +328,15 @@ def chat(req: ChatRequest):
     progress = store.get_progress(req.user_id)
     history = store.get_history(req.user_id)
 
+    quota = fair_use.status(settings, req.user_id)
     result = llm.free_talk(
         settings=settings,
         progress=progress,
         history=history,
-        message=req.message
+        message=req.message,
+        use_model=quota["allowed"],
     )
+    _count_model_use(req.user_id, result, quota)
 
     store.add_message(req.user_id, "user", req.message, mode="free_talk")
     store.add_message(req.user_id, "bot", result["reply"], mode="free_talk")
@@ -353,12 +391,15 @@ def lesson_message(req: LessonMessageRequest):
         raise HTTPException(status_code=400, detail="Сначала начни урок")
 
     history = store.get_history(req.user_id)
+    quota = fair_use.status(settings, req.user_id)
     result = llm.lesson_turn(
         settings=settings,
         lesson=lesson,
         history=history,
-        message=req.message
+        message=req.message,
+        use_model=quota["allowed"],
     )
+    _count_model_use(req.user_id, result, quota)
 
     store.add_message(req.user_id, "user", req.message, mode="lesson")
     store.add_message(req.user_id, "bot", result["roleplay_reply"], mode="lesson")
@@ -694,7 +735,8 @@ def _srs_card(user_id: str, req: SrsReviewRequest):
     return settings, card, today, tz_offset
 
 
-def _grade_review(settings: dict, card: dict, response, mode: str, day, language: str) -> dict:
+def _grade_review(settings: dict, card: dict, response, mode: str, day, language: str,
+                  user_id: str | None = None) -> dict:
     """Strict check of one answer on the learner's local `day` (online: today; offline sync: the day it
     was given). Sets the next due day and counts the review toward that day's goal; an «unverified»
     answer (no model to judge a different version) is not graded."""
@@ -704,9 +746,14 @@ def _grade_review(settings: dict, card: dict, response, mode: str, day, language
     res = srs.check(card, response, mode, _learner_level(settings, language))
     if srs.needs_judge(card, res):
         # The stored correction is one right version, not the only one (Roman 2026-12-15, option b).
-        res = srs.judged(res, llm.judge_alternative(
-            wrong=card["prompt"], corrected=card["answer"], response=res["response"], category=card["category"],
-            explanation=card.get("explain_ru", ""), target_language=settings.get("target_language") or language))
+        verdict = None
+        if fair_use.status(settings, user_id or settings.get("user_id"))["allowed"]:  # C.8 (f) daily limit
+            verdict = llm.judge_alternative(
+                wrong=card["prompt"], corrected=card["answer"], response=res["response"], category=card["category"],
+                explanation=card.get("explain_ru", ""), target_language=settings.get("target_language") or language)
+            if verdict is not None:
+                fair_use.record(settings)
+        res = srs.judged(res, verdict)
         if res["result"] == "alternative":
             st = states.setdefault(card["id"], {})
             st["accepted"] = list(dict.fromkeys((st.get("accepted") or []) + [res["response"]]))[-5:]
@@ -722,7 +769,7 @@ def srs_review(user_id: str, req: SrsReviewRequest):
     """Strict check of the typed / spoken answer; the server sets the grade (Roman 2026-12-02)
     → next due day in settings["srs"][language]; the review counts toward today's goal."""
     settings, card, today, tz_offset = _srs_card(user_id, req)
-    res = _grade_review(settings, card, req.response, req.mode, today, req.language)
+    res = _grade_review(settings, card, req.response, req.mode, today, req.language, user_id)
     settings.setdefault("user_id", user_id)
     store.save_settings(user_id, settings)
     states = _srs_states(settings, req.language)
@@ -766,7 +813,7 @@ def srs_sync(user_id: str, req: SrsSyncRequest):
         elif srs.due_day(card, state) > day:
             out["status"] = "not_due"
         else:
-            res = _grade_review(settings, card, rv.response, rv.mode, day, req.language)
+            res = _grade_review(settings, card, rv.response, rv.mode, day, req.language, user_id)
             out.update({k: res.get(k) for k in ("result", "grade", "answer", "response", "note_ru", "diff")})
             out["status"] = "unverified" if res["grade"] is None else "graded"
         seen.add(rv.id)
