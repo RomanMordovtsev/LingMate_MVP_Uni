@@ -1642,6 +1642,7 @@ function renderLessonToday(f, titles) {
       + '. Цель — это минимум на день: можно пройти всё сразу или разложить по дням.', 'muted'));
   }
   renderWeekPlan(box, f.week, titles);
+  renderWeekly(box);
 }
 
 // --- Tutor memory + week plan (roadmap C.5): Yuji recalls the last session and proposes the week.
@@ -1696,6 +1697,56 @@ function renderWeekPlan(box, w, titles) {
   if (!w.sessions.length) d.appendChild(el('div', 'Можно заниматься и дальше — ограничения нет.'));
   else d.appendChild(el('div', 'Это план-минимум: можно идти быстрее, Юдзи подстроится.', 'muted'));
   box.appendChild(d);
+}
+
+// Roadmap 5.2: weekly report + reflection (sla §8). Loaded when opened.
+function renderWeekly(box) {
+  const d = document.createElement('details');
+  d.className = 'week-plan';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Итоги недели';
+  d.appendChild(sum);
+  const body = el('div');
+  d.appendChild(body);
+  d.addEventListener('toggle', async () => {
+    if (!d.open || body.dataset.loaded) return;
+    body.dataset.loaded = '1';
+    const user = encodeURIComponent(document.getElementById('userId').value);
+    let w;
+    try { w = await api('/api/weekly/' + user + '?language=' + placementLang() + '&tz_offset=' + new Date().getTimezoneOffset()); }
+    catch (e) { body.appendChild(el('div', 'Не получилось загрузить итоги. Попробуй позже.', 'muted')); return; }
+    fillWeekly(body, w);
+  });
+  box.appendChild(d);
+}
+
+function fillWeekly(body, w) {
+  body.innerHTML = '';
+  body.appendChild(el('div', 'Дней с занятиями: ' + w.study_days + (w.plan && w.plan.planned_sessions ? ' (план — ' + w.plan.planned_sessions + ')' : '')
+    + (w.minutes ? ' · уроки и разминка: ~' + w.minutes + ' мин' : '') + (w.reviews ? ' · карточек в разминке: ' + w.reviews : '') + '.'));
+  if (w.steps.length) body.appendChild(el('div', 'Пройдено: ' + w.steps.map(s => s.step_ru + ' «' + s.unit_title_ru + '»').join(', ') + '.'));
+  if (w.tasks_done.length) body.appendChild(el('div', 'Задачи выполнены: ' + w.tasks_done.map(t => '«' + t.unit_title_ru + '»').join(', ') + ' ✓'));
+  if (w.phrases_holding) body.appendChild(el('div', 'Держатся в памяти неделю и дольше: ' + w.phrases_holding + ' ' + cardsWord(w.phrases_holding) + '.'));
+  if (w.errors.length) body.appendChild(el('div', 'Ошибки (эта неделя / прошлая): ' + w.errors.slice(0, 4).map(e => e.category_ru + ' ' + e.this_week + ' / ' + e.last_week).join('; ') + '.', 'muted'));
+  const r = w.reflection || {};
+  const form = el('div', null, 'weekly-reflection');
+  const fields = {};
+  ['hard', 'next'].forEach(k => {
+    form.appendChild(el('label', w.questions[k]));
+    const t = document.createElement('textarea'); t.rows = 2; t.maxLength = 500; t.value = r[k] || '';
+    fields[k] = t; form.appendChild(t);
+  });
+  const status = el('div', '', 'muted');
+  const btn = el('button', 'Сохранить', 'ghost'); btn.type = 'button';
+  btn.onclick = async () => {
+    try {
+      await api('/api/weekly/' + encodeURIComponent(document.getElementById('userId').value) + '/reflection', 'POST',
+        { language: w.language, week_start: w.week_start, hard: fields.hard.value, next: fields.next.value });
+      status.textContent = 'Сохранено. Через неделю можно будет сравнить.';
+    } catch (e) { status.textContent = 'Не получилось сохранить.'; }
+  };
+  form.appendChild(btn); form.appendChild(status);
+  body.appendChild(form);
 }
 
 function sessionsWord(n) {
