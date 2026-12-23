@@ -878,6 +878,17 @@ const speak = (text, lang) => {
 // scenario dropdown when target language changes.
 let ALL_SCENARIOS = [];
 
+// Roadmap 4.2: titles with the learner's own city (docs/feedback/2026-11-05 §7). /api/status gives
+// the default templates; this replaces them once the learner is known.
+async function reloadScenarios() {
+  const uid = (document.getElementById('userId') || {}).value;
+  if (!uid) return;
+  try {
+    const data = await api('/api/scenarios/' + encodeURIComponent(uid));
+    if (Array.isArray(data.scenarios)) { ALL_SCENARIOS = data.scenarios; refreshScenarioDropdown(); }
+  } catch (e) { /* keep the defaults */ }
+}
+
 function refreshScenarioDropdown() {
   const select = document.getElementById('scenarioSelect');
   if (!select) return;
@@ -1191,6 +1202,7 @@ async function saveSettings() {
   const data = await api('/api/setup', 'POST', currentSettings());
   document.getElementById('statusLine').textContent = 'Статус: профиль сохранён, можно практиковаться';
   document.getElementById('dashboardLevel').textContent = data.settings.level;
+  await reloadScenarios();
   await loadProgress();
 }
 
@@ -2843,6 +2855,7 @@ async function saveProfile() {
     document.body.classList.add('onboarded');
     closeOnboarding();
     document.getElementById('statusLine').textContent = 'Статус: профиль сохранён, можно практиковаться';
+    await reloadScenarios();
     await loadProgress();
   } catch (e) {
     err.textContent = 'Не получилось сохранить: проверь поля.';
@@ -2976,6 +2989,7 @@ window.addEventListener('load', async () => {
     if (Array.isArray(data.scenarios)) {
       ALL_SCENARIOS = data.scenarios;
       refreshScenarioDropdown();
+      await reloadScenarios();
     }
     document.getElementById('statusLine').textContent =
       'Статус: готов к практике';

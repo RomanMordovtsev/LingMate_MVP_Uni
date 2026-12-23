@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 7) — 4.2 slice 1: scenarios with the learner's city (live)
+- Branch `agent/scenario-templates` **from `agent/yuji-reactions` (PR #70)**. Handles docs/feedback/2026-11-05 §7 («Cafetería en Madrid» for someone in Vitoria), open since November.
+- Decisions (reversible): the own city only when the learner lives where the scenario's language is spoken (an Italian learner in Vitoria keeps «Bar a Roma»); Turkish titles untouched (city suffix needs vowel harmony); `/api/status` keeps the defaults (open endpoint, no user data), the page reloads the list from the guarded `/api/scenarios/{user}`.
+- Self-test (fresh DB, Pixel 7, profile es A2 Vitoria-Gasteiz, Spain): dropdown «Cafetería en Vitoria-Gasteiz», no console errors. Tests 683 → 686.
+
+---
+
 ## 2026-12-23 (night, 6) — 2.3 slice 1: Yuji's states + line (live)
 - Branch `agent/yuji-reactions` **from `agent/reminders-schedule` (PR #69)**. Roman: new drawings OK, keep making PRs (up to ~30) unless questions pile up.
 - Drawn: 4 SVG badges (wave / thought dots / star + confetti / heart) over the existing face icon — keeps Yuji's look; the painted art cannot be redrawn by the agent in the same style, so no full new poses. Cached by the service worker (cache v2).
