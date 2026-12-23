@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (night) — 5.8: one-shot comparison script for the free models (live)
+- Branch `agent/compare-free-now` from `agent/dev` (#67–#76 merged). Roman wants to register keys now and compare as many models as possible before the 25.12 limit reset.
+- This cloud session has no browser and no link to his computer, so he signs up himself (links in the doc); `scripts/compare_free_models.ps1` runs every `.env` endpoint × several models (Groq 5, Cloudflare 6 cheap first, OpenRouter 2), skips duplicates, then `eval.compare`. OpenRouter lines added to the doc.
+- **Bug found and fixed:** naive time stamps from the store (`datetime.now()` = the server's local time) were read as UTC in `lesson_flow._local_day` / `metrics._day`. On a CET machine after midnight a chat message landed on the previous day (3 tests failed at 00:24 CET; on Render, UTC, no effect; on Roman's laptop near midnight the streak / «Итог дня» would miss a message). Naive now = local; tests pass in CET and UTC.
+
+---
+
 ## 2026-12-23 (night, 12) — 5.2 slice 1: weekly report + reflection (live)
 - Branch `agent/weekly-report` **from `agent/engagement-metrics` (PR #75)**. `_study_days` helper shared by lesson-flow and the report.
 - `core/weekly_report.py` + `GET /api/weekly/{user}`, `POST /api/weekly/{user}/reflection`; UI details «Итоги недели». Grounded in sla §8 (metacognitive reflection), engagement rule 5 (competence over points). The save message promises nothing the app does not do yet.

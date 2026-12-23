@@ -53,7 +53,10 @@ def _local_day(at: Optional[str], tz_offset_min: int) -> Optional[date]:
     except ValueError:
         return None
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        # Naive stamps come from the store's datetime.now(): the SERVER's local time (UTC on Render,
+        # Madrid time on Roman's laptop). Reading them as UTC put a chat message at 00:20 CET on
+        # the previous day.
+        dt = dt.astimezone()
     return (dt.astimezone(timezone.utc) - timedelta(minutes=tz_offset_min)).date()
 
 

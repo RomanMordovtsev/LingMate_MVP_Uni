@@ -31,7 +31,7 @@ def _day(at: Optional[str]) -> Optional[date]:
     except ValueError:
         return None
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.astimezone()          # naive = the server's local time (see lesson_flow._local_day)
     return dt.astimezone(timezone.utc).date()
 
 
