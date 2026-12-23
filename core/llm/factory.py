@@ -21,6 +21,17 @@ from typing import List
 from .base import LLMProvider
 from .gemini_provider import GeminiProvider
 from .ollama_provider import OllamaProvider
+from .openai_compat_provider import OpenAICompatProvider
+
+
+def _one(name: str) -> LLMProvider:
+    if name.startswith("compat:"):
+        return OpenAICompatProvider(name.split(":", 1)[1])
+    if name == "ollama":
+        return OllamaProvider()
+    if name == "gemini":
+        return GeminiProvider()
+    raise ValueError(f"LLM_PROVIDER: unknown provider {name!r}")
 
 
 def make_provider_chain() -> List[LLMProvider]:
@@ -32,6 +43,11 @@ def make_provider_chain() -> List[LLMProvider]:
     к следующему в цепочке.
     """
     choice = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+
+    # Roadmap 5.8: a comma list is the chain in that order, e.g. "compat:groq,compat:cloudflare,gemini";
+    # each provider keeps its own quota pause in LLMService, so a used-up free tier is skipped.
+    if "," in choice or choice.startswith("compat:"):
+        return [_one(part.strip()) for part in choice.split(",") if part.strip()]
 
     if choice == "ollama":
         return [OllamaProvider()]

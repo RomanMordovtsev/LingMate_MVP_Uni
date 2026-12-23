@@ -4,10 +4,18 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 2) — 5.8: OpenAI-compatible provider + free-provider research (live, Roman asked)
+- Branch `agent/free-providers` **from `agent/privacy-draft` (PR #65)**. Roman: option (b) — find a good free provider; contact email + promise for `/privacy` (pushed to #65).
+- Roman offered to leave the laptop on for testing every model: this cloud session cannot reach his computer (no device bridge; CLAUDE.md: no device tasks by the agent) — the nightly script now runs every `OPENAI_COMPAT_*` endpoint from his `.env` instead.
+- Research by a sub-agent on providers' own pages (23.12) → `docs/models/free-providers-2026-12-23.md`. Facts not verified there are marked.
+- `OpenAICompatProvider` (httpx, `response_format` json_object unless `_JSON=none`, fences / prose around JSON tolerated, HTTP status + Retry-After in the error so the existing quota pause works); factory comma chain; eval CLI. Tests 653 → 660 (MockTransport, no network). No Playwright run: no UI change, the app path is covered by the service test.
+
+---
+
 ## 2026-12-23 (night) — 5.5 slice 2: privacy page draft (live, Roman asked in chat)
 - Branch `agent/privacy-draft` **from `agent/export-delete-data` (PR #64, unmerged)**. Roman: «Да, можешь набросать».
 - `static/privacy.html` + `GET /privacy` (no login), links on the login card and in «Мои данные». Facts from the code (stored data, scrypt, cookie 30 days, offline pack, browser speech recognition, no analytics) and from the deploy log (Render + Neon Frankfurt, 14 backups on Roman's laptop). Google terms read 2026-12-23 (ai.google.dev/gemini-api/terms, last updated 2026-04-28): unpaid → used to improve Google products, human reviewers, «do not submit sensitive, confidential, or personal information»; 18+; **only Paid Services for API clients offered to users in the EEA / UK / CH** → raised to Roman, item marked [?].
-- Placeholders for Roman: contact, the promise about who reads the data. Tests 652 → 653. Self-test: link on the login screen → page opens on a phone, no errors.
+- Roman in chat: contact = his email (filled in), the promise about who reads the data is fine; Gemini/EEA → option (b), look for a free provider (5.8). Tests 652 → 653. Self-test: link on the login screen → page opens on a phone, no errors.
 
 ---
 
