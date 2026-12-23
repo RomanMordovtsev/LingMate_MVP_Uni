@@ -1,5 +1,5 @@
 from typing import List, Literal, Optional, Union
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 class UserSettings(BaseModel):
     user_id: str
@@ -68,6 +68,21 @@ class SrsReviewRequest(BaseModel):
     response: Optional[str] = None    # typed or recognised answer; empty = «не помню»
     mode: str = "typed"               # typed | spoken (browser speech recognition)
     tz_offset: int = 0                # JS getTimezoneOffset()
+
+
+class SrsOfflineReview(BaseModel):
+    id: str = Field(..., max_length=64)             # client id: a repeated upload is ignored
+    card_id: str
+    response: Optional[str] = None
+    mode: str = "typed"
+    day: str                                        # the learner's local day of the answer (YYYY-MM-DD)
+
+
+class SrsSyncRequest(BaseModel):
+    """Answers given in the warm-up without internet (roadmap C.8 slice e), graded on reconnect."""
+    language: str = "es"
+    tz_offset: int = 0
+    reviews: List[SrsOfflineReview] = Field(default_factory=list, max_length=200)
 
 
 class RoleplayRequest(BaseModel):

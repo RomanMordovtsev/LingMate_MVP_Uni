@@ -61,7 +61,7 @@ def test_page_registers_worker_and_shows_banners():
     load = HTML.split("window.addEventListener('load', async () => {", 1)[1]
     assert "setTimeout(() => showNetBanner(" in load.split("checkAuth()", 1)[0]  # cold-start banner
     assert "hideNetBanner('wake')" in load and "NET.bootFailed = true" in load
-    assert "if (NET.bootFailed) window.location.reload();" in HTML
+    assert "if (NET.bootFailed && !(REVIEW && REVIEW.offline)) window.location.reload();" in HTML
 
 
 def test_install_hint_once_after_onboarding_and_storage_safe():

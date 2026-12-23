@@ -28,6 +28,10 @@ a card of the learner's level or below gets the full explanation; a card above i
 error, but says the topic is studied properly later in the course (Roman 2026-12-02).
 Warm-up = the first WARMUP_SIZE due cards (engagement.md rule 6: 1–2 min); it is not a cap — the
 learner can always ask for more due cards (Roman 2026-12-01: the daily goal is a minimum).
+Offline warm-up (roadmap C.8 slice e): while online the page keeps a small `offline_pack` of the cards
+due in the next days (front + answer, shown only after the attempt); answers given offline are queued
+on the device and graded here on reconnect (`sync_day` + the same strict `check`), on the local day
+they were given, so the schedule and the daily goal count that day. The grade is never set by the client.
 Pure functions, no I/O except loading the curriculum content through its own loaders.
 """
 from __future__ import annotations
@@ -53,7 +57,11 @@ SOURCE_STEPS = ("input", "practice", "roleplay")
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
 OPTIONAL_TAIL = ("por favor",)   # a polite tail the card may or may not have is not an error
 ERROR_CARDS_PER_CATEGORY = 3
-ERROR_SENTENCE_MAX_WORDS = 16    # longer sentences: the card shows only the corrected fragment
+ERROR_SENTENCE_MAX_WORDS = 16
+OFFLINE_PACK_SIZE = 20           # cards kept on the device for a warm-up without internet
+OFFLINE_DAYS_AHEAD = 3           # cards due up to 3 days ahead (a weekend trip without data)
+OFFLINE_MAX_AGE_DAYS = 14        # older queued answers are dropped on sync (the schedule moved on)
+SYNC_KEEP_IDS = 300              # ids of synced offline answers kept to ignore a repeated upload    # longer sentences: the card shows only the corrected fragment
 
 
 def _sha(text: str) -> str:
@@ -304,3 +312,22 @@ def summary(cards: List[dict], states: Dict[str, dict], today: date, reviewed_to
     if out["next_due"]:
         out["next_due"] = out["next_due"].isoformat()
     return out
+
+
+def offline_pack(cards: List[dict], states: Dict[str, dict], today: date,
+                 size: int = OFFLINE_PACK_SIZE, days_ahead: int = OFFLINE_DAYS_AHEAD) -> List[dict]:
+    """Cards due today or in the next `days_ahead` days, in queue order, with the answer and the due
+    day: the page shows the answer only after the learner's attempt (retrieval first) and grades nothing."""
+    horizon = today + timedelta(days=days_ahead)
+    out = []
+    for c in queue(cards, states, horizon)[:size]:
+        out.append({**public(c), "answer": c["answer"], "due": due_day(c, states.get(c["id"])).isoformat()})
+    return out
+
+
+def sync_day(value, today: date, max_age: int = OFFLINE_MAX_AGE_DAYS) -> Optional[date]:
+    """The learner's local day of an offline answer; None when unreadable, in the future, or too old."""
+    d = _parse_day(value)
+    if d is None or d > today or d < today - timedelta(days=max_age):
+        return None
+    return d

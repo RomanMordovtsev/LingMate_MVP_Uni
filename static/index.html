@@ -413,8 +413,9 @@
                   border-radius: 14px; background: var(--bot); border: 1px solid #f5d77a; font-size: 14px; }
     .net-banner.show { display: flex; }
     .net-banner img { width: 32px; height: 32px; border-radius: 50%; flex: none; }
-    .net-banner span { flex: 1; }
-    .net-banner button { width: auto; flex: none; padding: 8px 12px; }
+    .net-banner { flex-wrap: wrap; }
+    .net-banner span { flex: 1 1 180px; }
+    .net-banner button { width: auto; flex: none; padding: 8px 12px; margin-left: auto; }
 
     /* Settings fold + compact header (docs/feedback/2026-12-20 §1) */
     #settingsBox > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
@@ -1102,6 +1103,7 @@ async function authSubmit(kind) {
 }
 
 async function authLogout() {
+  clearOfflineData();   // the pack holds the learner's own sentences: not for the next person on this device
   await fetch('/api/auth/logout', { method: 'POST' });
   window.location.reload();
 }
@@ -1617,7 +1619,7 @@ async function openReview() {
   const user = encodeURIComponent(document.getElementById('userId').value);
   let q;
   try { q = await api('/api/srs/' + user + '?language=' + placementLang() + '&tz_offset=' + new Date().getTimezoneOffset()); }
-  catch (err) { console.error(err); return; }
+  catch (err) { console.error(err); if (isNetworkError(err)) openOfflineReview(); return; }
   if (PRACTICE) closePractice();
   if (INPUT) closeInput();
   REVIEW = { cards: q.cards, i: 0, done: 0, right: 0, requeued: {}, due: q.due };
@@ -1633,6 +1635,7 @@ function hideReview() {
 
 function closeReview() {
   hideReview();
+  if (NET.bootFailed && navigator.onLine !== false) { window.location.reload(); return; }  // back online: load + sync
   loadPlacement(document.getElementById('userId').value);
 }
 
@@ -1676,10 +1679,15 @@ function listenReview() {
 async function submitReview(response, mode) {
   const c = REVIEW.cards[REVIEW.i];
   const inp = document.getElementById('reviewInput');
+  if (REVIEW.offline || navigator.onLine === false) { offlineAnswer(c, response, mode); return; }
   let r;
   try { r = await api('/api/srs/' + encodeURIComponent(document.getElementById('userId').value) + '/review', 'POST',
     reviewBody({ card_id: c.id, response, mode })); }
-  catch (err) { console.error(err); return; }
+  catch (err) {
+    console.error(err);
+    if (isNetworkError(err)) offlineAnswer(c, response, mode);   // the connection dropped mid warm-up
+    return;
+  }
   REVIEW.due = r.due; REVIEW.done += 1;
   if (r.grade === 'good' || r.grade === 'hard') REVIEW.right += 1;
   if (r.grade === 'again' && !REVIEW.requeued[c.id]) { REVIEW.requeued[c.id] = true; REVIEW.cards.push(c); }
@@ -1729,12 +1737,126 @@ async function suspendReview(c) {
   next.focus();
 }
 
+// --- Warm-up without internet (roadmap C.8 slice e) ---------------------------
+// While online the page keeps a small pack of the cards due in the next days on this device; offline,
+// answers are queued here and the right answer is shown after the attempt (retrieval first). The grade
+// is set only by the server, with the same strict check, when the connection is back (Roman 2026-12-02).
+const OFFLINE_TEXT = {
+  saved: 'Без интернета: ответ сохранён. Проверю его строго, как только появится связь.',
+  answer: 'Правильный ответ:',
+  banner: 'Нет интернета. Разминку можно сделать и без связи — ответы проверю, когда интернет вернётся.',
+  button: 'Разминка без интернета',
+  empty: 'Карточек для разминки без интернета пока нет — они появятся, когда ты позанимаешься онлайн.',
+  finish: 'Ответов ждут проверки: {n}. Проверю их, когда появится интернет, и они засчитаются за сегодня.',
+  synced: 'Проверил ответы из разминки без интернета: верно {right} из {graded}.',
+};
+function offlineLoad(key, fallback) {
+  try { return JSON.parse(storageGet(key) || 'null') || fallback; } catch (e) { return fallback; }
+}
+function offlineSave(key, val) { storageSet(key, JSON.stringify(val)); }
+function clearOfflineData() {
+  try { localStorage.removeItem('lm_offline_pack'); localStorage.removeItem('lm_offline_queue'); } catch (e) {}
+}
+function isNetworkError(err) { return err instanceof TypeError; }   // fetch() could not reach the server
+function localDay() {
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+async function refreshOfflinePack() {
+  const user = document.getElementById('userId').value;
+  if (!user || navigator.onLine === false) return;
+  try {
+    const p = await api('/api/srs/' + encodeURIComponent(user) + '/offline-pack?language=' + placementLang()
+      + '&tz_offset=' + new Date().getTimezoneOffset());
+    offlineSave('lm_offline_pack', p);
+  } catch (err) { console.warn('offline pack', err); }
+}
+function offlineDueCards() {
+  const p = offlineLoad('lm_offline_pack', null);
+  if (!p || !Array.isArray(p.cards)) return [];
+  const queued = new Set(offlineLoad('lm_offline_queue', []).map(q => q.card_id));
+  return p.cards.filter(c => c.due <= localDay() && !queued.has(c.id));
+}
+function queueOfflineAnswer(card, response, mode) {
+  const p = offlineLoad('lm_offline_pack', {}) || {};
+  const q = offlineLoad('lm_offline_queue', []);
+  q.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), card_id: card.id,
+           response: response || '', mode, day: localDay(),
+           user: p.user_id || document.getElementById('userId').value, language: p.language || placementLang() });
+  offlineSave('lm_offline_queue', q.slice(-200));
+}
+function offlineAnswer(c, response, mode) {
+  queueOfflineAnswer(c, response, mode);
+  REVIEW.done += 1; REVIEW.pending = (REVIEW.pending || 0) + 1;
+  document.getElementById('reviewInput').disabled = true;
+  const known = c.answer || ((offlineLoad('lm_offline_pack', {}).cards || []).find(x => x.id === c.id) || {}).answer;
+  const fb = document.getElementById('reviewFeedback');
+  fb.innerHTML = '';
+  fb.appendChild(el('div', OFFLINE_TEXT.saved, 'muted'));
+  if (known) {
+    const ans = el('div', OFFLINE_TEXT.answer + ' '); ans.appendChild(el('b', known));
+    const play = reviewButton('▶', 'ghost', () => { if ('speechSynthesis' in window) { speechSynthesis.cancel(); speakInput(known); } });
+    play.style.marginLeft = '8px'; play.style.padding = '2px 10px';
+    ans.appendChild(play); fb.appendChild(ans);
+  }
+  const acts = document.getElementById('reviewActions');
+  acts.innerHTML = '';
+  const next = reviewButton('Дальше', 'on', () => { REVIEW.i += 1; renderReview(); });
+  acts.appendChild(next); next.focus();
+}
+function openOfflineReview() {
+  const cards = offlineDueCards();
+  if (PRACTICE) closePractice();
+  if (INPUT) closeInput();
+  document.getElementById('reviewPanel').style.display = '';
+  REVIEW = { cards, i: 0, done: 0, right: 0, requeued: {}, due: 0, offline: true, pending: 0 };
+  if (!cards.length) {
+    renderReview();
+    document.getElementById('reviewCounter').textContent = '';
+    document.getElementById('reviewFeedback').textContent = OFFLINE_TEXT.empty;
+  } else renderReview();
+  document.getElementById('reviewPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function showOfflineBanner() {
+  const n = offlineDueCards().length;
+  if (n) showNetBanner('offline', OFFLINE_TEXT.button + ' (' + n + ')', openOfflineReview, OFFLINE_TEXT.banner);
+  else showNetBanner('offline');
+}
+let SYNCING = false;
+async function syncOfflineQueue() {
+  const user = document.getElementById('userId').value;
+  const all = offlineLoad('lm_offline_queue', []);
+  const mine = all.filter(q => q.user === user);
+  if (SYNCING || !user || !mine.length || navigator.onLine === false) return;
+  SYNCING = true;
+  try {
+    const byLang = {};
+    mine.forEach(q => (byLang[q.language] = byLang[q.language] || []).push(q));
+    let graded = 0, right = 0;
+    for (const lang of Object.keys(byLang)) {
+      const r = await api('/api/srs/' + encodeURIComponent(user) + '/sync', 'POST', {
+        language: lang, tz_offset: new Date().getTimezoneOffset(),
+        reviews: byLang[lang].map(q => ({ id: q.id, card_id: q.card_id, response: q.response, mode: q.mode, day: q.day })) });
+      const done = new Set(r.results.map(x => x.id));
+      offlineSave('lm_offline_queue', offlineLoad('lm_offline_queue', []).filter(q => !done.has(q.id)));
+      graded += r.graded; right += r.right;
+    }
+    if (graded) showNetBanner('synced', 'Понятно', () => hideNetBanner('synced'),
+      OFFLINE_TEXT.synced.replace('{right}', right).replace('{graded}', graded));
+    await refreshOfflinePack();
+    if (graded) loadPlacement(user);
+  } catch (err) { console.warn('offline sync', err); }
+  finally { SYNCING = false; }
+}
+
 function finishReview() {
   document.getElementById('reviewInput').style.display = 'none';
   ['reviewFront', 'reviewPrompt'].forEach(id => document.getElementById(id).textContent = '');
   document.getElementById('reviewCounter').textContent = 'Разминка готова ✓';
   const fb = document.getElementById('reviewFeedback');
   fb.innerHTML = '';
+  if (REVIEW.pending) fb.appendChild(el('div', OFFLINE_TEXT.finish.replace('{n}', REVIEW.pending), 'muted'));
+  else refreshOfflinePack();
   fb.appendChild(el('div', 'Повторено: ' + REVIEW.done + ' ' + cardsWord(REVIEW.done) + ', верно: ' + REVIEW.right + '. Повторение с перерывами запоминается надёжнее, чем зубрёжка за раз — карточки вернутся через день, потом реже.'));
   if (REVIEW.due > 0) fb.appendChild(el('div', 'Ещё к повторению: ' + REVIEW.due + ' — можно сейчас или в следующий раз.', 'muted'));
   const acts = document.getElementById('reviewActions');
@@ -2661,9 +2783,9 @@ const NET_TEXT = {
   install: 'Можно поставить LingMate на экран как приложение.',
 };
 const NET = { kind: null, bootFailed: false, installEvent: null };
-function showNetBanner(kind, btnText, onClick) {
+function showNetBanner(kind, btnText, onClick, text) {
   NET.kind = kind;
-  document.getElementById('netBannerText').textContent = NET_TEXT[kind];
+  document.getElementById('netBannerText').textContent = text || NET_TEXT[kind];
   const btn = document.getElementById('netBannerBtn');
   btn.style.display = btnText ? 'inline-block' : 'none';
   btn.textContent = btnText || '';
@@ -2698,10 +2820,11 @@ function maybeInstallHint() {
 }
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); NET.installEvent = e; maybeInstallHint(); });
 window.addEventListener('appinstalled', () => { storageSet('lm_install_hint', 'done'); hideNetBanner('install'); });
-window.addEventListener('offline', () => showNetBanner('offline'));
+window.addEventListener('offline', () => showOfflineBanner());
 window.addEventListener('online', () => {
   hideNetBanner('offline');
-  if (NET.bootFailed) window.location.reload();  // the first load did not reach the server: start again
+  if (NET.bootFailed && !(REVIEW && REVIEW.offline)) window.location.reload();  // the first load did not reach the server: start again
+  else if (!NET.bootFailed) syncOfflineQueue();
 });
 
 if ('serviceWorker' in navigator && window.isSecureContext) {
@@ -2719,7 +2842,11 @@ window.addEventListener('load', async () => {
   } catch (err) {
     console.error(err);
     NET.bootFailed = true;
-    if (navigator.onLine === false) showNetBanner('offline');
+    if (navigator.onLine === false || isNetworkError(err)) {
+      const p = offlineLoad('lm_offline_pack', null);
+      if (p && p.user_id) document.getElementById('userId').value = p.user_id;
+      showOfflineBanner();
+    }
   } finally {
     clearTimeout(wakeTimer);
     hideNetBanner('wake');
@@ -2752,6 +2879,8 @@ window.addEventListener('load', async () => {
   }
 
   try { await loadHistory(); } catch (err) { console.error(err); }
+  await syncOfflineQueue();
+  refreshOfflinePack();
   maybeInstallHint();
 });
 </script>
