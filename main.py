@@ -1,4 +1,5 @@
 import hmac
+import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -14,7 +15,7 @@ from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core.llm_service import LLMService
-from core import fair_use
+from core import fair_use, my_data
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -27,7 +28,7 @@ from core import srs
 from core import mastery
 from core import tutor_memory
 from core import auth
-from core.models import AuthRequest
+from core.models import AuthRequest, DeleteMyDataRequest
 
 from dotenv import load_dotenv
 
@@ -291,6 +292,36 @@ def auth_login(req: AuthRequest, request: Request, response: Response):
 def auth_logout(response: Response):
     response.delete_cookie(auth.COOKIE_NAME, path="/")
     return {"ok": True}
+
+
+# --- my data (roadmap 5.5, C.8 f part 2) -------------------------------------
+@app.get("/api/my-data/{user_id}/export")
+def my_data_export(user_id: str):
+    """Everything stored under the learner's id as one JSON file (no password hash)."""
+    body = json.dumps(my_data.export(store, user_id), ensure_ascii=False, indent=2)
+    return Response(body, media_type="application/json; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{my_data.filename(user_id)}"',
+                             "Cache-Control": "no-store"})
+
+
+@app.post("/api/my-data/{user_id}/delete")
+def my_data_delete(user_id: str, req: DeleteMyDataRequest, response: Response):
+    """Delete the learner's data and account. Cannot be undone: needs the word «удалить» and, with
+    login on, the account password (a forgotten open laptop must not be enough)."""
+    if not my_data.confirmed(req.confirm):
+        raise HTTPException(status_code=400, detail=f"Напиши «{my_data.CONFIRM_WORD}», чтобы подтвердить.")
+    if auth.enabled():
+        key = "delete:" + user_id
+        if throttle.locked(key):
+            raise HTTPException(status_code=429, detail="Слишком много попыток. Попробуй через 15 минут.")
+        account = store.account_for_user(user_id)
+        if not account or not auth.verify_password(req.password or "", account["password_hash"]):
+            throttle.fail(key)
+            raise HTTPException(status_code=401, detail="Пароль не подходит.")
+        throttle.clear(key)
+    counts = store.delete_user(user_id)
+    response.delete_cookie(auth.COOKIE_NAME, path="/")
+    return {"ok": True, "deleted": counts}
 
 
 @app.post("/api/setup")

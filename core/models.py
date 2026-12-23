@@ -94,3 +94,8 @@ class AuthRequest(BaseModel):          # roadmap C.8 (a): login / sign-up
     password: str
     signup_code: Optional[str] = None  # needed after the first account when LINGMATE_SIGNUP_CODE is set
     user_id: Optional[str] = None      # first account only: keep an existing local user's data
+
+
+class DeleteMyDataRequest(BaseModel):   # roadmap 5.5: delete my data
+    confirm: str = ""
+    password: Optional[str] = None

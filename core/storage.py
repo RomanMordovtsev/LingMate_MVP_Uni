@@ -104,6 +104,31 @@ class JsonStore:
     def count_accounts(self) -> int:
         return len(self._load(ACCOUNTS_PATH)) if ACCOUNTS_PATH.exists() else 0
 
+    # --- my data (roadmap 5.5 / C.8 f) -------------------------------------
+    def account_for_user(self, user_id: str) -> Optional[Dict[str, Any]]:
+        if not ACCOUNTS_PATH.exists():
+            return None
+        for email, acc in self._load(ACCOUNTS_PATH).items():
+            if acc["user_id"] == user_id:
+                return {**acc, "email": email}
+        return None
+
+    def delete_user(self, user_id: str) -> Dict[str, int]:
+        """Remove everything stored under user_id, the account included. Returns counts per part."""
+        counts: Dict[str, int] = {}
+        for name, path in [("settings", SETTINGS_PATH), ("messages", HISTORY_PATH), ("progress", PROGRESS_PATH),
+                           ("active_lesson", LESSONS_PATH), ("error_log", ERRORS_PATH)]:
+            data = self._load(path)
+            item = data.pop(user_id, None)
+            counts[name] = len(item) if isinstance(item, list) else int(item is not None)
+            self._save(path, data)
+        accounts = self._load(ACCOUNTS_PATH) if ACCOUNTS_PATH.exists() else {}
+        kept = {e: a for e, a in accounts.items() if a["user_id"] != user_id}
+        counts["account"] = len(accounts) - len(kept)
+        if ACCOUNTS_PATH.exists():
+            self._save(ACCOUNTS_PATH, kept)
+        return counts
+
 
 # ---------------------------------------------------------------------------
 # SQLite storage (roadmap 1.1). Same public interface as JsonStore.
@@ -173,6 +198,10 @@ CREATE TABLE IF NOT EXISTS active_lessons (
 );
 """
 SCHEMA_VERSION = 3  # 2: error_log table; 3: accounts table (both additive, created on start)
+# Every table keyed by user_id (export / delete my data, roadmap 5.5). A new table must be added here.
+USER_TABLES = [("settings", "user_settings"), ("messages", "messages"), ("mistakes", "mistakes"),
+               ("vocabulary", "vocabulary"), ("completed_scenarios", "completed_scenarios"),
+               ("active_lesson", "active_lessons"), ("error_log", "error_log"), ("account", "accounts")]
 
 
 def _now() -> str:
@@ -338,6 +367,21 @@ class SqliteStore:
     def count_accounts(self) -> int:
         with self._conn() as conn:
             return conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0]
+
+    # --- my data (roadmap 5.5 / C.8 f) -------------------------------------
+    def account_for_user(self, user_id: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute("SELECT email, user_id, password_hash, created_at FROM accounts WHERE user_id = ?",
+                               (user_id,)).fetchone()
+        return dict(zip(["email", "user_id", "password_hash", "created_at"], row)) if row else None
+
+    def delete_user(self, user_id: str) -> Dict[str, int]:
+        """Remove every row of user_id in one transaction, the account included."""
+        counts = {}
+        with self._conn() as conn:
+            for name, table in USER_TABLES:
+                counts[name] = conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,)).rowcount
+        return counts
 
 
 # ---------------------------------------------------------------------------
