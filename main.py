@@ -175,6 +175,13 @@ def root() -> FileResponse:
     return FileResponse(BASE_DIR / "static" / "index.html", headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/privacy")
+def privacy_page() -> FileResponse:
+    """Roadmap 5.5: what is stored, where, who sees the messages (open, no login needed)."""
+    return FileResponse(BASE_DIR / "static" / "privacy.html", media_type="text/html",
+                        headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/sw.js")
 def service_worker() -> FileResponse:
     """Roadmap C.8 (d) part 2: the service worker lives at the site root so its scope is the
