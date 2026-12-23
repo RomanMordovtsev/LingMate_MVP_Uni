@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 10) — 4.9 slice 1: intercultural notes + reflection questions (live)
+- Branch `agent/culture-notes` **from `agent/aspect-drills` (PR #73)**.
+- Found: `culture_ru` existed in all 15 units but no screen showed it. Now in the dialogue step and the scenario intro; questions follow multilingual-education §2 (Heggernes 2021: text + dialogue + reflection), never frame the L1 as a problem.
+- Self-test (Pixel 7, profile es A2 Vitoria): «Conocer a una persona nueva» → note + question in the intro, a lesson message sent; no console errors. Tests 702 → 705.
+
+---
+
 ## 2026-12-23 (night, 9) — 3.8 slice 1: aspect contrast drills in the warm-up (live)
 - Branch `agent/aspect-drills` **from `agent/eval-varieties` (PR #72)**.
 - Content grounded in semantic-analysis §14 + morphosyntax §7, Roman's own case 03.12 («выходил выбросить мусор» → he bajado) already in unit 07; cited in `curriculum/es/SOURCES.md`. Level A2 so the explanation is shown to an A2 learner (B1 would give the «разберём позже» note).

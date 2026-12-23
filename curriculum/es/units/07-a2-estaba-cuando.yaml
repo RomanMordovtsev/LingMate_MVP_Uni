@@ -65,4 +65,5 @@ situations:
   learner: ["03.12.2026 — «Я выходил выбросить мусор»"]
   seeds: ["compañero de piso: por qué no abriste la puerta", "vecino en el portal: reciclaje y contenedores", "contar cómo era tu vida antes de mudarte"]
 culture_ru: "В Испании мусор обычно выносят на улицу в контейнеры по цветам: amarillo — пластик и банки, azul — бумага, verde — стекло, marrón — органика, gris — остальное. Во многих городах просят выносить его вечером. «Coger el móvil» в Испании — просто «взять трубку»."
+reflection_ru: "Как устроена сортировка мусора там, откуда ты? Что здесь пришлось запомнить?"
 prerequisites: [es-a2-hoy-he-hecho, es-a2-ayer-en-el-taller]

@@ -52,4 +52,5 @@ situations:
   learner: ["06.11.2026 — «Отопление»", "14.11.2026 — In the lift", "13.11.2026 — «La percha»"]
   seeds: ["hablar con el casero sobre la calefacción", "vecinos en el ascensor"]
 culture_ru: "Этажи в Испании считают с нуля: planta baja = русский 1-й этаж, primera = 2-й. Piso — и этаж, и квартира; planta — только этаж. Отопление бывает общее на дом (central) или своё в квартире (individual) — об этом спрашивают при аренде."
+reflection_ru: "Что в испанской квартире оказалось для тебя неожиданным (этажи, отопление, окна)?"
 prerequisites: [es-a2-en-el-bar]

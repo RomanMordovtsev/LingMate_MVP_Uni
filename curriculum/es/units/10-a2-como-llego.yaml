@@ -76,4 +76,5 @@ situations:
   learner: ["11.12.2026 — Words he could not recall"]
   seeds: ["comprar un billete de tren en la taquilla", "explicar a un amigo cómo llegar a tu casa", "perder el último autobús de vuelta"]
 culture_ru: "В Испании дорогу объясняют на tú почти всем, кроме пожилых: «Sigue todo recto, y en la rotonda, la segunda a la derecha». Часто ориентируются по барам, аптекам и площадям, а не по названиям улиц. Билет туда и обратно (ida y vuelta) на поезд Renfe или междугородний автобус обычно дешевле двух в одну сторону. У автобусов на автовокзале — dársena (посадочная площадка) с номером, у поездов — andén или vía. В Витории и других городах Страны Басков таблички двуязычные: geltokia — остановка, irteera — выход."
+reflection_ru: "Как тебе объясняли дорогу здесь — по улицам или по барам и аптекам? А как объяснишь ты?"
 prerequisites: [es-a2-en-el-bar]

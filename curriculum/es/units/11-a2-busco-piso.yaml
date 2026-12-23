@@ -73,4 +73,5 @@ situations:
   learner: ["06.11.2026 — «Отопление»", "22.11.2026 — «Overhaul»", "11.12.2026 — Words he could not recall"]
   seeds: ["llamar por un anuncio de piso", "comparar dos pisos con un amigo", "visitar un piso con el casero"]
 culture_ru: "В Испании квартиру ищут на Idealista, Fotocasa или через inmobiliaria (с 2023 года комиссию агентства за аренду по закону платит хозяин, а не жилец). В объявлениях: reformado — с ремонтом, a reformar — требует ремонта, exterior — окна на улицу (светлее), interior — во двор. Обычно платят fianza — залог, по закону минимум один месяц, — и первый месяц вперёд. Gastos (свет, газ, вода, взнос в comunidad de vecinos) бывают incluidos или aparte — спрашивай, это может быть +100 евро. В старых домах Витории часто нет лифта, а отопление бывает central (общее) или individual (свой котёл)."
+reflection_ru: "Что для тебя важно в квартире и как об этом спрашивать хозяина, не звуча резко?"
 prerequisites: [es-a2-en-casa, es-a2-tramites]

@@ -445,6 +445,9 @@ def lesson_start(req: LessonStartRequest):
         "example_dialogue": lesson["example_dialogue"],
         "key_phrases": lesson["key_phrases"],
         "form_tip": tip,
+        # 4.9: intercultural note + one reflection question (multilingual-education §2)
+        "culture_ru": lesson.get("culture_ru", ""),
+        "reflection_ru": lesson.get("reflection_ru", ""),
     }
     return intro
 
@@ -658,7 +661,9 @@ def input_get(language: str, unit_id: str, user_id: str | None = None):
     """Input + noticing (roadmap C.3 slice 2): dialogue with target-form spans, questions without
     the key, rule cards with the contrast for the learner's known languages (from the profile)."""
     unit, inp = _input_set(language, unit_id)
-    return lesson_input.public(inp, unit, store.get_settings(user_id) if user_id else None)
+    out = lesson_input.public(inp, unit, store.get_settings(user_id) if user_id else None)
+    # 4.9: the unit's intercultural note + reflection question, shown after the noticing cards
+    return {**out, "culture_ru": unit.culture_ru, "reflection_ru": unit.reflection_ru}
 
 
 @app.post("/api/curriculum/{language}/units/{unit_id}/input/check")

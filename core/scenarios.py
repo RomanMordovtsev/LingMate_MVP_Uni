@@ -97,6 +97,8 @@ SCENARIOS = {
             {"phrase": "¿Cuánto es?", "meaning": "сколько стоит", "example": "¿Cuánto es en total?"},
             {"phrase": "Leche de avena", "meaning": "овсяное молоко", "example": "¿Tienen leche de avena?"}
         ],
+        "culture_ru": "В испанском кафе часто платят в конце, а не при заказе, и говорят «¿Me pone…?» или «¿Me pones…?» — это обычная вежливость, не грубость. «Para llevar» — с собой.",
+        "reflection_ru": "Чем испанское кафе отличается от кафе у тебя на родине?",
         "teacher_notes": "Focus on polite ordering in Spain Spanish (castellano), not Latin American variants."
     },
 
@@ -116,6 +118,8 @@ SCENARIOS = {
             {"phrase": "¿Qué estudias?", "meaning": "что ты изучаешь", "example": "¿Qué estudias en la universidad?"},
             {"phrase": "¿Y tú?", "meaning": "короткий способ вернуть вопрос", "example": "Estudio informática. ¿Y tú?"}
         ],
+        "culture_ru": "При знакомстве в Испании обычно сразу переходят на tú и часто целуют в обе щёки (dos besos), даже малознакомых; мужчины между собой чаще пожимают руку.",
+        "reflection_ru": "Как знакомятся у тебя на родине? Что здесь было непривычно?",
         "teacher_notes": "Encourage reciprocal questions. Note gender agreement: encantado (m.) / encantada (f.)."
     },
 
@@ -135,6 +139,8 @@ SCENARIOS = {
             {"phrase": "¿El desayuno está incluido?", "meaning": "входит ли завтрак", "example": "¿El desayuno está incluido?"},
             {"phrase": "¿A qué hora es la salida?", "meaning": "во сколько выезд (check-out)", "example": "¿A qué hora es la salida?"}
         ],
+        "culture_ru": "В испанских отелях при заселении почти всегда просят паспорт или DNI — так требует закон. Завтрак (desayuno) часто не входит в цену, лучше спросить.",
+        "reflection_ru": "Что ты обычно уточняешь при заселении? Какие из этих вопросов уже можешь задать по-испански?",
         "teacher_notes": "Use formal address (usted) — standard in Spanish hotels."
     },
 
@@ -154,6 +160,8 @@ SCENARIOS = {
             {"phrase": "Asiento de ventanilla", "meaning": "место у окна", "example": "¿Podría darme un asiento de ventanilla?"},
             {"phrase": "Tarjeta de embarque", "meaning": "посадочный талон", "example": "Aquí tiene su tarjeta de embarque."}
         ],
+        "culture_ru": "В испанских аэропортах «facturar» — сдать багаж, «el equipaje de mano» — ручная кладь. Объявления звучат по-испански и по-английски, а в Стране Басков ещё и по-баскски.",
+        "reflection_ru": "Какие слова в аэропорту ты понимаешь уже без перевода?",
         "teacher_notes": "Spain Spanish airport vocabulary: facturar = check-in, maleta = suitcase, tarjeta de embarque = boarding pass."
     },
 
