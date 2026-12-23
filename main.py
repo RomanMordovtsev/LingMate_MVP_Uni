@@ -15,7 +15,7 @@ from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core.llm_service import LLMService
-from core import fair_use, my_data, streak
+from core import fair_use, my_data, streak, wrapup
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -723,6 +723,13 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
                 for m in store.get_history(user_id, limit=5000) if m.get("sender") == "user"]
     days = streak.study_days(step_days, ((settings.get("srs_log") or {}).get(language) or {}), msg_days)
     result["streak"] = streak.summary(days, today)
+    # 2.2: wrap-up of the day — 1 highlight + 1 thing to remember (engagement rule 6).
+    result["wrapup"] = wrapup.day_wrapup(
+        today=today, local_day=lambda at: lesson_flow._local_day(at, tz_offset), steps_by_unit=steps,
+        unit_titles=titles, free_use=(settings.get("free_use") or {}).get(language) or {},
+        grammar_labels={(u.id, g.id): g.label_ru for u in units for g in u.grammar}, errors=errors,
+        reviews_today=reviews, messages_today=sum(d == today for d in msg_days),
+        unit_chunks={u.id: [c.es for c in u.chunks] for u in units})
     raw = store.get_settings(user_id)
     if raw and tutor_memory.snapshot(raw, language, result["week"], datetime.now().isoformat(timespec="seconds")):
         store.save_settings(user_id, raw)
