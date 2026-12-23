@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 12) — 5.2 slice 1: weekly report + reflection (live)
+- Branch `agent/weekly-report` **from `agent/engagement-metrics` (PR #75)**. `_study_days` helper shared by lesson-flow and the report.
+- `core/weekly_report.py` + `GET /api/weekly/{user}`, `POST /api/weekly/{user}/reflection`; UI details «Итоги недели». Grounded in sla §8 (metacognitive reflection), engagement rule 5 (competence over points). The save message promises nothing the app does not do yet.
+- Self-test (Pixel 7): 2 chat messages → «Дней с занятиями: 1 (план — 5)», answer saved; fixed «примерно 0 мин» (chat time is not counted → hidden). No console errors. Tests 709 → 713.
+
+---
+
 ## 2026-12-23 (night, 11) — 5.4 slice 1: engagement + learning metrics CLI (live)
 - Branch `agent/engagement-metrics` **from `agent/culture-notes` (PR #74)**.
 - `core/metrics.py` (pure + CLI). Decisions (reversible): a CLI over the database / a backup instead of an admin page (no admin role exists yet; data stays on Roman's laptop); windows instead of exact days for D7 / D30 (a handful of testers); UTC days.

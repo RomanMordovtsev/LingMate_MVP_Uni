@@ -16,7 +16,7 @@ from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core import scenarios as scenario_templates
 from core.llm_service import LLMService
-from core import aspect_drills, fair_use, my_data, reminders, streak, wrapup, yuji
+from core import aspect_drills, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -751,11 +751,7 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
         [u.id for u in units], steps, result["unit"], settings, errors, language, titles, today=today,
         tz_offset_min=tz_offset, minutes_today=result["minutes_today"], review_unit=result["review_unit"])
     # 2.1: forgiving streak + totals, derived from steps, warm-up log and free-talk messages.
-    step_days = [lesson_flow._local_day(st.get("at"), tz_offset) for sts in steps.values() for st in sts
-                 if st.get("status") in ("done", "tried")]
-    msg_days = [lesson_flow._local_day(m.get("timestamp"), tz_offset)
-                for m in store.get_history(user_id, limit=5000) if m.get("sender") == "user"]
-    days = streak.study_days(step_days, ((settings.get("srs_log") or {}).get(language) or {}), msg_days)
+    days, msg_days = _study_days(user_id, settings, language, tz_offset, steps)
     result["streak"] = streak.summary(days, today)
     # 2.3: Yuji's state + one line (milestones, goal, effort; never guilt).
     mastered_today = any(lesson_flow._local_day((m or {}).get("mastered_at"), tz_offset) == today
@@ -774,6 +770,49 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
     if raw and tutor_memory.snapshot(raw, language, result["week"], datetime.now().isoformat(timespec="seconds")):
         store.save_settings(user_id, raw)
     return {"language": language, **result}
+
+
+def _study_days(user_id: str, settings: dict, language: str, tz_offset: int, steps: dict):
+    """2.1: the learner's study days (lesson steps, warm-up log, own chat messages) + message days."""
+    step_days = [lesson_flow._local_day(st.get("at"), tz_offset) for sts in steps.values() for st in sts
+                 if st.get("status") in ("done", "tried")]
+    msg_days = [lesson_flow._local_day(m.get("timestamp"), tz_offset)
+                for m in store.get_history(user_id, limit=5000) if m.get("sender") == "user"]
+    return streak.study_days(step_days, ((settings.get("srs_log") or {}).get(language) or {}), msg_days), msg_days
+
+
+# --- weekly report + reflection (roadmap 5.2) -----------------------------------
+@app.get("/api/weekly/{user_id}")
+def weekly_get(user_id: str, language: str | None = None, tz_offset: int = 0):
+    settings = store.get_settings(user_id) or {}
+    language = language or settings.get("target_language") or "es"
+    tz_offset, today = _local_today(tz_offset)
+    units = curriculum(language)
+    contents = _contents(language, units)
+    steps = {u.id: lesson_flow.unit_steps(u.id, contents[u.id], settings) for u in units}
+    days, _ = _study_days(user_id, settings, language, tz_offset, steps)
+    week = weekly_report.week_start(today).isoformat()
+    rep = weekly_report.build(
+        today=today, local_day=lambda at: lesson_flow._local_day(at, tz_offset), study_days=days,
+        steps_by_unit=steps, unit_titles={u.id: u.title_ru for u in units},
+        review_log=(settings.get("srs_log") or {}).get(language) or {}, minutes_for_reviews=srs.minutes_for_reviews,
+        srs_states=_srs_states(settings, language), errors=store.get_errors(user_id), category_ru=srs.CATEGORY_RU,
+        roleplay=settings.get("roleplay") or {}, plan_snapshot=((settings.get("week_plan") or {}).get(language) or {}).get(week),
+        reflection=((settings.get("reflection") or {}).get(language) or {}).get(week))
+    return {"language": language, **rep}
+
+
+@app.post("/api/weekly/{user_id}/reflection")
+def weekly_reflection(user_id: str, body: dict):
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    language = body.get("language") or settings.get("target_language") or "es"
+    try:
+        rec = weekly_report.save_reflection(settings, language, str(body.get("week_start") or ""),
+                                            str(body.get("hard") or ""), str(body.get("next") or ""))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail="Неделя указана неверно.") from e
+    store.save_settings(user_id, settings)
+    return {"ok": True, "reflection": rec}
 
 
 def _local_today(tz_offset: int):
