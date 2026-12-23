@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 11) — 5.4 slice 1: engagement + learning metrics CLI (live)
+- Branch `agent/engagement-metrics` **from `agent/culture-notes` (PR #74)**.
+- `core/metrics.py` (pure + CLI). Decisions (reversible): a CLI over the database / a backup instead of an admin page (no admin role exists yet; data stays on Roman's laptop); windows instead of exact days for D7 / D30 (a handful of testers); UTC days.
+- Tests 705 → 709. No UI.
+
+---
+
 ## 2026-12-23 (night, 10) — 4.9 slice 1: intercultural notes + reflection questions (live)
 - Branch `agent/culture-notes` **from `agent/aspect-drills` (PR #73)**.
 - Found: `culture_ru` existed in all 15 units but no screen showed it. Now in the dialogue step and the scenario intro; questions follow multilingual-education §2 (Heggernes 2021: text + dialogue + reflection), never frame the L1 as a problem.
