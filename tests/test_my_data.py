@@ -2,6 +2,7 @@
 import importlib
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -107,3 +108,14 @@ def test_ui_texts():
     assert "exportMyData()" in HTML and "deleteMyData()" in HTML and "clearOfflineData();" in HTML
     assert scan(["Всё, что LingMate хранит о тебе: профиль, разговоры, ошибки, повторения. Файл можно сохранить себе.",
                  "Готово: данные удалены."]) == []
+
+
+def test_privacy_page_open_and_linked(main_auth):
+    c = TestClient(main_auth.app)
+    r = c.get("/privacy")                       # no session needed
+    assert r.status_code == 200 and "Какие данные хранит LingMate" in r.text
+    for fact in ["Франкфурт", "Gemini", "Скачать мои данные", "Удалить аккаунт и данные", "18 лет", "scrypt"]:
+        assert fact in r.text
+    assert HTML.count('href="/privacy"') == 2
+    text = re.sub(r"<[^>]+>", " ", r.text)
+    assert scan([text]) == []

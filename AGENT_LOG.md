@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night) — 5.5 slice 2: privacy page draft (live, Roman asked in chat)
+- Branch `agent/privacy-draft` **from `agent/export-delete-data` (PR #64, unmerged)**. Roman: «Да, можешь набросать».
+- `static/privacy.html` + `GET /privacy` (no login), links on the login card and in «Мои данные». Facts from the code (stored data, scrypt, cookie 30 days, offline pack, browser speech recognition, no analytics) and from the deploy log (Render + Neon Frankfurt, 14 backups on Roman's laptop). Google terms read 2026-12-23 (ai.google.dev/gemini-api/terms, last updated 2026-04-28): unpaid → used to improve Google products, human reviewers, «do not submit sensitive, confidential, or personal information»; 18+; **only Paid Services for API clients offered to users in the EEA / UK / CH** → raised to Roman, item marked [?].
+- Placeholders for Roman: contact, the promise about who reads the data. Tests 652 → 653. Self-test: link on the login screen → page opens on a phone, no errors.
+
+---
+
 ## 2026-12-23 (evening) — 5.5 slice 1: export / delete my data (scheduled task, manual fire)
 - Branch `agent/export-delete-data` **from `agent/fair-use-signup` (PR #63, unmerged)** — one agent PR open, so room for a feature; branched from it to avoid ROADMAP / AGENT_LOG conflicts. No new comments on #63, docs/feedback and Notion unchanged since the morning run.
 - Roman in chat (23.12): limit 100 for now, open sign-up after 5.5 → pushed to #63 (`render.yaml`: `LINGMATE_LLM_DAILY_LIMIT=100`, `LINGMATE_LLM_UNLIMITED_USERS=roman-demo`).
