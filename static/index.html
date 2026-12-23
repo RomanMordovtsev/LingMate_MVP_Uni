@@ -1784,7 +1784,8 @@ function renderReview() {
   inp.style.display = ''; inp.disabled = false;
   inp.placeholder = SpeechRec ? 'Напиши по-испански или нажми «Сказать»' : 'Напиши по-испански';
   document.getElementById('reviewCounter').textContent = 'Карточка ' + (REVIEW.i + 1) + ' из ' + REVIEW.cards.length
-    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений' }[c.kind] || ' · фраза урока');
+    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего' }[c.kind] || ' · фраза урока')
+    + (c.timeline_ru ? ' · ' + c.timeline_ru : '');
   document.getElementById('reviewFront').textContent = c.kind === 'chunk' ? 'Как сказать: «' + c.front_ru + '»' : c.front_ru;
   document.getElementById('reviewPrompt').textContent = c.prompt || '';
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitReview(inp.value, 'typed'); } };
