@@ -172,6 +172,9 @@ def make_provider(name: str, model: Optional[str]) -> LLMProvider:
         if model:
             os.environ["OLLAMA_MODEL"] = model
         return OllamaProvider()
+    if name.startswith("compat:"):  # roadmap 5.8: an OpenAI-compatible endpoint from .env
+        from core.llm.openai_compat_provider import OpenAICompatProvider
+        return OpenAICompatProvider(name.split(":", 1)[1], model=model)
     raise ValueError(f"unknown provider {name!r}")
 
 
@@ -402,7 +405,11 @@ def _utf8_stdio() -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="LingMate correction eval (roadmap 1.3a)")
-    ap.add_argument("--provider", choices=["gemini", "ollama", "rule", *CHECKERS], required=True)
+    ap.add_argument("--provider", required=True,
+                    help="gemini | ollama | rule | compat:<name> (OPENAI_COMPAT_<NAME>_* in .env) | "
+                         + " | ".join(CHECKERS))
+    ap.add_argument("--list-compat", action="store_true",
+                    help="print the OpenAI-compatible endpoints configured in .env and exit")
     ap.add_argument("--model", help="model name (default: provider env default)")
     ap.add_argument("--cases", nargs="*", type=Path, help="jsonl files (default: eval/cases/*.jsonl)")
     ap.add_argument("--id", action="append", dest="ids", help="run only this case id (repeatable)")
@@ -416,7 +423,20 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--date", type=dt.date.fromisoformat,
                     help="report date YYYY-MM-DD (default: today). The nightly script passes the "
                          "night's start date so a run that crosses midnight keeps one date.")
+    if "--list-compat" in (sys.argv[1:] if argv is None else argv):
+        try:
+            from dotenv import load_dotenv
+            load_dotenv()
+        except Exception:
+            pass
+        from core.llm.openai_compat_provider import configured_endpoints
+        print("\n".join(f"compat:{n}" for n in configured_endpoints()))
+        return 0
     args = ap.parse_args(argv)
+    known = {"gemini", "ollama", "rule", *CHECKERS}
+    if args.provider not in known and not args.provider.startswith("compat:"):
+        print(f"unknown provider {args.provider!r}", file=sys.stderr)
+        return 2
     if args.precheck and (args.provider in CHECKERS or args.provider == "rule"):
         print("--precheck needs an LLM provider (gemini or ollama)", file=sys.stderr)
         return 2
@@ -439,7 +459,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     provider = make_provider(args.provider, args.model)
     if args.provider != "rule" and not provider.is_configured():
         hint = {"gemini": "GEMINI_API_KEY in .env", "ollama": "a running Ollama with the model pulled",
-                **CHECKER_HINTS}[args.provider]
+                **CHECKER_HINTS}.get(args.provider, "OPENAI_COMPAT_<NAME>_BASE_URL / _API_KEY / _MODEL in .env")
         print(f"{args.provider} is not configured (need {hint}).", file=sys.stderr)
         return 2
     precheck = None
@@ -453,7 +473,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not cases:
         print("no cases found", file=sys.stderr)
         return 2
-    sleep = args.sleep if args.sleep is not None else DEFAULT_SLEEP_S.get(args.provider, 0.0)
+    # Free OpenAI-compatible tiers allow ~10–30 requests a minute (Groq free: 10 RPM).
+    sleep = args.sleep if args.sleep is not None else DEFAULT_SLEEP_S.get(
+        args.provider, 7.0 if args.provider.startswith("compat:") else 0.0)
     report = run(cases, provider, sleep=sleep,
                  retry_delays=EVAL_RETRY_DELAYS if args.provider != "rule" else None,
                  progress=lambda line: print(line, file=sys.stderr, flush=True), profile=profile,

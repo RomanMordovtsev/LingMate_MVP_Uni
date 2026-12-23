@@ -89,6 +89,16 @@ foreach ($m in $GeminiModels) {
     RunEval "gemini" $m
 }
 
+# Roadmap 5.8: every OpenAI-compatible endpoint configured in .env (OPENAI_COMPAT_<NAME>_*).
+# Only with the "roman" profile: free tiers allow ~100 requests a day per model, and the app on
+# Render may share the same key, so one pass (~45 cases) instead of two.
+$compat = @(& $py -m eval.run --list-compat 2>$null | Where-Object { $_ -like "compat:*" })
+foreach ($c in $compat) {
+    if (OverBudget) { Log "SKIP ${c} - over the $MaxHours h budget"; continue }
+    Log "$c profile=roman"
+    & $py -m eval.run --provider $c --profile roman --date $date 2>&1 | Out-File -Append -Encoding utf8 $log
+}
+
 if (-not $NoLanguageTool) {
     Log "languagetool $(if ($env:LANGUAGETOOL_URL) { $env:LANGUAGETOOL_URL } else { 'public API' })"
     & $py -m eval.run --provider languagetool --date $date 2>&1 | Out-File -Append -Encoding utf8 $log
