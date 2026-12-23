@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 (night, 6) — 2.3 slice 1: Yuji's states + line (live)
+- Branch `agent/yuji-reactions` **from `agent/reminders-schedule` (PR #69)**. Roman: new drawings OK, keep making PRs (up to ~30) unless questions pile up.
+- Drawn: 4 SVG badges (wave / thought dots / star + confetti / heart) over the existing face icon — keeps Yuji's look; the painted art cannot be redrawn by the agent in the same style, so no full new poses. Cached by the service worker (cache v2).
+- `core/yuji.py` + `yuji` in `GET /api/lesson-flow`; UI merges Yuji's memory line into the same bubble (two «Юдзи:» voices looked odd in the self-test).
+- Self-test (fresh DB, Pixel 7): new learner → greeting badge + memory + «Кстати» fact; after *No estoy en la línea.* → encouraging badge «Хорошее начало!». No console errors. Tests 679 → 683.
+
+---
+
 ## 2026-12-23 (night, 5) — 2.4 slice (a): reminder schedule + settings (live)
 - Branch `agent/reminders-schedule` **from `agent/session-wrapup` (PR #68)**.
 - `core/reminders.py` (pure) + `GET/POST /api/reminders/{user}` (stored in `settings.reminders`, additive). Roman's decision 2026-11-01 (push 3–4 a day, one email, skipped after the goal, configurable times / quiet hours), engagement.md rules 3–4 (opt-in, own goal + next task, no guilt; texts pass `persona.scan`).

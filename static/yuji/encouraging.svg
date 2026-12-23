@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Юдзи поддерживает">
+  <!-- Yuji state badge (roadmap 2.3): heart + small spark -->
+  <circle cx="32" cy="32" r="30" fill="#2bb673" stroke="#fff" stroke-width="4"/>
+  <path d="M32 48 C16 38 14 29 18 23 c4 -6 11 -5 14 1 c3 -6 10 -7 14 -1 c4 6 2 15 -14 25 z" fill="#fff"/>
+  <path d="M47 13 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 z" fill="#ffd34d"/>
+</svg>

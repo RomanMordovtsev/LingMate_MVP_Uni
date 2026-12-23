@@ -5,7 +5,7 @@
 // Strategy for the shell: stale-while-revalidate — the cached page opens at once, even
 // while the free Render instance wakes up (cold start), and a fresh copy is fetched in the
 // background; when it differs (new deploy), open pages get a 'shell-updated' message.
-const CACHE = 'lingmate-shell-v1';
+const CACHE = 'lingmate-shell-v2';
 const SHELL = [
   '/',
   '/static/manifest.webmanifest',
@@ -13,6 +13,10 @@ const SHELL = [
   '/static/icons/yuji-192.png',
   '/static/icons/yuji-512.png',
   '/static/yuji-lingmate.png',
+  '/static/yuji/greeting.svg',
+  '/static/yuji/thinking.svg',
+  '/static/yuji/celebrating.svg',
+  '/static/yuji/encouraging.svg',
 ];
 
 self.addEventListener('install', (event) => {
