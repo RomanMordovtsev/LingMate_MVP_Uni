@@ -24,8 +24,12 @@ services:
         sync: false
       - key: LINGMATE_SIGNUP_CODE  # invite code for testers after Roman's own account
         sync: false
-      # Roadmap C.8 (f), optional, set in the Dashboard: LINGMATE_LLM_DAILY_LIMIT (model answers per
-      # learner per UTC day), LINGMATE_LLM_UNLIMITED_USERS (ids without a limit), LINGMATE_SIGNUP=open.
+      # Roadmap C.8 (f): model answers per learner per UTC day (Roman 2026-12-23: 100 for now);
+      # the owner has no limit. LINGMATE_SIGNUP=open only after 5.5 (consent, export / delete my data).
+      - key: LINGMATE_LLM_DAILY_LIMIT
+        value: "100"
+      - key: LINGMATE_LLM_UNLIMITED_USERS
+        value: roman-demo
       - key: LLM_PROVIDER          # Ollama is not reachable from Render; rule-based fallback stays
         value: gemini
       - key: GEMINI_API_KEY
