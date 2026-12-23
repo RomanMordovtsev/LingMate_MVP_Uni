@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Юдзи машет рукой">
+  <!-- Yuji state badge (roadmap 2.3), drawn by the agent for LingMate: a waving hand -->
+  <circle cx="32" cy="32" r="30" fill="#ffb347" stroke="#fff" stroke-width="4"/>
+  <g transform="rotate(-18 32 34)" fill="#ffe0bd" stroke="#8a4b2a" stroke-width="2.2" stroke-linejoin="round">
+    <path d="M22 40 V22 a3 3 0 0 1 6 0 V33 V17 a3 3 0 0 1 6 0 V33 V19 a3 3 0 0 1 6 0 V35 V26 a3 3 0 0 1 6 0 V40 c0 8 -6 13 -12 13 h-2 c-5 0 -8 -3 -10 -7 l-5 -9 a3 3 0 0 1 5 -3 z"/>
+  </g>
+  <path d="M12 18 q-4 6 0 12 M8 14 q-6 10 0 20" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

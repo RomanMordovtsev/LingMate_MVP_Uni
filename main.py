@@ -15,7 +15,7 @@ from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core.llm_service import LLMService
-from core import fair_use, my_data, reminders, streak, wrapup
+from core import fair_use, my_data, reminders, streak, wrapup, yuji
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -745,6 +745,12 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
                 for m in store.get_history(user_id, limit=5000) if m.get("sender") == "user"]
     days = streak.study_days(step_days, ((settings.get("srs_log") or {}).get(language) or {}), msg_days)
     result["streak"] = streak.summary(days, today)
+    # 2.3: Yuji's state + one line (milestones, goal, effort; never guilt).
+    mastered_today = any(lesson_flow._local_day((m or {}).get("mastered_at"), tz_offset) == today
+                         for m in ((settings.get("mastery") or {}).get(language) or {}).values()
+                         if isinstance(m, dict))
+    result["yuji"] = yuji.reaction(today=today, study_days=days, streak=result["streak"],
+                                   goal_met=bool(result.get("goal_met")), mastered_today=mastered_today)
     # 2.2: wrap-up of the day — 1 highlight + 1 thing to remember (engagement rule 6).
     result["wrapup"] = wrapup.day_wrapup(
         today=today, local_day=lambda at: lesson_flow._local_day(at, tz_offset), steps_by_unit=steps,
