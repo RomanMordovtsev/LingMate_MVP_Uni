@@ -47,4 +47,5 @@ situations:
   learner: ["13.11.2026 — \"Yesterday I left you a backpack to repair\""]
   seeds: ["taller de reparación / tintorería", "zapatero: arreglar unos zapatos"]
 culture_ru: "В мастерской или химчистке говорят «les dejé» (вам, всей мастерской) или «le dejé» (одному человеку на «вы»). Квитанцию (el resguardo) обычно просят показать, когда забираешь вещь."
+reflection_ru: "Приходилось ли тебе отдавать вещи в ремонт дома? Чем отличается разговор с мастером там и здесь?"
 prerequisites: [es-a2-hoy-he-hecho]

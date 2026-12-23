@@ -73,4 +73,5 @@ situations:
   learner: []
   seeds: ["comprar una tarjeta SIM al llegar", "cambiarse de compañía con portabilidad", "llamar al servicio técnico porque no hay cobertura"]
 culture_ru: "Чтобы получить испанскую SIM-карту, даже предоплаченную, по закону нужен документ: паспорт или NIE. Для договора (contrato) обычно просят ещё испанский банковский счёт — плата списывается каждый месяц. Тарифы часто sin permanencia — без минимального срока, можно уйти в любой момент; с permanencia обычно дешевле телефон, но за ранний уход платят штраф. Номер можно сохранить при смене оператора (portabilidad), это занимает обычно день-два. Крупные операторы — Movistar, Vodafone, Orange; есть дешёвые (Digi, Lowi, Simyo и др.), в Стране Басков ещё Euskaltel. В магазинах продавцы обычно говорят на tú с молодыми клиентами."
+reflection_ru: "Какие документы здесь просят там, где дома хватило бы паспорта? Что ты об этом думаешь?"
 prerequisites: [es-a2-tramites, es-a2-centro-de-salud]

@@ -75,4 +75,5 @@ situations:
   learner: []
   seeds: ["pedir cita en el centro de salud por teléfono", "en la farmacia: algo para la tos", "urgencias: explicar un accidente"]
 culture_ru: "В Испании к врачу идут в centro de salud своего района, к своему médico de cabecera; для этого нужна tarjeta sanitaria (её оформляют в centro de salud, обычно с certificado de empadronamiento). Записываются (pedir cita) по телефону, в приложении своей автономии или в регистратуре (el mostrador). Лекарства по рецепту — в farmacia (зелёный крест); если плохо ночью — urgencias. Врач в конце часто говорит «¡Que se mejore!» — отвечают «Gracias»."
+reflection_ru: "Как записываются к врачу у тебя на родине? Что в centro de salud было для тебя новым?"
 prerequisites: [es-a2-tramites, es-a2-como-esta]

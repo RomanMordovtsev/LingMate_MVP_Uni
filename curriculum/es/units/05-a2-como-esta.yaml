@@ -52,4 +52,5 @@ situations:
   learner: ["13.11.2026 — \"Yesterday I left you a backpack to repair\"", "06.11.2026 — «Отопление»"]
   seeds: ["visitar un piso de alquiler y describirlo", "recoger algo en una tienda: ¿ya está listo?"]
 culture_ru: "В объявлениях об аренде много ser-прилагательных (luminoso, exterior, amplio) и пометок о состоянии: reformado — с ремонтом, a reformar — нужен ремонт, amueblado — с мебелью. Exterior — окна на улицу, interior — во двор."
+reflection_ru: "Какие слова из объявлений о квартирах тебе пришлось искать в словаре? Что они говорят о том, что здесь ценят в жилье?"
 prerequisites: [es-a2-en-casa]

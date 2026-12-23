@@ -97,6 +97,7 @@ class Unit(BaseModel):
     vocabulary: List[Example] = []
     situations: Situations
     culture_ru: str = ""
+    reflection_ru: str = ""                 # 4.9: one reflection question (multilingual-education §2)
     prerequisites: List[str] = []
 
     @field_validator("id")

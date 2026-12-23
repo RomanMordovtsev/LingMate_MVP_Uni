@@ -61,4 +61,5 @@ situations:
   learner: ["23.11.2026 — «Адрес»"]
   seeds: ["empadronarse en el ayuntamiento", "abrir una cuenta en el banco", "dar la dirección de envío por teléfono"]
 culture_ru: "Адрес в Испании пишут так: C/ Mayor 12, 3º izda., 01001 Vitoria-Gasteiz — улица, дом, этаж и сторона (izda./dcha.) или буква, потом индекс из 5 цифр и город. Empadronamiento — запись в реестр жителей в ayuntamiento; справка (certificado de empadronamiento) нужна для многих следующих шагов, например для медицинской карты. Обычно нужна cita previa."
+reflection_ru: "Какой документ здесь дался тебе труднее всего? Что помогло бы следующему новичку?"
 prerequisites: [es-a2-en-el-bar]

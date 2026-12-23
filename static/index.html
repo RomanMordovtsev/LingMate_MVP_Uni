@@ -421,6 +421,7 @@
     #settingsBox > summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
     .hero-head { display: flex; align-items: center; gap: 12px; }
     /* Roadmap 2.3: Yuji's state badge over the face icon + one line */
+    .culture-note { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: #eef6ff; }
     .yuji-say { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
     .yuji-face { position: relative; width: 44px; height: 44px; flex: none; }
     .yuji-face img.face { width: 44px; height: 44px; border-radius: 50%; }
@@ -1371,6 +1372,17 @@ async function startLesson() {
     </ul>
   `;
   if (data.form_tip) intro.insertBefore(formTipBox(data.form_tip), intro.children[4] || null);  // after goal + situation
+  const cul = cultureBox(data.culture_ru, data.reflection_ru);
+  if (cul) intro.appendChild(cul);
+}
+
+// Roadmap 4.9: intercultural note + one reflection question (multilingual-education §2).
+function cultureBox(note, question) {
+  if (!note && !question) return null;
+  const box = el('div', null, 'culture-note');
+  if (note) { const p = el('div'); p.appendChild(el('b', '🌍 Как это здесь: ')); p.appendChild(document.createTextNode(note)); box.appendChild(p); }
+  if (question) box.appendChild(el('div', '💭 ' + question, 'muted'));
+  return box;
 }
 
 async function sendLesson() {
@@ -2389,6 +2401,8 @@ function renderInputCards() {
     });
     box.appendChild(c);
   });
+  const cul = cultureBox(INPUT.data.culture_ru, INPUT.data.reflection_ru);   // 4.9
+  if (cul) box.appendChild(cul);
 }
 
 function renderInputQuestion() {

@@ -68,4 +68,5 @@ situations:
   learner: ["23.11.2026 — «Адрес»", "13.11.2026 — «La percha»", "13.11.2026 — \"Yesterday I left you"]
   seeds: ["tienda de muebles: envío a casa y montaje", "devolver una prenda sin ticket", "recoger un paquete en Correos"]
 culture_ru: "В Испании покупку обычно можно вернуть или обменять в течение 14–30 дней с чеком (условия магазина пишут на чеке). Мебель и крупные вещи привозят на дом за доплату; часто спрашивают этаж и есть ли лифт. Адрес диктуют так: «calle Mayor, doce, tercero izquierda»."
+reflection_ru: "Приходилось ли тебе возвращать покупку в Испании? Насколько это похоже на то, как это делают дома?"
 prerequisites: [es-a2-en-el-bar, es-a2-ayer-en-el-taller]
