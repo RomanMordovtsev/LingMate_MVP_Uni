@@ -24,6 +24,8 @@ services:
         sync: false
       - key: LINGMATE_SIGNUP_CODE  # invite code for testers after Roman's own account
         sync: false
+      # Roadmap C.8 (f), optional, set in the Dashboard: LINGMATE_LLM_DAILY_LIMIT (model answers per
+      # learner per UTC day), LINGMATE_LLM_UNLIMITED_USERS (ids without a limit), LINGMATE_SIGNUP=open.
       - key: LLM_PROVIDER          # Ollama is not reachable from Render; rule-based fallback stays
         value: gemini
       - key: GEMINI_API_KEY

@@ -259,8 +259,10 @@ class LLMService:
         progress: Dict[str, Any],
         history: List[Dict[str, Any]],
         message: str,
+        use_model: bool = True,
     ) -> Dict[str, Any]:
-        if not self.is_configured():
+        # use_model=False: the learner's daily model limit is reached (core/fair_use.py, C.8 f).
+        if not use_model or not self.is_configured():
             result = self._fallback_free_talk(message, history, settings, progress)
             result["source"], result["model"] = "fallback", None
             return result
@@ -314,8 +316,9 @@ class LLMService:
         lesson: Dict[str, Any],
         history: List[Dict[str, Any]],
         message: str,
+        use_model: bool = True,
     ) -> Dict[str, Any]:
-        if not self.is_configured():
+        if not use_model or not self.is_configured():
             result = self._fallback_lesson_turn(message, lesson, history)
             result["source"], result["model"] = "fallback", None
             return result

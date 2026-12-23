@@ -235,12 +235,18 @@ def test_long_message_keeps_only_the_fragment():
     assert (card["prompt"], card["answer"]) == ("soy cansado", "estoy cansado")
 
 
+def _recent(d: int) -> str:
+    """Error-log time relative to today: persistent = seen in the last 14 days, so fixed December dates
+    stopped counting on 2026-12-23 (the days 1/5/9 map to 10/6/2 days ago)."""
+    return (date.today() - timedelta(days=11 - d)).isoformat() + "T10:00:00"
+
+
 def test_api_error_cards_review_and_suspend(client):
     c, main = client
     main.store.save_settings("u2", {"user_id": "u2", "target_language": "es"})
     for d in (1, 5, 9):
         main.store.add_error("u2", _err(d, "es lejos", "está lejos", message="La estación es lejos"),
-                             created_at=f"2026-12-{d:02d}T10:00:00")
+                             created_at=_recent(d))
     q = c.get("/api/srs/u2?language=es").json()
     assert q["errors"] == 1 and q["due"] == 1
     card = q["cards"][0]
@@ -277,7 +283,7 @@ def _seed_cola(main):
     main.store.save_settings("u3", {"user_id": "u3", "target_language": "es"})
     for d in (1, 5, 9):
         main.store.add_error("u3", _err(d, "línea", "cola", cat="lexical", message="La línea es muy larga hoy",
-                                        expl="Очередь — la cola."), created_at=f"2026-12-{d:02d}T10:00:00")
+                                        expl="Очередь — la cola."), created_at=_recent(d))
 
 
 def test_api_other_right_variant_is_judged_and_remembered(client):

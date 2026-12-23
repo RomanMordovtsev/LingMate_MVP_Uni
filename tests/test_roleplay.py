@@ -157,7 +157,7 @@ def test_api_uses_the_model_reply_and_logs_errors(client, monkeypatch):
     client.post("/api/curriculum/es/units/es-b1-buenos-deseos/roleplay/start", json={"user_id": "u2"})
     seen = {}
 
-    def fake_turn(*, settings, lesson, history, message):
+    def fake_turn(*, settings, lesson, history, message, **_):
         seen["lesson"] = lesson
         return {"roleplay_reply": "¡Gracias! Igualmente.", "should_finish": False, "vocab": [], "source": "gemini",
                 "model": "fake", "progress_note": "",

@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-23 — C.8 slice (f) part 1: fair use for open sign-up (daily model limit + sign-up rate limit) (scheduled run)
+- Branch `agent/fair-use-signup` from `agent/dev` (PR #62 merged today, no open PRs, no comments from Roman on #61/#62). Notion page last edited 18.12, all entries already synced. docs/feedback: nothing new after 2026-12-20. Wednesday, ISO week 52 → ordinary day.
+- `core/fair_use.py` (pure): `status` / `record` / `note_once` on `settings.llm_use` {day, count, noted} (additive), `SignupLimiter` (in memory). `LLMService.free_talk` / `lesson_turn` take `use_model=False` → rule-based reply. `main.py`: `_count_model_use` after chat / lesson turns (only real model answers count), judge in `_grade_review` skipped over the limit (answer unverified). Sign-up: `LINGMATE_SIGNUP=open` skips the invite code (first account unchanged), 429 over the limits; UI hides the code field when `invite_required` is false.
+- Decisions (reversible, all off by default): UTC day (resets 01:00 in Spain in winter); one note a day, not under every reply; no limit unless Roman sets a number; owner exemption via env list, not «first account» (no schema change).
+- Fixed on the way: `tests/test_srs.py` error-log dates were fixed December days → stopped being «persistent» (14-day window) today, 3 tests failed on `agent/dev`; now relative to today.
+- Tests 634 → 644 (`tests/test_fair_use.py`). Self-test (fresh DB, `LINGMATE_AUTH=1`, `SIGNUP=open`, limit 3, fake model, Pixel 7): owner signs up claiming `roman-demo` → no limit, no quota fields; second learner signs up without a code field → 3 answers with «ещё 2 / 1 из 3», 4th (*De cosas que son absolutamente no interesantes.*) rule-based + the note; no console errors. Seen (pre-existing, 4.2): scenario list shows «Coffee shop in London» for a Spanish learner.
+
+---
+
 ## 2026-12-22 — C.8 slice (e): warm-up without internet (offline review queue) (scheduled run)
 - Branch `agent/offline-review-queue` from `agent/dev` (PRs #58–#61 merged, no open PRs, no comments from Roman). Notion page last edited 18.12, all entries already synced. docs/feedback: nothing new after 2026-12-20. Tuesday, ISO week 52 → ordinary day.
 - `srs.offline_pack` / `srs.sync_day` (pure); `GET /api/srs/{user}/offline-pack`, `POST /api/srs/{user}/sync`; the review grading moved into `_grade_review(day=…)` shared by online review and sync (no behaviour change online). Settings additive: `srs_synced[lang]` (last 300 ids).

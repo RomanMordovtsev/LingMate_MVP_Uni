@@ -1030,6 +1030,15 @@ function debugEnabled() {
   } catch (e) { return false; }
 }
 
+// Roadmap C.8 (f): daily model limit on an instance with open sign-up. Said once it is reached,
+// a quiet heads-up only when few answers are left; nothing when there is no limit.
+function quotaLabel(data) {
+  if (data.quota_note_ru) return '\n\n' + data.quota_note_ru;
+  const q = data.llm_quota;
+  if (q && q.left > 0 && q.left <= 5) return '\n\n· Сегодня с моделью ещё ' + q.left + ' из ' + q.limit + '.';
+  return '';
+}
+
 function modelLabel(data) {
   if (!debugEnabled() || !data.source) return '';
   return '\n\n· ' + data.source + (data.model ? ' / ' + data.model : '');
@@ -1060,12 +1069,12 @@ function normalizeVocab(vocab) {
 }
 
 // Roadmap C.8 (a): login when the server runs with LINGMATE_AUTH (hosted); off locally.
-const AUTH = { enabled: false, userId: null, signupOpen: false, first: false };
+const AUTH = { enabled: false, userId: null, signupOpen: false, first: false, inviteRequired: true };
 
 function showAuth(hint) {
   document.body.classList.add('auth-locked');
   document.getElementById('authCard').style.display = 'block';
-  document.getElementById('authCodeBox').style.display = AUTH.signupOpen && !AUTH.first ? 'block' : 'none';
+  document.getElementById('authCodeBox').style.display = AUTH.signupOpen && AUTH.inviteRequired ? 'block' : 'none';
   document.getElementById('authClaimBox').style.display = AUTH.first ? 'block' : 'none';
   document.getElementById('authSignupBtn').style.display = AUTH.signupOpen ? 'block' : 'none';
   if (hint) document.getElementById('authHint').textContent = hint;
@@ -1074,6 +1083,7 @@ function showAuth(hint) {
 async function checkAuth() {
   const me = await api('/api/auth/me');
   AUTH.enabled = !!me.auth_enabled; AUTH.userId = me.user_id; AUTH.signupOpen = !!me.signup_open; AUTH.first = !!me.first_account;
+  AUTH.inviteRequired = me.invite_required !== false && !AUTH.first;
   if (!AUTH.enabled) return true;
   if (!AUTH.userId) { showAuth(); return false; }
   const field = document.getElementById('userId');
@@ -1236,7 +1246,7 @@ async function sendFreeTalk() {
       botText += '\nСлова: ' + vocabList.join(', ');
     }
 
-    botText += modelLabel(data);
+    botText += quotaLabel(data) + modelLabel(data);
     appendMessage('freeTalkBox', 'bot', botText, correctionEl);
     showMastered('freeTalkBox', data.mastered_new);
 
@@ -1330,7 +1340,7 @@ async function sendLesson() {
       botText += '\nСлова: ' + vocabList.join(', ');
     }
 
-    botText += modelLabel(data);
+    botText += quotaLabel(data) + modelLabel(data);
     appendMessage('lessonBox', 'bot', botText, correctionEl);
 
     if (data.roleplay_reply) {

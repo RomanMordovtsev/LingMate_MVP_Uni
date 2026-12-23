@@ -100,7 +100,8 @@ def test_api_needs_login(app_client):
     assert r.status_code == 401
     assert c.post("/api/chat", json={"user_id": "x", "message": "hola"}).status_code == 401
     me = c.get("/api/auth/me").json()
-    assert me == {"auth_enabled": True, "user_id": None, "first_account": True, "signup_open": True}
+    assert me == {"auth_enabled": True, "user_id": None, "first_account": True, "signup_open": True,
+                  "invite_required": False}
 
 
 def test_first_signup_keeps_existing_data_then_login(app_client):
