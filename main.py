@@ -14,6 +14,7 @@ from core.models import (UserSettings, ChatRequest, LessonStartRequest, LessonMe
 from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
+from core import scenarios as scenario_templates
 from core.llm_service import LLMService
 from core import fair_use, my_data, reminders, streak, wrapup, yuji
 from core.feedback import correction_to_text
@@ -216,7 +217,7 @@ def status():
         # Старое поле сохраняется для обратной совместимости с index.html.
         # Истинно, когда выбран Gemini И он настроен.
         "gemini_configured": llm.provider_name == "gemini" and llm.is_configured(),
-        "scenarios": [{"id": key, **value} for key, value in SCENARIOS.items()]
+        "scenarios": scenario_templates.render_all(None)
     }
 
 
@@ -353,6 +354,12 @@ def reminders_save(user_id: str, body: dict):
     return {"ok": True, "reminders": prefs}
 
 
+@app.get("/api/scenarios/{user_id}")
+def scenarios_for(user_id: str):
+    """Roadmap 4.2: scenario list with the learner's own city filled in (when it fits the language)."""
+    return {"scenarios": scenario_templates.render_all(store.get_settings(user_id))}
+
+
 @app.post("/api/setup")
 def setup_user(settings: UserSettings):
     # Merge: the quick settings form must not wipe the onboarding profile (roadmap 1.2).
@@ -424,7 +431,7 @@ def lesson_start(req: LessonStartRequest):
     if req.scenario_id not in SCENARIOS:
         raise HTTPException(status_code=404, detail="Scenario not found")
 
-    lesson = dict(SCENARIOS[req.scenario_id])
+    lesson = scenario_templates.render(req.scenario_id, settings)  # 4.2: the learner's city
     # Pre-task focus on form from the learner's own errors (roadmap 3.3, morphosyntax §5).
     tip = pretask.scenario_tip(store.get_errors(req.user_id), lesson.get("target_language"))
     lesson["form_tip"] = tip

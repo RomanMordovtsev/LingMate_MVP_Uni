@@ -3,10 +3,10 @@ SCENARIOS = {
     # ENGLISH
     # ========================================================================
     "coffee_shop": {
-        "title": "Coffee shop in London",
+        "title": "Coffee shop in {city}",
         "target_language": "en",
         "goal": "Order a drink politely, ask for options, and pay.",
-        "situation": "You are in a coffee shop in London. You want to order a drink, ask about milk options, and complete the order politely.",
+        "situation": "You are in a coffee shop in {city}. You want to order a drink, ask about milk options, and complete the order politely.",
         "example_dialogue": [
             {"speaker": "Customer", "text": "Hello! Could I get a medium latte with oat milk, please?"},
             {"speaker": "Barista", "text": "Sure. For here or to go?"},
@@ -44,7 +44,7 @@ SCENARIOS = {
         "title": "Hotel check-in",
         "target_language": "en",
         "goal": "Check in at a hotel, confirm your reservation, and ask basic questions about the room.",
-        "situation": "You arrive at a hotel in London. You need to speak to the receptionist, confirm your booking, and ask for practical details.",
+        "situation": "You arrive at a hotel in {city}. You need to speak to the receptionist, confirm your booking, and ask for practical details.",
         "example_dialogue": [
             {"speaker": "Guest", "text": "Hello, I have a reservation under Roman Mordovtsev."},
             {"speaker": "Receptionist", "text": "Welcome. May I see your passport, please?"},
@@ -82,10 +82,10 @@ SCENARIOS = {
     # ESPAÑOL — castellano (Spain Spanish)
     # ========================================================================
     "coffee_shop_es": {
-        "title": "Cafetería en Madrid",
+        "title": "Cafetería en {city}",
         "target_language": "es",
         "goal": "Pedir un café de forma educada, preguntar sobre opciones y pagar.",
-        "situation": "Estás en una cafetería en Madrid. Quieres pedir un café, preguntar por el tipo de leche y completar el pedido con cortesía.",
+        "situation": "Estás en una cafetería en {city}. Quieres pedir un café, preguntar por el tipo de leche y completar el pedido con cortesía.",
         "example_dialogue": [
             {"speaker": "Cliente", "text": "Hola, ¿me pone un café con leche, por favor?"},
             {"speaker": "Camarero", "text": "Claro. ¿Para tomar aquí o para llevar?"},
@@ -123,7 +123,7 @@ SCENARIOS = {
         "title": "Recepción del hotel",
         "target_language": "es",
         "goal": "Registrarte en el hotel, confirmar tu reserva y preguntar detalles básicos.",
-        "situation": "Llegas a un hotel en Madrid. Necesitas hablar con el recepcionista, confirmar tu reserva y preguntar detalles prácticos sobre la habitación.",
+        "situation": "Llegas a un hotel en {city}. Necesitas hablar con el recepcionista, confirmar tu reserva y preguntar detalles prácticos sobre la habitación.",
         "example_dialogue": [
             {"speaker": "Huésped", "text": "Hola, tengo una reserva a nombre de Roman Mordovtsev."},
             {"speaker": "Recepcionista", "text": "Bienvenido. ¿Me puede mostrar su pasaporte, por favor?"},
@@ -161,10 +161,10 @@ SCENARIOS = {
     # FRANÇAIS (France)
     # ========================================================================
     "coffee_shop_fr": {
-        "title": "Café à Paris",
+        "title": "Café à {city}",
         "target_language": "fr",
         "goal": "Commander une boisson poliment, demander des options et payer.",
-        "situation": "Tu es dans un café à Paris. Tu veux commander une boisson, demander quel lait est disponible et finir la commande poliment.",
+        "situation": "Tu es dans un café à {city}. Tu veux commander une boisson, demander quel lait est disponible et finir la commande poliment.",
         "example_dialogue": [
             {"speaker": "Client", "text": "Bonjour, je voudrais un café au lait, s'il vous plaît."},
             {"speaker": "Serveur", "text": "Bien sûr. Sur place ou à emporter ?"},
@@ -202,7 +202,7 @@ SCENARIOS = {
         "title": "Arrivée à l'hôtel",
         "target_language": "fr",
         "goal": "S'enregistrer à l'hôtel, confirmer la réservation et poser des questions pratiques.",
-        "situation": "Tu arrives dans un hôtel à Paris. Tu dois parler au réceptionniste, confirmer ta réservation et demander des détails pratiques sur la chambre.",
+        "situation": "Tu arrives dans un hôtel à {city}. Tu dois parler au réceptionniste, confirmer ta réservation et demander des détails pratiques sur la chambre.",
         "example_dialogue": [
             {"speaker": "Client", "text": "Bonjour, j'ai une réservation au nom de Roman Mordovtsev."},
             {"speaker": "Réceptionniste", "text": "Bienvenue. Votre passeport, s'il vous plaît."},
@@ -240,10 +240,10 @@ SCENARIOS = {
     # DEUTSCH (Germany)
     # ========================================================================
     "coffee_shop_de": {
-        "title": "Café in Berlin",
+        "title": "Café in {city}",
         "target_language": "de",
         "goal": "Höflich ein Getränk bestellen, nach Optionen fragen und bezahlen.",
-        "situation": "Du bist in einem Café in Berlin. Du möchtest ein Getränk bestellen, nach der Milchsorte fragen und höflich bezahlen.",
+        "situation": "Du bist in einem Café in {city}. Du möchtest ein Getränk bestellen, nach der Milchsorte fragen und höflich bezahlen.",
         "example_dialogue": [
             {"speaker": "Kunde", "text": "Hallo, einen Milchkaffee mit Hafermilch, bitte."},
             {"speaker": "Barista", "text": "Gerne. Zum Hieressen oder zum Mitnehmen?"},
@@ -281,7 +281,7 @@ SCENARIOS = {
         "title": "Hotel-Check-in",
         "target_language": "de",
         "goal": "Im Hotel einchecken, die Reservierung bestätigen und nach Details fragen.",
-        "situation": "Du kommst in einem Hotel in Berlin an. Du musst mit der Rezeption sprechen, die Buchung bestätigen und nach praktischen Details fragen.",
+        "situation": "Du kommst in einem Hotel in {city} an. Du musst mit der Rezeption sprechen, die Buchung bestätigen und nach praktischen Details fragen.",
         "example_dialogue": [
             {"speaker": "Gast", "text": "Guten Tag, ich habe eine Reservierung auf den Namen Roman Mordovtsev."},
             {"speaker": "Rezeption", "text": "Willkommen. Ihren Ausweis bitte."},
@@ -319,10 +319,10 @@ SCENARIOS = {
     # ITALIANO (Italy)
     # ========================================================================
     "coffee_shop_it": {
-        "title": "Bar a Roma",
+        "title": "Bar a {city}",
         "target_language": "it",
         "goal": "Ordinare un caffè con cortesia, chiedere le opzioni e pagare.",
-        "situation": "Sei in un bar a Roma. Vuoi ordinare un caffè, chiedere il tipo di latte e completare l'ordine con cortesia.",
+        "situation": "Sei in un bar a {city}. Vuoi ordinare un caffè, chiedere il tipo di latte e completare l'ordine con cortesia.",
         "example_dialogue": [
             {"speaker": "Cliente", "text": "Buongiorno, vorrei un cappuccino, per favore."},
             {"speaker": "Barista", "text": "Certo. Al banco o al tavolo?"},
@@ -360,7 +360,7 @@ SCENARIOS = {
         "title": "Check-in in hotel",
         "target_language": "it",
         "goal": "Fare il check-in, confermare la prenotazione e fare domande pratiche.",
-        "situation": "Arrivi in un hotel a Roma. Devi parlare con il receptionist, confermare la prenotazione e chiedere dettagli pratici sulla camera.",
+        "situation": "Arrivi in un hotel a {city}. Devi parlare con il receptionist, confermare la prenotazione e chiedere dettagli pratici sulla camera.",
         "example_dialogue": [
             {"speaker": "Ospite", "text": "Buongiorno, ho una prenotazione a nome Roman Mordovtsev."},
             {"speaker": "Receptionist", "text": "Benvenuto. Il suo passaporto, per favore."},
@@ -473,3 +473,46 @@ SCENARIOS = {
         "teacher_notes": "Turkey airport vocabulary: bagaj = baggage, valiz = suitcase, biniş kartı = boarding pass, cam kenarı = window side."
     }
 }
+
+
+# --- templates (roadmap 4.2; docs/feedback/2026-11-05 §7: the learner's city, not «Cafetería en
+# Madrid» for someone in Vitoria). Titles and situations hold «{city}»; the learner's city fills it
+# when they live where the scenario's language is spoken, else the language's default city.
+DEFAULT_CITY = {"en": "London", "es": "Madrid", "fr": "Paris", "de": "Berlin", "it": "Roma"}
+LANGUAGE_COUNTRIES = {
+    "en": {"uk", "united kingdom", "england", "scotland", "wales", "ireland", "great britain", "gb", "usa", "us",
+           "united states", "canada", "australia", "new zealand"},
+    "es": {"spain", "españa", "espana", "es", "испания", "mexico", "méxico", "argentina", "colombia", "chile", "peru",
+           "perú"},
+    "fr": {"france", "fr", "франция", "belgique", "belgium", "suisse", "switzerland", "canada"},
+    "de": {"germany", "deutschland", "de", "германия", "austria", "österreich", "switzerland", "schweiz"},
+    "it": {"italy", "italia", "it", "италия"},
+}
+
+
+def learner_city(scenario_language: str, settings: dict | None) -> str | None:
+    """The learner's own city for this scenario language, or None (use the default)."""
+    settings = settings or {}
+    city = (settings.get("city") or "").strip()
+    if not city or settings.get("target_language") != scenario_language:
+        return None
+    country = (settings.get("country") or "").strip().lower()
+    if country and country not in LANGUAGE_COUNTRIES.get(scenario_language, set()):
+        return None
+    return city
+
+
+def render(scenario_id: str, settings: dict | None = None) -> dict:
+    """A scenario with its placeholders filled (a copy; SCENARIOS stays the template)."""
+    import copy
+    sc = copy.deepcopy(SCENARIOS[scenario_id])
+    lang = sc.get("target_language")
+    city = learner_city(lang, settings) or DEFAULT_CITY.get(lang, "")
+    for key in ("title", "situation"):
+        if isinstance(sc.get(key), str):
+            sc[key] = sc[key].replace("{city}", city)
+    return sc
+
+
+def render_all(settings: dict | None = None) -> list:
+    return [{"id": sid, **render(sid, settings)} for sid in SCENARIOS]
