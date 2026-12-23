@@ -75,6 +75,7 @@ def score_case(case: Dict[str, Any], corr: Optional[Dict[str, Any]]) -> Dict[str
         "category_hit": bool(expected and predicted and predicted in gold),
         "text_match": bool(expected and text_matches(case, corr)),
         "false_positive": bool(not expected and corr is not None),
+        "tag": case.get("tag"),   # 4.12 variety / 4.13 code_switch / asr
         "predicted_is_transfer": bool(corr and corr.get("is_transfer")),
         "predicted_transfer_source": (corr or {}).get("transfer_source"),
     }
@@ -131,6 +132,10 @@ def aggregate(scored: Iterable[Dict[str, Any]], latencies: Iterable[float] = ())
         "category_precision": _ratio(total_tp, total_tp + total_fp),
         "text_match_rate": _ratio(sum(s["text_match"] for s in err), len(err)),
         "false_positive_rate": _ratio(sum(s["false_positive"] for s in clean), len(clean)),
+        # 4.12 / 4.13: other varieties, language switches and speech-recognition transcripts are not errors.
+        "false_positive_by_tag": {t: _ratio(sum(s["false_positive"] for s in clean if s.get("tag") == t),
+                                            sum(1 for s in clean if s.get("tag") == t))
+                                  for t in sorted({s.get("tag") for s in clean if s.get("tag")})},
         "transfer_accuracy": _ratio(sum(s["transfer_hit"] for s in transfer), len(transfer)),
         # Diagnostics for §5: does the model flag transfer at all, and name the source?
         "transfer_flagged_rate": _ratio(sum(s.get("predicted_is_transfer", False) for s in gold_transfer_detected),

@@ -50,6 +50,9 @@ CORRECTION_CONTRACT = """CORRECTION (structured; feedback only about the learner
 - Missing accents (á é í ó ú ñ) and missing ¿ ¡ count as spelling_accent errors.
 - is_transfer is true ONLY when that language really works differently here (e.g. a noun with a different gender in it, no articles in Russian, an English calque). Errors that learners of any language make (overgeneralisation, e.g. "el matemática" when Russian "математика" is feminine too) are is_transfer false.
 - Calques and false friends from ANY known language (e.g. English "line" → "línea" instead of "cola") are lexical errors with is_transfer true.
+- Forms from other varieties of the language are NOT errors (e.g. Spanish "ustedes" for "vosotros", voseo, "carro", "celular", "me regalas"; roadmap 4.12). correction stays null; at most add in the reply that people in the learner's place usually say it another way.
+- A word or phrase in another language inside the message (e.g. "fui al банк", "estoy un poco tired", "no sé cómo se dice «справка»") is NOT an error: continue the conversation and give the word in {target_language} in the reply or in vocab (roadmap 4.13).
+- A message with no capital letters and no punctuation at all is a voice transcript: never correct punctuation, capitals or ¿ ¡ there.
 - Register must fit the situation and place: everyday colloquial forms (e.g. "porfa", tú with a barman in Spain) are fine in informal settings and are NOT errors. Flag register only when it is clearly wrong (e.g. tú with an older stranger or an official).
 """
 
