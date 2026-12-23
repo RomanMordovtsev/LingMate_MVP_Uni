@@ -3,7 +3,7 @@ import importlib
 import os
 import re
 import tempfile
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -69,7 +69,8 @@ def test_lesson_flow_has_streak(client):
     main.store.save_settings("u1", {"user_id": "u1", "target_language": "es", "daily_goal_minutes": 10,
                                     "srs_log": {"es": {(today - timedelta(days=1)).isoformat(): 4}}})
     c.post("/api/chat", json={"user_id": "u1", "message": "No estoy en la línea."})
-    st = c.get("/api/lesson-flow/u1?language=es").json()["streak"]
+    tz = -int(datetime.now().astimezone().utcoffset().total_seconds() // 60)   # the test machine's own zone
+    st = c.get(f"/api/lesson-flow/u1?language=es&tz_offset={tz}").json()["streak"]
     assert st["current"] == 2 and st["today_done"] is True and st["total_days"] == 2
 
 

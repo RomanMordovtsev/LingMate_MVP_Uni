@@ -13,7 +13,7 @@ def _d(*back):
 
 def test_learner_days_from_steps_reviews_and_messages():
     s = {"input": {"u": {"at": "2026-12-01T10:00:00+00:00"}}, "srs_log": {"es": {"2026-12-02": 3, "2026-12-03": 0}}}
-    msgs = [{"sender": "user", "timestamp": "2026-12-04T09:00:00"}, {"sender": "bot", "timestamp": "2026-12-05T09:00:00"}]
+    msgs = [{"sender": "user", "timestamp": "2026-12-04T09:00:00+00:00"}, {"sender": "bot", "timestamp": "2026-12-05T09:00:00+00:00"}]
     assert metrics.learner_days(s, msgs) == {date(2026, 12, 1), date(2026, 12, 2), date(2026, 12, 4)}
 
 
