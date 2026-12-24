@@ -1,0 +1,39 @@
+# Mini-project (roadmap 4.5, slice 1). syllabus-design §7 (Stoller 2002): several days, a real final
+# product, built from the learner's own situation. Roman's notes: calefacción (06.11), dirección (23.11).
+# Steps are done on different days (multilingual-education §4: spacing); each step is checked for its
+# required parts without an LLM (each part = one of several acceptable phrases), the final email is
+# the product the learner can copy and send.
+id: carta-casero
+title_ru: "Письмо хозяину квартиры: не работает отопление"
+level: A2
+product_ru: "Готовое письмо (email или WhatsApp), которое можно отправить хозяину."
+steps:
+  - id: modelo
+    title_ru: "День 1. Разберём образец"
+    task_ru: "Прочитай образец письма. Перепиши его своими словами, поменяй детали на свои (комната, с какого дня, когда тебе удобно)."
+    model: |
+      Hola, Javier:
+      Le escribo porque la calefacción de mi habitación no funciona desde el lunes. El radiador está frío y en casa hace mucho frío.
+      ¿Podría venir alguien a revisarla esta semana? Yo estoy en casa por las tardes, a partir de las cinco.
+      Muchas gracias. Un saludo,
+      Roman
+    parts:
+      - {id: saludo, label_ru: "приветствие", any: ["hola", "buenos días", "buenas tardes", "estimado", "estimada"]}
+      - {id: motivo, label_ru: "зачем пишешь", any: ["le escribo", "te escribo", "escribo porque", "le escribo porque"]}
+      - {id: problema, label_ru: "что сломалось", any: ["no funciona", "no va", "está roto", "está rota", "no calienta"]}
+  - id: peticion
+    title_ru: "День 2. Просьба и время"
+    task_ru: "Напиши вежливую просьбу прийти и когда тебе удобно (дни и часы)."
+    parts:
+      - {id: peticion, label_ru: "вежливая просьба", any: ["podría", "podrías", "sería posible", "puede venir", "puedes venir", "le importaría"]}
+      - {id: cuando, label_ru: "когда удобно", any: ["por la mañana", "por la tarde", "por las tardes", "por las mañanas", "a partir de", "el lunes", "el martes", "el miércoles", "el jueves", "el viernes", "el sábado", "esta semana", "mañana"]}
+  - id: final
+    title_ru: "День 3. Письмо целиком"
+    task_ru: "Собери всё письмо: приветствие, зачем пишешь, что не работает и с какого дня, просьба, когда удобно, благодарность и подпись."
+    parts:
+      - {id: saludo, label_ru: "приветствие", any: ["hola", "buenos días", "buenas tardes", "estimado", "estimada"]}
+      - {id: problema, label_ru: "что сломалось", any: ["no funciona", "no va", "está roto", "está rota", "no calienta"]}
+      - {id: desde, label_ru: "с какого времени", any: ["desde", "hace"]}
+      - {id: peticion, label_ru: "вежливая просьба", any: ["podría", "podrías", "sería posible", "puede venir", "puedes venir", "le importaría"]}
+      - {id: cuando, label_ru: "когда удобно", any: ["por la mañana", "por la tarde", "por las tardes", "por las mañanas", "a partir de", "esta semana", "mañana", "el lunes", "el martes", "el miércoles", "el jueves", "el viernes"]}
+      - {id: gracias, label_ru: "благодарность и подпись", any: ["gracias", "un saludo", "saludos", "un abrazo"]}

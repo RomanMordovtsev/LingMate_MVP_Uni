@@ -38,6 +38,7 @@ from core import basque
 from core import speech_acts
 from core import pronunciation
 from core import dictogloss
+from core import projects
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -699,6 +700,49 @@ def dictogloss_check(user_id: str, unit_id: str, body: dict):
                                                       "at": datetime.now().isoformat(timespec="seconds")}
     store.save_settings(user_id, settings)
     return result
+
+
+@app.get("/api/projects/{user_id}")
+def projects_list(user_id: str, language: str | None = None, tz_offset: int = 0):
+    """4.5: mini-projects with today's open step."""
+    settings = store.get_settings(user_id) or {}
+    language = language or settings.get("target_language") or "es"
+    _, today = _local_today(tz_offset)
+    state = settings.get("projects") or {}
+    return {"projects": [projects.status(p, state.get(p.id), today) for p in projects_for_lang(language)]}
+
+
+def projects_for_lang(language: str):
+    return list(projects.projects_for(language).values())
+
+
+@app.get("/api/projects/{user_id}/{project_id}/{step_id}")
+def project_step(user_id: str, project_id: str, step_id: str, language: str | None = None):
+    settings = store.get_settings(user_id) or {}
+    pr = projects.projects_for(language or settings.get("target_language") or "es").get(project_id)
+    step = next((s for s in pr.steps if s.id == step_id), None) if pr else None
+    if step is None:
+        raise HTTPException(status_code=404, detail="Нет такого шага.")
+    saved = (((settings.get("projects") or {}).get(project_id) or {}).get("steps") or {}).get(step_id) or {}
+    return {"title_ru": step.title_ru, "task_ru": step.task_ru, "model": step.model,
+            "parts_ru": [p.label_ru for p in step.parts], "draft": saved.get("text", "")}
+
+
+@app.post("/api/projects/{user_id}/{project_id}/{step_id}")
+def project_submit(user_id: str, project_id: str, step_id: str, body: dict):
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    pr = projects.projects_for(body.get("language") or settings.get("target_language") or "es").get(project_id)
+    if pr is None:
+        raise HTTPException(status_code=404, detail="Нет такого проекта.")
+    tz = min(max(int(body.get("tz_offset") or 0), -900), 900)
+    now = datetime.now(timezone.utc) - timedelta(minutes=tz)
+    try:
+        out = projects.submit(pr, settings.setdefault("projects", {}).setdefault(project_id, {}), step_id,
+                              str(body.get("text") or ""), now.replace(tzinfo=None))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail="Этот шаг сейчас закрыт.") from e
+    store.save_settings(user_id, settings)
+    return out
 
 
 @app.get("/api/basque/{user_id}")

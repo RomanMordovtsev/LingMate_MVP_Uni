@@ -363,6 +363,7 @@
     .m-tongue { fill: none; stroke: #f04438; stroke-width: 5; stroke-linecap: round; }
     .m-label { font-size: 11px; fill: #667085; }
     .m-place { fill: rgba(18, 183, 106, 0.35); stroke: #12b76a; stroke-width: 2; }
+    .project-product { white-space: pre-wrap; font-family: inherit; background: #fff; padding: 6px 8px; border-radius: 6px; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -1907,6 +1908,7 @@ function renderLessonToday(f, titles) {
   renderSpeechActs(box);
   renderPronunciation(box);
   renderDictogloss(box);
+  renderProjects(box);
 }
 
 // --- Tutor memory + week plan (roadmap C.5): Yuji recalls the last session and proposes the week.
@@ -2337,6 +2339,69 @@ function openDictogloss(body, g) {
   };
   w.appendChild(b); w.appendChild(out);
   body.appendChild(w);
+}
+
+// Roadmap 4.5: mini-projects — one step a day, a real product at the end (syllabus-design §7).
+const PSTEP_RU = { done: '✓', open: 'сегодня', tomorrow: 'завтра', later: 'потом' };
+function renderProjects(box) {
+  const d = document.createElement('details');
+  d.className = 'week-plan';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Мини-проекты';
+  d.appendChild(sum);
+  const body = el('div');
+  d.appendChild(body);
+  const user = () => encodeURIComponent(document.getElementById('userId').value);
+  const load = async () => {
+    body.innerHTML = '';
+    let r;
+    try { r = await api('/api/projects/' + user() + '?language=' + placementLang() + '&tz_offset=' + new Date().getTimezoneOffset()); } catch (e) { return; }
+    if (!r.projects.length) { body.appendChild(el('div', 'Для этого языка пока нет.', 'muted')); return; }
+    r.projects.forEach(p => {
+      const card = el('div', null, 'sa-ranking');
+      card.appendChild(el('b', p.title_ru));
+      card.appendChild(el('div', p.steps.map(s => s.title_ru + ' — ' + PSTEP_RU[s.status]).join(' · '), 'muted'));
+      if (p.done) {
+        card.appendChild(el('div', '🎉 Готово! ' + p.product_ru));
+        const pre = el('pre', p.product || '', 'project-product'); card.appendChild(pre);
+      } else if (p.open) {
+        const b = el('button', 'Открыть шаг', 'primary'); b.type = 'button'; b.style.width = 'auto';
+        b.onclick = () => openProjectStep(card, p, load);
+        card.appendChild(b);
+      } else {
+        card.appendChild(el('div', 'Следующий шаг откроется завтра — так лучше запоминается.', 'muted'));
+      }
+      body.appendChild(card);
+    });
+  };
+  d.addEventListener('toggle', () => { if (d.open && !body.dataset.loaded) { body.dataset.loaded = '1'; load(); } });
+  box.appendChild(d);
+}
+
+async function openProjectStep(card, p, reload) {
+  let st;
+  try { st = await api('/api/projects/' + encodeURIComponent(document.getElementById('userId').value) + '/' + p.id + '/' + p.open + '?language=' + placementLang()); } catch (e) { return; }
+  card.querySelectorAll('.project-step').forEach(x => x.remove());
+  const w = el('div', null, 'project-step');
+  w.appendChild(el('b', st.title_ru));
+  w.appendChild(el('div', st.task_ru));
+  if (st.model) w.appendChild(el('pre', st.model, 'project-product'));
+  w.appendChild(el('div', 'Должно быть: ' + st.parts_ru.join(', ') + '.', 'muted'));
+  const ta = document.createElement('textarea'); ta.rows = 6; ta.value = st.draft || ''; ta.placeholder = 'Пиши по-испански';
+  w.appendChild(ta);
+  const out = el('div');
+  const b = el('button', 'Проверить шаг', 'primary'); b.type = 'button'; b.style.width = 'auto';
+  b.onclick = async () => {
+    let r;
+    try { r = await api('/api/projects/' + encodeURIComponent(document.getElementById('userId').value) + '/' + p.id + '/' + p.open, 'POST',
+      { language: placementLang(), text: ta.value, tz_offset: new Date().getTimezoneOffset() }); } catch (e) { console.error(e); return; }
+    out.innerHTML = '';
+    out.appendChild(el('div', r.ok ? '✓ Шаг выполнен! ' + (r.status.done ? 'Проект готов.' : 'Следующий — завтра.') : 'Пока не хватает: ' + r.missing_ru.join(', ') + '.', r.ok ? 'practice-ok' : ''));
+    out.appendChild(el('div', 'Хочешь проверить грамматику — отправь текст Юдзи в чат.', 'muted'));
+    if (r.ok) setTimeout(reload, 1500);
+  };
+  w.appendChild(b); w.appendChild(out);
+  card.appendChild(w);
 }
 
 function vocabBar(r) {
