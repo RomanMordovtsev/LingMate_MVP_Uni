@@ -38,3 +38,19 @@ def test_api(tmp_path, monkeypatch):
     assert over["theta"]["total"] == 6
     assert client.post("/api/pronunciation/u/theta", json={"right": 9, "total": 6}).status_code == 400
     assert client.get("/api/pronunciation/u/nope").status_code == 404
+
+
+# --- 6.1: listening cards in the warm-up ------------------------------------
+def test_listen_cards_after_the_intro_quiz():
+    from core import srs
+    assert pr.listen_cards("es", {}) == []
+    s = {"pronunciation": {"r-rr": {"right": 4, "total": 6, "at": "2026-12-24T10:00:00"}}}
+    cards = pr.listen_cards("es", s)
+    assert len(cards) == 2 * len(pr.sounds_for("es")["r-rr"].pairs)
+    c = next(x for x in cards if x["id"] == "listen:r-rr:0:1")
+    assert c["say"] == "perro" and c["options"] == ["pero", "perro"] and str(c["intro"]) == "2026-12-25"
+    pub = srs.public(c)
+    assert pub["say"] == "perro" and "answer" not in pub        # the client must play the word
+    assert srs.check(c, "perro")["result"] == "correct"
+    bad = srs.check(c, "pero")
+    assert bad["result"] == "wrong" and "diff" not in bad and "собака" in bad["explain_ru"]

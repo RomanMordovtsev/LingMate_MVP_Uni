@@ -69,3 +69,30 @@ def record(settings: dict, sound_id: str, right: int, total: int, now: datetime)
     rec = {"right": right, "total": total, "at": now.isoformat(timespec="seconds")}
     settings.setdefault("pronunciation", {})[sound_id] = rec
     return rec
+
+
+def listen_cards(language: str, settings: dict) -> List[dict]:
+    """6.1: perception training in the warm-up (spaced, like every card). Each word of a minimal pair
+    is a card: the voice says it, the learner picks it from the pair (two buttons). A sound enters the
+    deck the day after its intro lesson quiz; a perfect quiz still gets the cards (spacing keeps them
+    rare once they are easy). phonetics §2: perception first, most effort on single-category contrasts."""
+    from datetime import date, timedelta
+    prog = settings.get("pronunciation") or {}
+    out = []
+    for snd in sounds_for(language).values():
+        rec = prog.get(snd.id)
+        if not rec:
+            continue
+        try:
+            intro = date.fromisoformat(rec["at"][:10]) + timedelta(days=1)
+        except (KeyError, ValueError):
+            continue
+        for i, pair in enumerate(snd.pairs):
+            for k, w in enumerate(pair):
+                other = pair[1 - k]
+                out.append({"id": f"listen:{snd.id}:{i}:{k}", "kind": "listen", "unit": "pron:" + snd.id,
+                            "level": "A1", "unit_title_ru": "Слух: " + snd.title_ru,
+                            "front_ru": "Что ты услышал(а)?", "say": w.es, "options": sorted([w.es, other.es]),
+                            "answer": w.es, "accept": [w.es],
+                            "explain_ru": f"{w.es} — {w.ru}; {other.es} — {other.ru}. {snd.how_ru}", "intro": intro})
+    return out

@@ -1077,6 +1077,7 @@ def _srs_cards(language: str, settings: dict, tz_offset: int, user_id: str | Non
     cards += verb_frames.cards(language, met)   # 3.6: polysemous verbs through their frames
     cards += calques.cards(language, met, settings.get("calques"))  # 3.7: calques (by own speech) + pairs
     cards += near_synonyms.cards(language, met) # 3.10: near-synonym pairs with a feature grid
+    cards += pronunciation.listen_cards(language, settings)  # 6.1: minimal-pair listening
     if user_id:
         cards += srs.error_cards(store.get_errors(user_id), language)
     return cards
