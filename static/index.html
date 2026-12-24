@@ -2647,7 +2647,7 @@ function renderReview() {
   inp.style.display = ''; inp.disabled = false;
   inp.placeholder = SpeechRec ? 'Напиши по-испански или нажми «Сказать»' : 'Напиши по-испански';
   document.getElementById('reviewCounter').textContent = 'Карточка ' + (REVIEW.i + 1) + ' из ' + REVIEW.cards.length
-    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара', synonym: ' · похожие слова', listen: ' · на слух' }[c.kind] || ' · фраза урока')
+    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара', synonym: ' · похожие слова', listen: ' · на слух', sense: ' · особый смысл слова' }[c.kind] || ' · фраза урока')
     + (c.timeline_ru ? ' · ' + c.timeline_ru : '') + (c.tag_ru && c.kind !== 'judge' ? ' · ' + c.tag_ru : '')
     + (c.stage_ru ? ' · ' + c.stage_ru : '');   // 3.11: recall ladder of a lesson chunk
   document.getElementById('reviewFront').textContent = c.kind === 'chunk' && c.stage !== 'meaning' ? 'Как сказать: «' + c.front_ru + '»' : c.front_ru;
