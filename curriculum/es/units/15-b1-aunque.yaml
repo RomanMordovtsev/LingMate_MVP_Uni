@@ -42,9 +42,9 @@ chunks:
   - {es: "Aunque haga frío.", ru: "Даже если холодно (будет холодно)."}
   - {es: "Aunque nieve, voy.", ru: "Даже если пойдёт снег, я пойду."}
   - {es: "Incluso en invierno.", ru: "Даже зимой."}
-  - {es: "Estamos a dos grados bajo cero.", ru: "Сейчас минус два."}
+  - {es: "Estamos a dos grados bajo cero.", ru: "Сейчас минус два.", burden: cognate}
   - {es: "Hace cero grados fuera.", ru: "На улице ноль градусов."}
-  - {es: "Pase lo que pase.", ru: "Что бы ни случилось."}
+  - {es: "Pase lo que pase.", ru: "Что бы ни случилось.", burden: opaque}
 vocabulary:
   - {es: "bajo cero", ru: "ниже нуля"}
   - {es: "fuera", ru: "на улице, снаружи (Испания)"}

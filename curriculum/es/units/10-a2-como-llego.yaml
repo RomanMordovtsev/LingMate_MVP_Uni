@@ -58,7 +58,7 @@ chunks:
   - {es: "Sigue todo recto.", ru: "Иди прямо."}
   - {es: "Gira a la derecha en el semáforo.", ru: "На светофоре поверни направо."}
   - {es: "Está justo enfrente del ayuntamiento.", ru: "Это прямо напротив мэрии."}
-  - {es: "Un billete de ida y vuelta a Bilbao, por favor.", ru: "Билет туда и обратно до Бильбао, пожалуйста."}
+  - {es: "Un billete de ida y vuelta a Bilbao, por favor.", ru: "Билет туда и обратно до Бильбао, пожалуйста.", burden: cognate}
   - {es: "¿A qué hora sale el último de vuelta?", ru: "Во сколько отправляется последний обратно?"}
   - {es: "Quería devolver este billete.", ru: "Я хотел бы сдать (вернуть) этот билет."}
 vocabulary:

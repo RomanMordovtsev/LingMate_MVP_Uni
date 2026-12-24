@@ -38,10 +38,10 @@ grammar:
 chunks:
   - {es: "¿Me pones un café con leche?", ru: "Сделаешь мне кофе с молоком?"}
   - {es: "Para mí, una Coca-Cola.", ru: "Мне колу (когда заказывает компания)."}
-  - {es: "Con hielo y limón, por favor.", ru: "Со льдом и лимоном, пожалуйста."}
-  - {es: "¿Para tomar aquí o para llevar?", ru: "На месте или с собой?"}
+  - {es: "Con hielo y limón, por favor.", ru: "Со льдом и лимоном, пожалуйста.", burden: cognate}
+  - {es: "¿Para tomar aquí o para llevar?", ru: "На месте или с собой?", burden: opaque}
   - {es: "¿Tenéis leche de avena?", ru: "У вас есть овсяное молоко?"}
-  - {es: "¿Me cobras, por favor?", ru: "Можно рассчитаться?"}
+  - {es: "¿Me cobras, por favor?", ru: "Можно рассчитаться?", burden: opaque}
 vocabulary:
   - {es: "la leche entera / semidesnatada / desnatada", ru: "цельное / полуобезжиренное / обезжиренное молоко"}
   - {es: "la leche sin lactosa", ru: "безлактозное молоко"}

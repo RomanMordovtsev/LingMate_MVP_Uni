@@ -43,12 +43,12 @@ grammar:
     examples: ["Espero que todo salga bien.", "Espero aprobar el examen.", "Ojalá haga sol mañana."]
     error_categories: [mood]
 chunks:
-  - {es: "¡Que aproveche!", ru: "Приятного аппетита!"}
+  - {es: "¡Que aproveche!", ru: "Приятного аппетита!", burden: opaque}
   - {es: "Gracias, igualmente.", ru: "Спасибо, и вам/тебе."}
   - {es: "¡Que te mejores!", ru: "Выздоравливай!"}
   - {es: "Espero que todo salga bien.", ru: "Надеюсь, всё пройдёт хорошо."}
   - {es: "Eso espero.", ru: "Надеюсь (на это)."}
-  - {es: "¡Ojalá!", ru: "Хоть бы! / Дай бог!"}
+  - {es: "¡Ojalá!", ru: "Хоть бы! / Дай бог!", burden: opaque}
 vocabulary:
   - {es: "aprovechar / el provecho", ru: "идти на пользу / польза"}
   - {es: "mejorarse", ru: "поправиться"}

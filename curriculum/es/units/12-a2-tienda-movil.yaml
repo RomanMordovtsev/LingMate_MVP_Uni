@@ -51,12 +51,12 @@ grammar:
     error_categories: [preposition, agreement]
 chunks:
   - {es: "Necesito una tarjeta SIM española.", ru: "Мне нужна испанская SIM-карта."}
-  - {es: "No me funcionan los datos.", ru: "У меня не работает мобильный интернет."}
+  - {es: "No me funcionan los datos.", ru: "У меня не работает мобильный интернет.", burden: cognate}
   - {es: "¿Qué se necesita para el contrato?", ru: "Что нужно для договора?"}
   - {es: "¿Cuánto cuesta al mes?", ru: "Сколько стоит в месяц?"}
-  - {es: "¿Las llamadas están incluidas?", ru: "Звонки входят (в тариф)?"}
-  - {es: "¿Tiene permanencia?", ru: "Есть минимальный срок договора?"}
-  - {es: "Me quedo con esta.", ru: "Беру этот (тариф)."}
+  - {es: "¿Las llamadas están incluidas?", ru: "Звонки входят (в тариф)?", burden: cognate}
+  - {es: "¿Tiene permanencia?", ru: "Есть минимальный срок договора?", burden: false_friend, burden_ru: "permanencia в договоре — минимальный срок, не английское permanence «постоянство»."}
+  - {es: "Me quedo con esta.", ru: "Беру этот (тариф).", burden: opaque}
   - {es: "¿Se puede pagar con tarjeta?", ru: "Можно заплатить картой?"}
 vocabulary:
   - {es: "el móvil, la tarjeta SIM, la eSIM", ru: "мобильный телефон, SIM-карта, eSIM"}

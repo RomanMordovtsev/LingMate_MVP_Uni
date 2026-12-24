@@ -1246,7 +1246,8 @@ def _grade_review(settings: dict, card: dict, response, mode: str, day, language
             st["accepted"] = list(dict.fromkeys((st.get("accepted") or []) + [res["response"]]))[-5:]
     if res["grade"] is not None:
         stage = card.get("stage")
-        states[card["id"]] = srs.advance(srs.schedule(states.get(card["id"]), res["grade"], day), stage, res["grade"])
+        states[card["id"]] = srs.advance(srs.schedule(states.get(card["id"]), res["grade"], day,
+                                                 heavy=srs.is_heavy(card)), stage, res["grade"])
         note = srs.stage_note(stage, states[card["id"]].get("stage"))
         if note:
             res["stage_next_ru"] = note

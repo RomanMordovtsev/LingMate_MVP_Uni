@@ -34,12 +34,12 @@ grammar:
     examples: ["¿Te importa si pongo la calefacción?", "¿Has puesto la calefacción?"]
     error_categories: [lexical]
 chunks:
-  - {es: "¿Pones la calefacción?", ru: "Включишь отопление?"}
-  - {es: "La calefacción no funciona.", ru: "Отопление не работает."}
-  - {es: "El radiador de mi habitación está frío.", ru: "Батарея в моей комнате холодная."}
+  - {es: "¿Pones la calefacción?", ru: "Включишь отопление?", burden: opaque}
+  - {es: "La calefacción no funciona.", ru: "Отопление не работает.", burden: cognate}
+  - {es: "El radiador de mi habitación está frío.", ru: "Батарея в моей комнате холодная.", burden: cognate}
   - {es: "¿Subes? / ¿Bajas?", ru: "Наверх? / Вниз?"}
-  - {es: "Sí, a la baja.", ru: "Да, на первый (на нулевой)."}
-  - {es: "¿Me aguantas la puerta?", ru: "Придержишь дверь?"}
+  - {es: "Sí, a la baja.", ru: "Да, на первый (на нулевой).", burden: opaque}
+  - {es: "¿Me aguantas la puerta?", ru: "Придержишь дверь?", burden: opaque}
 vocabulary:
   - {es: "la calefacción", ru: "отопление"}
   - {es: "el radiador", ru: "батарея"}

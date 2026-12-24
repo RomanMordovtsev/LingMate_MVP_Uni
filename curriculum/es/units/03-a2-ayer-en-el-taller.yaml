@@ -35,7 +35,7 @@ chunks:
   - {es: "Vengo a recoger la mochila que dejé ayer.", ru: "Я пришёл забрать рюкзак, который оставил вчера."}
   - {es: "¿Ya está lista?", ru: "Уже готово?"}
   - {es: "¿Cuánto le debo?", ru: "Сколько я вам должен?"}
-  - {es: "Aquí tiene el resguardo.", ru: "Вот квитанция."}
+  - {es: "Aquí tiene el resguardo.", ru: "Вот квитанция.", burden: opaque}
 vocabulary:
   - {es: "arreglar / reparar", ru: "чинить"}
   - {es: "coser", ru: "зашить"}

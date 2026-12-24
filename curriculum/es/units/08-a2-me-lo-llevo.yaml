@@ -49,10 +49,10 @@ grammar:
     examples: ["Me lo llevo.", "¿Me lo pueden enviar a esta dirección?"]
     error_categories: [clitic, word_order]
 chunks:
-  - {es: "Me lo llevo.", ru: "Беру (его)."}
-  - {es: "¿Lo tienen en otro color?", ru: "Есть такой другого цвета?"}
+  - {es: "Me lo llevo.", ru: "Беру (его).", burden: opaque}
+  - {es: "¿Lo tienen en otro color?", ru: "Есть такой другого цвета?", burden: cognate}
   - {es: "¿Me lo pueden enviar a esta dirección?", ru: "Можете отправить это на этот адрес?"}
-  - {es: "¿Le doy mi dirección?", ru: "Дать вам мой адрес?"}
+  - {es: "¿Le doy mi dirección?", ru: "Дать вам мой адрес?", burden: false_friend, burden_ru: "dirección — «адрес», не английское direction."}
   - {es: "No lo veo, ¿me lo enseña?", ru: "Не вижу его, покажете?"}
   - {es: "Me la llevo así, gracias.", ru: "Возьму её так (без пакета), спасибо."}
 vocabulary:

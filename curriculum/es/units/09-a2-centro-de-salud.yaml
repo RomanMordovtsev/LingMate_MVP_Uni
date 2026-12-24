@@ -57,9 +57,9 @@ chunks:
   - {es: "Quería pedir cita con el médico de cabecera.", ru: "Я хотел бы записаться к семейному врачу."}
   - {es: "¿Qué le pasa?", ru: "Что с вами? (на что жалуетесь)"}
   - {es: "Me duele la garganta.", ru: "У меня болит горло."}
-  - {es: "Tengo fiebre desde hace dos días.", ru: "У меня температура уже два дня."}
+  - {es: "Tengo fiebre desde hace dos días.", ru: "У меня температура уже два дня.", burden: cognate}
   - {es: "Estoy resfriado.", ru: "Я простужен."}
-  - {es: "¿Cada cuánto lo tomo?", ru: "Как часто его принимать?"}
+  - {es: "¿Cada cuánto lo tomo?", ru: "Как часто его принимать?", burden: opaque}
   - {es: "¿Me puede dar un justificante?", ru: "Можете дать мне справку (для учёбы / работы)?"}
 vocabulary:
   - {es: "el centro de salud", ru: "поликлиника (районная)"}

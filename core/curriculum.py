@@ -58,6 +58,16 @@ class PcicRef(BaseModel):
 class Example(BaseModel):
     es: str = Field(min_length=2)           # target-language text (learning content)
     ru: str = Field(min_length=2)
+    # 3.11: learning burden of a key chunk (semantic-analysis §23); untagged = regular.
+    # cognate = transparent for an RU / EN speaker; false_friend needs burden_ru; opaque = idiom, frame, new sense.
+    burden: Optional[Literal["cognate", "false_friend", "opaque"]] = None
+    burden_ru: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _false_friend_note(self):
+        if self.burden == "false_friend" and not (self.burden_ru or "").strip():
+            raise ValueError(f"false_friend chunk needs burden_ru: {self.es}")
+        return self
 
 
 class GrammarPoint(BaseModel):
