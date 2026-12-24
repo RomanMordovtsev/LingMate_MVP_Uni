@@ -1,0 +1,56 @@
+# Near-synonym pairs for Russian speakers with a feature grid (roadmap 3.10, slice 1).
+# semantic-analysis §17 (Valenzuela 2020): a small grid of words × features (✓ per word, one
+# collocation each) + a choice item in context, not two separate glosses. Pairs from the design rule
+# (saber/conocer, pedir/preguntar, llevar/traer) + tocar/jugar (RU «играть» covers both).
+# ser/estar + adjective already has its own unit (es-a2-como-esta). Examples follow Roman's
+# situations where there is one (docs/learner/roman-spanish.md).
+language: es
+pairs:
+  - id: saber-conocer
+    words: [saber, conocer]
+    unit: es-a2-en-el-bar
+    grid:
+      - {feature_ru: "факт, информацию", marks: [true, false], example: "Sé dónde está la estación."}
+      - {feature_ru: "уметь (+ инфинитив)", marks: [true, false], example: "Sé nadar."}
+      - {feature_ru: "человека, место (знаком с)", marks: [false, true], example: "Conozco Vitoria."}
+    items:
+      - {ru: "Ты знаешь, где тут аптека?", prompt: "¿___ dónde hay una farmacia?", answers: ["Sabes"]}
+      - {ru: "Я не знаком с твоим братом.", prompt: "No ___ a tu hermano.", answers: ["conozco"]}
+      - {ru: "Ты умеешь готовить?", prompt: "¿___ cocinar?", answers: ["Sabes"]}
+      - {ru: "Мы познакомились в университете.", prompt: "Nos ___ en la universidad.", answers: ["conocimos"]}
+  - id: pedir-preguntar
+    words: [pedir, preguntar]
+    unit: es-a2-en-el-bar
+    grid:
+      - {feature_ru: "просить вещь, услугу", marks: [true, false], example: "Pido la cuenta."}
+      - {feature_ru: "заказать (еду, напиток)", marks: [true, false], example: "¿Qué vas a pedir?"}
+      - {feature_ru: "спросить, задать вопрос", marks: [false, true], example: "Pregunto por el horario."}
+    items:
+      - {ru: "Я попрошу счёт.", prompt: "Voy a ___ la cuenta.", answers: ["pedir"]}
+      - {ru: "Спроси у официанта, есть ли овсяное молоко.", prompt: "___ al camarero si tienen leche de avena.", answers: ["Pregúntale", "Pregunta"]}
+      - {ru: "Можно записаться к врачу?", prompt: "¿Puedo ___ cita con el médico?", answers: ["pedir"]}
+      - {ru: "Он спросил, как меня зовут.", prompt: "Me ___ cómo me llamo.", answers: ["preguntó"]}
+  - id: llevar-traer
+    words: [llevar, traer]
+    unit: es-a2-ayer-en-el-taller
+    grid:
+      - {feature_ru: "нести туда (от говорящего)", marks: [true, false], example: "Llevo la mochila al taller."}
+      - {feature_ru: "нести сюда (к говорящему)", marks: [false, true], example: "Te traigo la mochila mañana."}
+      - {feature_ru: "иметь при себе, быть одетым", marks: [true, false], example: "Llevo un abrigo."}
+    items:
+      - {ru: "(в мастерской) Вчера я принёс рюкзак.", prompt: "Ayer ___ una mochila a arreglar.", answers: ["traje"]}
+      - {ru: "(дома) Вчера я отнёс рюкзак в ремонт.", prompt: "Ayer ___ la mochila a arreglar.", answers: ["llevé"]}
+      - {ru: "Принеси мне воды, пожалуйста.", prompt: "¿Me ___ agua, por favor?", answers: ["traes"]}
+      - {ru: "У вас всего две вещи.", prompt: "Solo ___ dos cosas.", answers: ["lleváis", "llevan"]}
+  - id: tocar-jugar
+    words: [tocar, jugar]
+    unit: es-a2-hoy-he-hecho
+    grid:
+      - {feature_ru: "играть на инструменте", marks: [true, false], example: "Toco la guitarra."}
+      - {feature_ru: "играть в игру, спорт", marks: [false, true], example: "Juego al fútbol."}
+      - {feature_ru: "трогать; «твоя очередь»", marks: [true, false], example: "Te toca a ti."}
+    items:
+      - {ru: "Я играю на пианино с детства.", prompt: "___ el piano desde pequeño.", answers: ["Toco"]}
+      - {ru: "По субботам мы играем в футбол.", prompt: "Los sábados ___ al fútbol.", answers: ["jugamos"]}
+      - {ru: "Не трогай, горячо!", prompt: "¡No lo ___, que quema!", answers: ["toques"]}
+      - {ru: "Ты играешь в шахматы?", prompt: "¿___ al ajedrez?", answers: ["Juegas"]}

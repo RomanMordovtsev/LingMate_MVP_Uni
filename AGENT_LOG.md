@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (7) — 3.10 slice 1: near-synonym feature grids (live)
+- Branch `agent/near-synonyms` **from `agent/vocab-coverage` (PR #83)**.
+- Pairs from semantic-analysis §17's own list + tocar/jugar (RU «играть»); ser/estar left to its unit. Prosody tags skipped: §16 says candidates need a corpus check first.
+- Self-test (Pixel 7): «No … a tu hermano. (saber / conocer)» → «sé» → diff sé→conozco + grid (one row per line after the first look showed a dense single line); no console errors. Tests 756 → 758.
+
+---
+
 ## 2026-12-24 (6) — 3.9 slice 1: vocabulary coverage check (live)
 - Branch `agent/vocab-coverage` **from `agent/calque-traps` (PR #82)**.
 - Frequency source: `wordfreq` (pip, used only once here to pick the items; not a runtime dependency, not in requirements). Bands are word-form ranks, not lemma families → approximate, noted in the YAML. Yes/no format with pseudowords (guessing threat, research-methods §14); not wired into placement yet (placement flow unchanged).
