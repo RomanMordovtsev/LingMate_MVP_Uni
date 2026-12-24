@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from core import verb_frames
+from core import calques, verb_frames
 from core import practice, srs
 from core.curriculum import curriculum, get_unit
 
@@ -152,7 +152,8 @@ def test_api_review_is_strict_and_counts_toward_the_goal(client):
     main.store.save_settings("u1", {"user_id": "u1", "target_language": "es", "daily_goal_minutes": 10,
                                     "input": {UNIT.id: {"at": "2026-11-01T10:00:00+00:00"}}})
     q = c.get("/api/srs/u1?language=es").json()
-    frames = len(verb_frames.cards("es", {UNIT.id: date(2026, 11, 1)}))   # 3.6: the unit's verb frames too
+    frames = (len(verb_frames.cards("es", {UNIT.id: date(2026, 11, 1)}))
+                  + len(calques.cards("es", {UNIT.id: date(2026, 11, 1)})))   # 3.6 frames + 3.7 calques of that unit too
     assert q["due"] == len(UNIT.chunks) + frames and len(q["cards"]) == srs.WARMUP_SIZE
     card = q["cards"][0]
     assert "answer" not in card

@@ -7,6 +7,8 @@ structured correction, from the learner's own data:
    (morphosyntax §10: don't demand structures beyond the current stage). Roman 2026-12-02: check
    strictly, so the error is still shown — the right form only (recast with the diff) and the note
    «разберём это плотно позже в курсе»; no rule explanation now.
+1a. **Known calque** (3.7, curriculum/<lang>/drills/calques-ru.yaml) → always explicit
+   (semantic-analysis §9: calques survive immersion, give negative evidence).
 2. **Persistent** — the error log (1.6) marks the category persistent → metalinguistic: the rule and
    why it matters, said plainly (sla §5, Han 2004: escalate fossilizing errors).
 3. **Known form** — the learner already used a form of this category correctly in free production
@@ -52,6 +54,7 @@ REASON_RU = {
     "known": "Раньше ты уже говорил(а) это правильно.",
     "transfer": "Здесь языки устроены по-разному — вот в чём разница.",
     "new": "Новая для тебя ошибка — короткое объяснение.",
+    "calque": "Это калька — так по-испански не говорят.",
     "repeat": "",
 }
 
@@ -117,7 +120,7 @@ def _hints(correction: Dict[str, Any]) -> List[str]:
 
 def decide(correction: Optional[Dict[str, Any]], *, learner_level: Optional[str],
            language: Optional[str], persistent: Iterable[str] = (), known: Iterable[str] = (),
-           seen: Iterable[str] = ()) -> Optional[Dict[str, Any]]:
+           seen: Iterable[str] = (), calque: bool = False) -> Optional[Dict[str, Any]]:
     """How to show one correction. `seen` = categories in the error log *before* this turn.
 
     Returns {"mode": later|metalinguistic|prompt|explicit|recast, "reason", "reason_ru",
@@ -135,6 +138,8 @@ def decide(correction: Optional[Dict[str, Any]], *, learner_level: Optional[str]
     if learner >= 0 and _rank(level) > learner + 1:
         return out("later", "later", stage_note_ru=f"Это тема уровня {level} — разберём её плотно позже в курсе. "
                                                    "Пока запомни, как правильно.")
+    if calque:   # a known calque is always corrected explicitly (semantic-analysis §9, roadmap 3.7)
+        return out("explicit", "calque")
     if cat in set(persistent):
         return out("metalinguistic", "persistent")
     has_answer = bool(correction.get("original") and correction.get("corrected"))

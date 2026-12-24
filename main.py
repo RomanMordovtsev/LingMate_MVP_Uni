@@ -16,7 +16,7 @@ from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core import scenarios as scenario_templates
 from core.llm_service import LLMService
-from core import aspect_drills, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
+from core import aspect_drills, calques, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -130,7 +130,7 @@ _POLICY_CF = {"later": "recast", "prompt": "elicitation", "metalinguistic": "met
               "explicit": "explicit", "recast": "recast"}
 
 
-def apply_feedback_policy(user_id: str, result: dict, settings: dict) -> None:
+def apply_feedback_policy(user_id: str, result: dict, settings: dict, message: str = "") -> None:
     """Roadmap 3.2: decide how to show the turn's correction from the learner's data (stage, error
     log, free-production evidence). Runs before the turn is logged, so `seen` = earlier turns only.
     The CF type actually shown is recorded in the error log; the model's choice stays `cf_type_model`."""
@@ -144,7 +144,8 @@ def apply_feedback_policy(user_id: str, result: dict, settings: dict) -> None:
     persistent = [p["category"] for p in summarize(entries)["persistent"]]
     policy = feedback_policy.decide(corr, learner_level=settings.get("level"), language=language,
                                     persistent=persistent, known=known,
-                                    seen=feedback_policy.seen_categories(entries, language))
+                                    seen=feedback_policy.seen_categories(entries, language),
+                                    calque=bool(calques.match(message or corr.get("original") or "", language)))
     if policy:
         corr["cf_type_model"] = corr.get("cf_type")
         corr["cf_type"] = _POLICY_CF[policy["mode"]]
@@ -442,7 +443,7 @@ def chat(req: ChatRequest):
         "vocabulary": clean_vocab(result.get("vocab", []))
     }
     store.save_progress_note(req.user_id, progress_note)
-    apply_feedback_policy(req.user_id, result, settings)
+    apply_feedback_policy(req.user_id, result, settings, req.message)
     log_error(req.user_id, result, mode="free_talk", message=req.message, settings=settings)
     _record_free_use(req.user_id, req.message, result, mode="free_talk")
     result["mastered_new"] = _update_mastery(req.user_id)
@@ -511,7 +512,7 @@ def lesson_message(req: LessonMessageRequest):
         "completed_scenarios": [lesson["scenario_id"]] if result.get("should_finish") else []
     }
     store.save_progress_note(req.user_id, progress_note)
-    apply_feedback_policy(req.user_id, result, settings)
+    apply_feedback_policy(req.user_id, result, settings, req.message)
     log_error(req.user_id, result, mode="lesson", message=req.message, settings=settings,
               scenario_id=lesson.get("scenario_id"))
 
@@ -870,6 +871,7 @@ def _srs_cards(language: str, settings: dict, tz_offset: int, user_id: str | Non
                                   for s in srs.SOURCE_STEPS) if d], default=None) for u in curriculum(language)}
     cards += aspect_drills.cards(language, settings, met, settings.get("native_language"))
     cards += verb_frames.cards(language, met)   # 3.6: polysemous verbs through their frames
+    cards += calques.cards(language, met)       # 3.7: calque traps + fixed pairs
     if user_id:
         cards += srs.error_cards(store.get_errors(user_id), language)
     return cards

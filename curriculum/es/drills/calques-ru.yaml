@@ -1,0 +1,114 @@
+# Calque traps and fixed-order pairs (roadmap 3.7, slice 1).
+# semantic-analysis §9 (Zhao & Shirai 2026): even long-term residents over-accept L1-only calques —
+# input shows what people say, not what is impossible → explicit "not X but Y" cards plus
+# acceptability judgements. Tags: russian_calque / english_calque (Roman also knows English;
+# sla §4: transfer from every known language) / shared (the same in Russian — little drilling).
+# semantic-analysis §10 (Nishide 2026): fixed Spanish pairs are tested in production (the learner
+# types the order), above all where the Russian order is reversed.
+# RU→ES pairs are our extrapolation (§9: «Roman checks the list»). `from` = Roman's own situation.
+language: es
+after_units: [es-a2-en-el-bar]
+calques:
+  - id: ducharse
+    tag: russian_calque
+    ru: "Утром я принимаю душ."
+    wrong: "acepto una ducha"
+    right: "Por la mañana me ducho."
+    accept: ["Por la mañana me doy una ducha.", "Me ducho por la mañana."]
+    explain_ru: "«Принимать душ» — не aceptar: ducharse или darse una ducha (в Латинской Америке tomar una ducha)."
+  - id: tomar-decision
+    tag: russian_calque
+    ru: "Я принял решение."
+    wrong: "acepté una decisión"
+    right: "He tomado una decisión."
+    accept: ["Tomé una decisión."]
+    explain_ru: "Решение «берут»: tomar una decisión. Aceptar una decisión = согласиться с чужим решением."
+  - id: hacer-pregunta
+    tag: russian_calque
+    ru: "Можно задать вопрос?"
+    wrong: "¿puedo dar una pregunta?"
+    right: "¿Puedo hacer una pregunta?"
+    explain_ru: "Вопрос «делают»: hacer una pregunta. Dar здесь не используется."
+  - id: llueve
+    tag: russian_calque
+    ru: "Идёт дождь."
+    wrong: "va la lluvia"
+    right: "Está lloviendo."
+    accept: ["Llueve."]
+    explain_ru: "Дождь не «идёт»: llueve / está lloviendo (глагол llover)."
+  - id: encender-luz
+    tag: russian_calque
+    ru: "Включи свет, пожалуйста."
+    wrong: "incluye la luz"
+    right: "Enciende la luz, por favor."
+    accept: ["Pon la luz, por favor.", "Enciende la luz.", "Pon la luz."]
+    explain_ru: "«Включить» прибор — encender или poner, не incluir (incluir = включить в список)."
+  - id: pensar-en
+    tag: russian_calque
+    ru: "Я думаю о тебе."
+    wrong: "pienso sobre ti"
+    right: "Pienso en ti."
+    explain_ru: "«Думать о ком-то» — pensar en. Pensar de = быть мнением о: ¿Qué piensas de esto?"
+  - id: casarse-con
+    tag: russian_calque
+    ru: "Она вышла замуж за испанца."
+    wrong: "se casó por un español"
+    right: "Se casó con un español."
+    explain_ru: "Casarse con — «жениться на / выйти замуж за» по-испански всегда с con."
+  - id: sonar-con
+    tag: russian_calque
+    ru: "Я мечтаю о доме у моря."
+    wrong: "sueño sobre una casa"
+    right: "Sueño con una casa junto al mar."
+    explain_ru: "«Мечтать о» — soñar con, не sobre."
+  - id: esforzarse-por
+    tag: russian_calque
+    ru: "Я стараюсь практиковаться как можно больше."
+    wrong: "me esfuerzo practicar"
+    right: "Me esfuerzo por practicar lo más posible."
+    accept: ["Intento practicar todo lo que puedo."]
+    explain_ru: "После esforzarse нужен предлог: esforzarse por / en + инфинитив. Проще: intento + инфинитив."
+    from: "2026-10"
+  - id: cola
+    tag: english_calque
+    ru: "Я не стою в очереди."
+    wrong: "no estoy en la línea"
+    right: "No estoy en la cola."
+    accept: ["No estoy haciendo cola."]
+    explain_ru: "«Line» по-английски, но очередь — la cola (hacer cola). Línea = линия, телефонная линия."
+    from: "2026-10"
+  - id: cometer-error
+    tag: english_calque
+    ru: "Я сделал ошибку."
+    wrong: "hice un error"
+    right: "Cometí un error."
+    accept: ["He cometido un error.", "Me equivoqué.", "Me he equivocado."]
+    explain_ru: "Ошибку «совершают»: cometer un error (как make a mistake не переводится). Проще: me he equivocado."
+  - id: hacer-foto
+    tag: shared
+    ru: "Можешь сфотографировать нас?"
+    right: "¿Nos haces una foto?"
+    accept: ["¿Nos sacas una foto?", "¿Nos puedes hacer una foto?", "¿Nos puedes sacar una foto?"]
+    explain_ru: "Здесь как по-русски: hacer una foto (в Испании) или sacar una foto — оба нормально."
+pairs:
+  - id: tarde-o-temprano
+    ru: "рано или поздно"
+    right: "tarde o temprano"
+    reversed: true
+    explain_ru: "Порядок обратный русскому: tarde o temprano («поздно или рано»)."
+  - id: blanco-y-negro
+    ru: "чёрно-белая фотография"
+    right: "una foto en blanco y negro"
+    reversed: true
+    explain_ru: "По-испански сначала белый: en blanco y negro."
+  - id: ida-y-vuelta
+    ru: "билет туда и обратно"
+    right: "un billete de ida y vuelta"
+    reversed: false
+    explain_ru: "Как по-русски, но с de: un billete de ida y vuelta; только туда — solo ida."
+    from: "11.12.2026"
+  - id: sano-y-salvo
+    ru: "цел и невредим"
+    right: "sano y salvo"
+    reversed: false
+    explain_ru: "Фиксированная пара: sano y salvo (не salvo y sano), согласуется в роде: sana y salva."
