@@ -104,3 +104,13 @@ def test_api_vowel_analysis_stores_nothing(monkeypatch):
     assert c.post("/api/pronunciation/vowel?vowel=y", content=b"x").status_code == 400
     assert c.post("/api/pronunciation/vowel?vowel=a", content=b"not a wav").status_code == 400
     assert c.post("/api/pronunciation/vowel?vowel=a", content=b"x" * (acoustics.MAX_BYTES + 1)).status_code == 413
+
+
+def test_page_chart_uses_the_same_norms():
+    import re
+    from pathlib import Path
+    page = Path(__file__).resolve().parent.parent.joinpath("static", "index.html").read_text(encoding="utf-8")
+    for voice, vowels in acoustics.NORMS.items():
+        block = re.search(voice + r": \{([^}]*)\}", page[page.index("const VOWEL_NORMS"):]).group(1)
+        for v, (f1, _, f2, _) in vowels.items():
+            assert f"{v}: [{f1}, {f2}]" in block, (voice, v)

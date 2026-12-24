@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (32) — 6.2 slice 2: record a vowel in the browser (live)
+- Branch `agent/vowel-recorder` **from `agent/vowel-analysis` (PR #108)**. Production after perception (phonetics §2): the recorder sits under the listening quiz.
+- WAV made in the browser (decodeAudioData + 16-bit PCM), so no ffmpeg on the server; the recording is sent once and not stored.
+- Self-test (Pixel 7, Chromium fake microphone = a beep): click 🎤 a → API 200, tip + «0 из 100» + chart with the point clamped at the edge; the selected voice button looked disabled (class «on») → «primary»; added a one-line legend under the chart. No console errors. Real voices: only Roman can check.
+- Tests 846 → 847 (page chart norms = server norms).
+
+---
+
 ## 2026-12-24 (31) — 6.2 slice 1: vowel analysis on the server (live)
 - Branch `agent/vowel-analysis` **from `agent/planning-move-variants-2` (PR #107)**. New dependency approved by Roman 2026-11-20 (Parselmouth); added to requirements.txt.
 - Norms looked up and read from the paper (Chládková, Escudero & Boersma 2011, Table I, p. 421); its SDs are between-speaker factors, so «close» uses a wide 3-SD band (single tokens and phone mics spread more; intelligibility goal, phonetics §4).

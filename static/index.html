@@ -238,6 +238,10 @@
     .input-chunks-head { font-weight: 600; margin-bottom: 6px; }
     .input-chunk-row { margin-top: 8px; }
     .input-chunk-line { margin-left: 10px; font-size: 0.95em; }
+    .vowel-chart { width: 100%; max-width: 320px; display: block; margin-top: 6px; background: #f8fafc; border-radius: 8px; }
+    .vowel-chart .vc-native { fill: #94a3b8; }
+    .vowel-chart .vc-target { fill: #2563eb; }
+    .vowel-chart .vc-you { fill: #f59e0b; stroke: #92400e; stroke-width: 1.5; }
     mark.input-chunk { background: #dbeafe; box-shadow: inset 0 -2px 0 #2563eb; border-radius: 3px; padding: 0 2px; color: inherit; }
     #inputPanel.noticing .input-mark { background: #fff1c2; box-shadow: inset 0 -2px 0 #f5b400; }
     .input-card { margin-top: 8px; padding: 8px; border-left: 3px solid #f5b400; background: #fffaf0; border-radius: 6px; }
@@ -2283,7 +2287,93 @@ function openSound(body, snd) {
     w.appendChild(row);
   });
   w.appendChild(listeningQuiz(snd));
+  if (snd.place === 'vowel') w.appendChild(vowelRecorder());   // 6.2: production after perception
   body.appendChild(w);
+}
+
+// Roadmap 6.2 slice 2: record one vowel → the server measures F1 / F2 (Praat) against native norms.
+// The recording is decoded in the browser to 16 kHz mono WAV, sent once and not stored anywhere.
+const VOWEL_NORMS = {   // Chládková, Escudero & Boersma 2011, Table I (Madrid): [F1, F2]
+  low: { a: [658, 1389], e: [464, 1832], i: [327, 2195], o: [488, 1003], u: [361, 799] },
+  high: { a: [801, 1691], e: [531, 2159], i: [400, 2560], o: [568, 1155], u: [431, 921] } };
+function wavFromBuffer(buf, rate) {
+  const src = buf.getChannelData(0), step = buf.sampleRate / rate, n = Math.floor(src.length / step);
+  const out = new DataView(new ArrayBuffer(44 + n * 2));
+  const str = (o, t) => { for (let k = 0; k < t.length; k++) out.setUint8(o + k, t.charCodeAt(k)); };
+  str(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true);
+  out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true);
+  out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * 2, true);
+  for (let k = 0; k < n; k++) { const v = Math.max(-1, Math.min(1, src[Math.floor(k * step)])); out.setInt16(44 + k * 2, v * 32767, true); }
+  return new Blob([out], { type: 'audio/wav' });
+}
+async function recordWav(ms) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const rec = new MediaRecorder(stream), chunks = [];
+  rec.ondataavailable = e => chunks.push(e.data);
+  const done = new Promise(res => { rec.onstop = res; });
+  rec.start(); setTimeout(() => rec.stop(), ms); await done;
+  stream.getTracks().forEach(t => t.stop());
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer());
+  ctx.close();
+  return wavFromBuffer(buf, 16000);
+}
+function vowelChart(voice, res) {
+  // F2 on x (high = front = left), F1 on y (high = open = down), as in phonetics textbooks
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 220 160'); svg.setAttribute('class', 'vowel-chart');
+  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Твоя гласная среди испанских гласных');
+  const x = f2 => 200 - (Math.log(f2) - Math.log(700)) / (Math.log(2800) - Math.log(700)) * 180;
+  const y = f1 => 20 + (Math.log(f1) - Math.log(280)) / (Math.log(900) - Math.log(280)) * 120;
+  const dot = (cx, cy, r, cls, label) => {
+    const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r); c.setAttribute('class', cls); svg.appendChild(c);
+    if (label) { const t = document.createElementNS(ns, 'text'); t.setAttribute('x', cx + 7); t.setAttribute('y', cy + 4); t.setAttribute('class', 'm-label'); t.textContent = label; svg.appendChild(t); }
+  };
+  Object.entries(VOWEL_NORMS[voice]).forEach(([v, [f1, f2]]) => dot(x(f2), y(f1), v === res.vowel ? 6 : 4, v === res.vowel ? 'vc-target' : 'vc-native', v));
+  dot(Math.max(6, Math.min(214, x(res.f2))), Math.max(6, Math.min(154, y(res.f1))), 6, 'vc-you', 'ты');
+  return svg;
+}
+function vowelRecorder() {
+  const box = el('div', null, 'sa-ranking');
+  box.appendChild(el('b', 'Скажи сам(а): запиши гласную'));
+  box.appendChild(el('div', 'Нажми на гласную и протяни её ровно около секунды: «аааа». Запись проверяется и сразу удаляется.', 'muted'));
+  if (!(navigator.mediaDevices && window.MediaRecorder)) { box.appendChild(el('div', 'Этот браузер не умеет записывать звук.', 'muted')); return box; }
+  let voice = storageGet('lm_voice_range') || 'low';
+  const vr = el('div', null, 'sa-row');
+  vr.appendChild(el('span', 'Голос: ', 'muted'));
+  [['low', 'ниже'], ['high', 'выше']].forEach(([v, label]) => {
+    const b = el('button', label, v === voice ? 'primary' : 'ghost'); b.type = 'button'; b.style.width = 'auto'; b.style.marginRight = '6px';
+    b.onclick = () => { voice = v; storageSet('lm_voice_range', v); vr.querySelectorAll('button').forEach(x => x.className = 'ghost'); b.className = 'primary'; };
+    vr.appendChild(b);
+  });
+  box.appendChild(vr);
+  const row = el('div', null, 'sa-row'), out = el('div');
+  ['a', 'e', 'i', 'o', 'u'].forEach(v => {
+    const b = el('button', '🎤 ' + v, 'ghost'); b.type = 'button'; b.style.width = 'auto'; b.style.marginRight = '6px';
+    b.onclick = async () => {
+      row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+      out.innerHTML = ''; out.appendChild(el('div', 'Говори «' + v + v + v + '»…', 'muted'));
+      try {
+        const wav = await recordWav(1500);
+        out.innerHTML = ''; out.appendChild(el('div', 'Слушаю…', 'muted'));
+        const r = await fetch('/api/pronunciation/vowel?vowel=' + v + '&voice=' + voice, { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav, credentials: 'same-origin' });
+        const res = await r.json();
+        out.innerHTML = '';
+        if (!r.ok) out.appendChild(el('div', r.status === 503 ? 'Анализ голоса на этом сервере не установлен.' : 'Не получилось прочитать запись.', 'muted'));
+        else if (!res.ok) out.appendChild(el('div', res.reason_ru, 'muted'));
+        else {
+          out.appendChild(el('div', (res.close ? '✓ ' : '') + res.tip_ru, res.close ? 'practice-ok' : ''));
+          out.appendChild(el('div', 'Близость к носителю: ' + res.score + ' из 100', 'muted'));
+          out.appendChild(vowelChart(voice, res));
+          out.appendChild(el('div', 'Слева — язык впереди (i, e), справа — сзади (o, u); внизу — рот открыт (a).', 'muted'));
+        }
+      } catch (err) { console.error(err); out.innerHTML = ''; out.appendChild(el('div', 'Микрофон недоступен — разреши доступ к нему в браузере.', 'muted')); }
+      row.querySelectorAll('button').forEach(x => { x.disabled = false; });
+    };
+    row.appendChild(b);
+  });
+  box.appendChild(row); box.appendChild(out);
+  return box;
 }
 
 // Listening quiz: 6 rounds, the voice says one word of a pair, the learner picks which.
