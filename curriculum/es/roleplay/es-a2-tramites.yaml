@@ -26,3 +26,17 @@ targets:
     grammar: su_usted
     label: "usted: ¿me puede…?, su…"
     patterns: ["usted", "me puede", "puede", "podria", "su", "sus"]
+# 4.3: the same task before the move — a phone call to the bank from abroad.
+variants:
+  planning_move:
+    label_ru: "Вариант: ты ещё не переехал(а) — звонишь в банк из своей страны"
+    learner_role_ru: "Ты переезжаешь в Испанию в следующем месяце и хочешь заранее открыть счёт. Звонишь в банк по телефону."
+    setting: "Una llamada de teléfono desde el extranjero a una oficina bancaria de {city}, por la mañana."
+    goal_ru: "Дай свои данные (имя, адрес, почта) и сам спроси сотрудницу: можно ли открыть счёт до переезда, какие документы нужны, есть ли комиссия и когда работает офис. Говори на usted."
+    outcome: "The learner has given their data and found out whether the account can be opened before the move, which documents are needed, whether there is a fee, and the office hours."
+    opening: "Banco, buenos días, le atiende Marta. ¿En qué le puedo ayudar?"
+    replace_facts: true
+    bot_knows:
+      - "Desde el extranjero se puede abrir una cuenta de no residente con el pasaporte y un certificado de no residencia; con el NIE y el certificado de empadronamiento se cambia después a cuenta de residente."
+      - "La cuenta de no residente tiene una comisión de 8 euros al mes; la de residente no tiene comisión si se domicilia la nómina o si el cliente tiene menos de 30 años."
+      - "La oficina abre de lunes a viernes de 8:30 a 14:00; los documentos se pueden enviar por correo electrónico y la firma se hace en la oficina."

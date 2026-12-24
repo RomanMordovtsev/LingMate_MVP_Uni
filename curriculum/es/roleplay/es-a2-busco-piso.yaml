@@ -33,3 +33,14 @@ targets:
     grammar: hay_que_tener_que
     label: "tengo que / hay que + infinitivo"
     patterns: ["hay que", "tengo que", "tiene que", "tienes que"]
+# 4.3: the same task before the move — a video call from abroad.
+variants:
+  planning_move:
+    label_ru: "Вариант: ты ещё не переехал(а) — звонишь из своей страны"
+    learner_role_ru: "Ты переезжаешь в Испанию через месяц и ищешь квартиру, пока ещё дома. Звонишь по объявлению по видеосвязи. Онлайн ты уже видел(а) другую квартиру: 680 евро, всё включено, но далеко от центра и без ремонта."
+    setting: "Una videollamada desde el extranjero por un anuncio de piso en {city}, un martes por la tarde."
+    goal_ru: "Узнай, что есть в доме и рядом, что входит в аренду и что нужно заплатить в начале. Сравни с квартирой, которую видел(а) онлайн, и договорись: покажут ли квартиру по видео или в день твоего приезда."
+    outcome: "The learner has found out what is in or near the flat, what the rent includes and what has to be paid at the start, has compared it with the other flat in at least one sentence, and has arranged a video tour or a viewing on the day they arrive."
+    opening: "¡Hola! ¿Me oyes bien? Llamas por el piso, ¿verdad?"
+    bot_knows:
+      - "Puede enseñar el piso por videollamada el jueves por la tarde; la fianza se puede pagar por transferencia, pero el contrato se firma en persona cuando llegue el inquilino."

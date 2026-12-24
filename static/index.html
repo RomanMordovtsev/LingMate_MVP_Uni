@@ -3055,6 +3055,7 @@ async function startUnitRoleplay(unitId) {
   intro.style.display = 'block';
   intro.innerHTML = '';
   intro.appendChild(el('strong', 'Ролевая игра: ' + data.title));
+  if (data.variant_ru) intro.appendChild(el('div', data.variant_ru, 'rp-tip'));   // 4.3: task variant for the learner's goal
   intro.appendChild(el('div', data.learner_role_ru));
   const goal = el('div'); goal.appendChild(el('b', 'Задача: ')); goal.appendChild(document.createTextNode(data.goal)); intro.appendChild(goal);
   intro.appendChild(el('div', data.situation, 'muted'));

@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (29) — 4.3 slice 1: «planning to move» role-play variants (live)
+- Branch `agent/planning-move-variants` **from `agent/dialogue-chunks-2` (PR #105)**. 3.11 has only content work and the §20 coverage check left (the latter needs a frequency list → later), so on to 4.3.
+- Design (reversible, additive): a variant only reframes the task; language work (chunks, targets, form tip) is the unit's, so the curriculum does not fork per goal. Goals validated against `core.profile.Goal`.
+- Content: the bank facts for non-residents (certificado de no residencia, cuenta de no residente) are real Spanish practice in general terms; fee and hours are fictional, as in the base task.
+- Tests 822 → 827 (API route already passes the settings to build_lesson).
+
+---
+
 ## 2026-12-24 (28) — 3.11 slice 7: three more dialogues + placeholder chunks (live)
 - Branch `agent/dialogue-chunks-2` **from `agent/dialogue-chunks` (PR #104)**.
 - Chunk matching: «…» = 1–4 words (the e-mail chunk); a capitalised imperative needed its notice text adjusted («Gira»). Directions changed so the answer to the meaning question stays true (straight, right at the lights, across the square, opposite).
