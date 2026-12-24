@@ -2,21 +2,28 @@
 # multilingual-education §11 (Cenoz 2008; Soziolinguistika Klusterra 2021): Spanish stays the target;
 # Basque is shown as a respected local language the learner will *see* more than hear (street use
 # ≈ 4% in Vitoria-Gasteiz): signage and forms, greetings and thanks, school models.
-# Recognition only — no cards, no checks. Common signage / greeting forms; a Basque speaker should confirm them (asked in the PR).
+# Recognition only — no cards, no checks. Sign forms checked 2026-12-24 against the Basque Government's
+# sign dictionary «Errotuluen Hiztegia» (Eusko Jaurlaritza, Vitoria-Gasteiz 2009; entry numbers in comments).
+# Greetings are everyday forms (not in that dictionary).
 cities: [vitoria-gasteiz, vitoria, gasteiz, bilbao, bilbo, donostia, san sebastián, san sebastian,
          donostia-san sebastián, getxo, barakaldo, irun, eibar, durango, arrasate, mondragón, zarautz]
 intro_ru: "В Стране Басков два официальных языка: испанский и баскский (euskera). Учим испанский, а баскский будешь видеть на вывесках и в документах — вот что полезно узнавать."
 groups:
   - title_ru: "На вывесках и в документах"
     items:
-      - {eu: "Udala", es: "el Ayuntamiento", ru: "мэрия, городской совет"}
-      - {eu: "Sarrera / Irteera", es: "Entrada / Salida", ru: "вход / выход"}
-      - {eu: "Irekita / Itxita", es: "Abierto / Cerrado", ru: "открыто / закрыто"}
-      - {eu: "Ordutegia", es: "Horario", ru: "часы работы, расписание"}
-      - {eu: "Komunak", es: "Aseos", ru: "туалеты"}
-      - {eu: "Geltokia", es: "Estación", ru: "станция, вокзал (tren geltokia — ж/д вокзал)"}
-      - {eu: "Liburutegia", es: "Biblioteca", ru: "библиотека"}
-      - {eu: "Ongi etorri", es: "Bienvenido/a", ru: "добро пожаловать"}
+      - {eu: "Udaletxea / Udala", es: "el Ayuntamiento", ru: "мэрия: здание (175) / городской совет на логотипах («Vitoria-Gasteizko Udala»)"}
+      - {eu: "Sarrera / Irteera", es: "Entrada / Salida", ru: "вход / выход (332, 290)"}
+      - {eu: "Irekita / Itxita", es: "Abierto / Cerrado", ru: "открыто / закрыто (288, 294; ещё Zabalik — открыто)"}
+      - {eu: "Bultza / Tira", es: "Empujar / Tirar", ru: "от себя / на себя — на дверях (236, 357)"}
+      - {eu: "Ordutegia", es: "Horario", ru: "часы работы, расписание (432)"}
+      - {eu: "Komunak", es: "Aseos / Servicios", ru: "туалеты (306)"}
+      - {eu: "Informazioa", es: "Información", ru: "информация (285)"}
+      - {eu: "Tren-geltokia / Autobus-geltokia", es: "Estación de tren / de autobuses", ru: "ж/д вокзал / автовокзал (173, 137)"}
+      - {eu: "Liburutegia", es: "Biblioteca", ru: "библиотека (320)"}
+      - {eu: "Igogailua", es: "Ascensor", ru: "лифт (280)"}
+      - {eu: "Ez erre", es: "Prohibido fumar", ru: "не курить (260)"}
+      - {eu: "Kontuz!", es: "¡Atención! / ¡Cuidado!", ru: "осторожно! (43)"}
+      - {eu: "Ongi etorri", es: "Bienvenidos", ru: "добро пожаловать (64)"}
   - title_ru: "Приветствия и вежливость"
     items:
       - {eu: "Kaixo", es: "Hola", ru: "привет"}

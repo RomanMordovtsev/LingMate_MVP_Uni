@@ -151,7 +151,9 @@ def apply_feedback_policy(user_id: str, result: dict, settings: dict, message: s
     policy = feedback_policy.decide(corr, learner_level=settings.get("level"), language=language,
                                     persistent=persistent, known=known,
                                     seen=feedback_policy.seen_categories(entries, language),
-                                    calque=bool(calques.match(message or corr.get("original") or "", language)))
+                                    calque=bool(calques.match(message or corr.get("original") or "", language)
+                                                or calques.match_personal(corr.get("original") or "",
+                                                                          settings.get("calques"))))
     if policy:
         corr["cf_type_model"] = corr.get("cf_type")
         corr["cf_type"] = _POLICY_CF[policy["mode"]]
@@ -159,15 +161,20 @@ def apply_feedback_policy(user_id: str, result: dict, settings: dict, message: s
 
 
 def track_caf(user_id: str, result: dict, message: str) -> None:
-    """5.9: words a real model checked (base for errors per 100 words) + first day of new features."""
+    """5.9: words a real model checked (base for errors per 100 words) + first day of new features.
+    3.7 slice 2: which calques the learner actually produced (listed ones without an LLM, own ones
+    from the model's transfer corrections)."""
     settings = store.get_settings(user_id) or {"user_id": user_id}
     today = datetime.now().date()
     new = caf.log_features(settings, today)
-    if result.get("source") != "fallback":
+    checked = result.get("source") != "fallback"
+    if checked:
         caf.add_checked(settings, message, today)
-    elif not new:
-        return
-    store.save_settings(user_id, settings)
+    found = calques.record_turn(settings.setdefault("calques", {}), message,
+                                result.get("correction") if checked else None,
+                                settings.get("target_language"), today)
+    if checked or new or found:
+        store.save_settings(user_id, settings)
 
 
 def log_error(user_id: str, result: dict, *, mode: str, message: str,
@@ -992,7 +999,7 @@ def _srs_cards(language: str, settings: dict, tz_offset: int, user_id: str | Non
                                   for s in srs.SOURCE_STEPS) if d], default=None) for u in curriculum(language)}
     cards += aspect_drills.cards(language, settings, met, settings.get("native_language"))
     cards += verb_frames.cards(language, met)   # 3.6: polysemous verbs through their frames
-    cards += calques.cards(language, met)       # 3.7: calque traps + fixed pairs
+    cards += calques.cards(language, met, settings.get("calques"))  # 3.7: calques (by own speech) + pairs
     cards += near_synonyms.cards(language, met) # 3.10: near-synonym pairs with a feature grid
     if user_id:
         cards += srs.error_cards(store.get_errors(user_id), language)
