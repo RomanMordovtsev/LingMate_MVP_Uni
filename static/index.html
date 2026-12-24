@@ -235,6 +235,10 @@
     .input-line button { width: auto; padding: 2px 8px; flex: none; }
     .input-line > span:last-child { flex: 1; min-width: 0; }
     .input-mark { background: transparent; border-radius: 3px; }
+    .input-chunks-head { font-weight: 600; margin-bottom: 6px; }
+    .input-chunk-row { margin-top: 8px; }
+    .input-chunk-line { margin-left: 10px; font-size: 0.95em; }
+    mark.input-chunk { background: #dbeafe; box-shadow: inset 0 -2px 0 #2563eb; border-radius: 3px; padding: 0 2px; color: inherit; }
     #inputPanel.noticing .input-mark { background: #fff1c2; box-shadow: inset 0 -2px 0 #f5b400; }
     .input-card { margin-top: 8px; padding: 8px; border-left: 3px solid #f5b400; background: #fffaf0; border-radius: 6px; }
     .dashboard-box {
@@ -3291,8 +3295,33 @@ function renderInputCards() {
     });
     box.appendChild(c);
   });
+  renderInputChunks(box);
   const cul = cultureBox(INPUT.data.culture_ru, INPUT.data.reflection_ru);   // 4.9
   if (cul) box.appendChild(cul);
+}
+
+function renderInputChunks(box) {
+  // 3.11: the unit's key phrases made noticeable, with every dialogue line they occur in (semantic-analysis §22)
+  const chunks = INPUT.data.chunks || [];
+  if (!chunks.length) return;
+  const c = el('div', null, 'input-card');
+  c.appendChild(el('div', 'Фразы урока — их ты будешь повторять в разминке', 'input-chunks-head'));
+  chunks.forEach(ch => {
+    const row = el('div', null, 'input-chunk-row');
+    const top = el('div'); top.appendChild(el('b', ch.es));
+    top.appendChild(el('span', ' — ' + ch.ru, 'muted'));
+    row.appendChild(top);
+    const n = ch.times;
+    row.appendChild(el('div', n ? 'В диалоге: ' + n + ' ' + (n === 1 ? 'раз' : n < 5 ? 'раза' : 'раз') : 'В диалоге её нет — запомни фразу целиком', 'muted'));
+    ch.lines.forEach(l => {
+      const d = el('div', null, 'input-chunk-line');
+      d.appendChild(document.createTextNode(l.who + ': '));
+      l.parts.forEach(p => { if (p.chunk) d.appendChild(el('mark', p.text, 'input-chunk')); else d.appendChild(document.createTextNode(p.text)); });
+      row.appendChild(d);
+    });
+    c.appendChild(row);
+  });
+  box.appendChild(c);
 }
 
 function renderInputQuestion() {

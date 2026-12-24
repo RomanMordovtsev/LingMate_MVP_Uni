@@ -18,6 +18,7 @@ into the error log here (the log is for the learner's own production, 1.6).
 from __future__ import annotations
 
 import hashlib
+import re
 import random
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -134,6 +135,40 @@ def chunks_used(inp: InputSet, unit: Unit) -> List[str]:
     return [c.es for c in unit.chunks if any(f" {v} " in text for v in _chunk_variants(c.es))]
 
 
+_WORD = re.compile(r"\w+")
+
+
+def _find_chunk(line: str, variants: List[str]) -> Optional[tuple]:
+    """(start, end) in `line` of the first occurrence of one of the chunk's word sequences
+    (case, accents and punctuation ignored), or None."""
+    toks = [(m.start(), m.end(), fold(m.group())) for m in _WORD.finditer(line)]
+    for v in variants:
+        words = v.split()
+        for i in range(len(toks) - len(words) + 1):
+            if [t[2] for t in toks[i:i + len(words)]] == words:
+                return toks[i][0], toks[i + len(words) - 1][1]
+    return None
+
+
+def chunk_encounters(inp: InputSet, unit: Unit) -> List[dict]:
+    """3.11 slice 5 (semantic-analysis §22, Macis et al. 2021): the unit's key chunks are made
+    noticeable after the meaning question — each with how often it occurs in the dialogue and the
+    dialogue lines it occurs in, the chunk marked (`parts` with `chunk: true`); a chunk the dialogue
+    does not use is listed with its meaning only."""
+    out = []
+    for c in unit.chunks:
+        variants = _chunk_variants(c.es)
+        lines = []
+        for l in inp.lines:
+            span = _find_chunk(l.es, variants)
+            if span:
+                a, b = span
+                parts = [p for p in ({"text": l.es[:a]}, {"text": l.es[a:b], "chunk": True}, {"text": l.es[b:]}) if p["text"]]
+                lines.append({"who": l.who, "text": l.es, "parts": parts})
+        out.append({"es": c.es, "ru": c.ru, "times": len(lines), "lines": lines})
+    return out
+
+
 def validate_set(inp: InputSet, unit: Unit) -> InputSet:
     grammar = {g.id for g in unit.grammar}
     used = {n.grammar for l in inp.lines for n in l.notice}
@@ -203,7 +238,8 @@ def public(inp: InputSet, unit: Unit, settings: Optional[dict] = None) -> dict:
             "variant": unit.variant, "setting_ru": inp.setting_ru,
             "lines": [{"who": l.who, "text": l.es, "ru": l.ru, "parts": l.parts()} for l in inp.lines],
             "questions": [q.public() for q in inp.questions],
-            "grammar": grammar_cards(inp, unit, settings)}
+            "grammar": grammar_cards(inp, unit, settings),
+            "chunks": chunk_encounters(inp, unit)}
 
 
 def check(q: Question, choice: Optional[str]) -> dict:
