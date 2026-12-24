@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (27) — 3.11 slice 6: dialogues use their key chunks (live)
+- Branch `agent/dialogue-chunks` **from `agent/massed-chunks` (PR #103)**.
+- Content edits, kept within the 12-line dialogue limit, every notice and question still valid: centro de salud (fever «desde hace dos días», «estoy resfriado» → the doctor «No es un resfriado», «¿Cada cuánto lo tomo?» asked, justificante as its own question), cómo está (the light, the closed shop), me lo llevo («¿la tienen en otro color?», «No las veo, ¿me las enseña?»). The rug stays la alfombra: its RU/ES gender clash is the point of the form question.
+- Not done: «Quería pedir cita con el médico de cabecera» needs a reception scene (no room in 12 lines); the other units are left for a next slice. Tests 819 → 821.
+
+---
+
 ## 2026-12-24 (26) — 3.11 slice 5: key chunks made noticeable in the input step (live)
 - Branch `agent/massed-chunks` **from `agent/type-b-words` (PR #102)**. Roman (live, 24.12): «продолжай, делай как можно больше, чтобы не страдало качество»; agreed with the burden tags (#100).
 - Found: most dialogues use each key chunk once and 1–5 chunks of a unit not at all, so §22's massed encounter is not there yet; this slice makes the encounter noticeable and shows the gap; rewriting dialogues for 2–3 uses per chunk is the next slice (content work).

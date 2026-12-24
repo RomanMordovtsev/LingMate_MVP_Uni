@@ -138,12 +138,15 @@ def chunks_used(inp: InputSet, unit: Unit) -> List[str]:
 _WORD = re.compile(r"\w+")
 
 
+_CLITIC = {"la": "lo", "los": "lo", "las": "lo"}   # me lo llevo = me la llevo: the same chunk, another object
+
+
 def _find_chunk(line: str, variants: List[str]) -> Optional[tuple]:
     """(start, end) in `line` of the first occurrence of one of the chunk's word sequences
-    (case, accents and punctuation ignored), or None."""
-    toks = [(m.start(), m.end(), fold(m.group())) for m in _WORD.finditer(line)]
+    (case, accents and punctuation ignored; lo / la / los / las count as one), or None."""
+    toks = [(m.start(), m.end(), _CLITIC.get(fold(m.group()), fold(m.group()))) for m in _WORD.finditer(line)]
     for v in variants:
-        words = v.split()
+        words = [_CLITIC.get(w, w) for w in v.split()]
         for i in range(len(toks) - len(words) + 1):
             if [t[2] for t in toks[i:i + len(words)]] == words:
                 return toks[i][0], toks[i + len(words) - 1][1]

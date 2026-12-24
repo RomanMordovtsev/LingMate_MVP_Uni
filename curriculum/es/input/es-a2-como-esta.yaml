@@ -22,9 +22,16 @@ lines:
     ru: "Маленькая, но тихая. Смотри, окно открыто, и ничего не слышно."
     notice: [{text: "Es pequeña", grammar: ser_estar_estado}, {text: "está abierta", grammar: estar_participio}]
   - who: Tú
-    es: "¿Y la calefacción? ¿Está encendida?"
-    ru: "А отопление? Включено?"
-    notice: [{text: "Está encendida", grammar: estar_participio}]
+    es: "Es un poco oscura, ¿no? ¿Está encendida la luz?"
+    ru: "Темновато, нет? Свет включён?"
+    notice: [{text: "Es un poco oscura", grammar: ser_estar_estado}, {text: "Está encendida", grammar: estar_participio}]
+  - who: Casera
+    es: "No, espera, ya la enciendo. ¿Ves? Con luz es otra cosa."
+    ru: "Нет, подожди, сейчас включу. Видишь? Со светом совсем другое дело."
+  - who: Tú
+    es: "¿Y la calefacción? ¿También está encendida?"
+    ru: "А отопление? Тоже включено?"
+    notice: [{text: "está encendida", grammar: estar_participio}]
   - who: Casera
     es: "No, ahora está apagada. Y la lavadora está rota, pero el lunes viene el técnico."
     ru: "Нет, сейчас выключено. И стиральная машина сломана, но в понедельник придёт мастер."
@@ -37,6 +44,10 @@ lines:
     es: "Sí, ya está preparado. Lo firmamos cuando quieras."
     ru: "Да, уже подготовлен. Подпишем, когда захочешь."
     notice: [{text: "está preparado", grammar: estar_participio}]
+  - who: Tú
+    es: "Perfecto. Mañana compro sábanas, hoy no puedo: la tienda ya está cerrada."
+    ru: "Отлично. Простыни куплю завтра, сегодня не получится: магазин уже закрыт."
+    notice: [{text: "está cerrada", grammar: estar_participio}]
 questions:
   - id: como-in-meaning
     focus: meaning

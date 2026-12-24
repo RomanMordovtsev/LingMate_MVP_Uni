@@ -6,9 +6,9 @@ lines:
     es: "Buenos días, siéntese. ¿Qué le pasa?"
     ru: "Добрый день, садитесь. Что с вами?"
   - who: Tú
-    es: "Buenos días. Me duele mucho la garganta."
-    ru: "Добрый день. У меня очень болит горло."
-    notice: [{text: "Me duele mucho la garganta", grammar: me_duele}]
+    es: "Buenos días. Me duele la garganta, me duele mucho."
+    ru: "Добрый день. У меня болит горло, очень болит."
+    notice: [{text: "Me duele la garganta", grammar: me_duele}]
   - who: Médica
     es: "¿Desde cuándo?"
     ru: "С каких пор?"
@@ -20,24 +20,24 @@ lines:
     es: "¿Tiene fiebre?"
     ru: "Температура есть?"
   - who: Tú
-    es: "Sí, tengo fiebre desde ayer, treinta y ocho. Y estoy un poco mareado."
-    ru: "Да, температура со вчерашнего дня, тридцать восемь. И немного кружится голова."
-    notice: [{text: "tengo fiebre", grammar: tengo_estoy}, {text: "estoy un poco mareado", grammar: tengo_estoy}]
+    es: "Sí, tengo fiebre desde hace dos días, treinta y ocho. Creo que estoy resfriado y estoy un poco mareado."
+    ru: "Да, температура уже два дня, тридцать восемь. Думаю, я простужен, и немного кружится голова."
+    notice: [{text: "tengo fiebre", grammar: tengo_estoy}, {text: "desde hace dos días", grammar: desde_hace}, {text: "estoy resfriado", grammar: tengo_estoy}, {text: "estoy un poco mareado", grammar: tengo_estoy}]
   - who: Médica
-    es: "A ver, abra la boca… Sí, tiene la garganta muy roja. Es una faringitis."
-    ru: "Посмотрим, откройте рот… Да, горло очень красное. Это фарингит."
+    es: "A ver, abra la boca… No es un resfriado: tiene la garganta muy roja. Es una faringitis."
+    ru: "Посмотрим, откройте рот… Это не простуда: горло очень красное. Это фарингит."
   - who: Tú
     es: "¿Y qué tengo que tomar?"
     ru: "И что мне принимать?"
   - who: Médica
-    es: "Le doy esta receta. Un sobre cada ocho horas, después de comer, durante cinco días."
-    ru: "Даю вам этот рецепт. Один пакетик каждые восемь часов, после еды, пять дней."
+    es: "Le doy esta receta. Un sobre después de comer, durante cinco días."
+    ru: "Даю вам этот рецепт. Один пакетик после еды, пять дней."
   - who: Tú
-    es: "Vale. ¿Me puede dar un justificante para la universidad?"
-    ru: "Хорошо. Можете дать мне справку для университета?"
+    es: "Vale. ¿Cada cuánto lo tomo? Y ¿me puede dar un justificante? Es para la universidad."
+    ru: "Хорошо. Как часто его принимать? И можете дать мне справку? Это для университета."
   - who: Médica
-    es: "Claro, aquí tiene. Si en una semana sigue igual, pida otra cita. ¡Que se mejore!"
-    ru: "Конечно, вот. Если через неделю будет так же, запишитесь ещё раз. Выздоравливайте!"
+    es: "Cada ocho horas. Aquí tiene el justificante. Si en una semana sigue igual, pida otra cita. ¡Que se mejore!"
+    ru: "Каждые восемь часов. Вот справка. Если через неделю будет так же, запишитесь ещё раз. Выздоравливайте!"
   - who: Tú
     es: "Muchas gracias. Hasta luego."
     ru: "Большое спасибо. До свидания."
@@ -47,7 +47,7 @@ questions:
     question_ru: "Как принимать лекарство?"
     options: ["Пакетик каждые 8 часов после еды, 5 дней", "Пакетик раз в день перед едой, неделю", "Таблетку каждые 5 часов, 8 дней"]
     answer: "Пакетик каждые 8 часов после еды, 5 дней"
-    explain_ru: "«Un sobre cada ocho horas, después de comer, durante cinco días». Durante здесь — срок лечения в будущем, он закончится; про то, что началось раньше и длится сейчас, говорят desde hace."
+    explain_ru: "«Un sobre después de comer, durante cinco días» — «¿Cada cuánto lo tomo?» — «Cada ocho horas». Durante здесь — срок лечения в будущем, он закончится; про то, что началось раньше и длится сейчас, говорят desde hace."
   - id: salud-in-duelen
     focus: form
     grammar: me_duele
