@@ -2053,7 +2053,7 @@ function renderReview() {
   inp.style.display = ''; inp.disabled = false;
   inp.placeholder = SpeechRec ? 'Напиши по-испански или нажми «Сказать»' : 'Напиши по-испански';
   document.getElementById('reviewCounter').textContent = 'Карточка ' + (REVIEW.i + 1) + ' из ' + REVIEW.cards.length
-    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара' }[c.kind] || ' · фраза урока')
+    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара', synonym: ' · похожие слова' }[c.kind] || ' · фраза урока')
     + (c.timeline_ru ? ' · ' + c.timeline_ru : '') + (c.tag_ru && c.kind !== 'judge' ? ' · ' + c.tag_ru : '');
   document.getElementById('reviewFront').textContent = c.kind === 'chunk' ? 'Как сказать: «' + c.front_ru + '»' : c.front_ru;
   document.getElementById('reviewPrompt').textContent = c.prompt || '';
@@ -2118,6 +2118,13 @@ async function submitReview(response, mode) {
   if (d) fb.appendChild(d);
   if (r.stage === 'later') fb.appendChild(el('div', r.stage_note_ru, 'rp-tip'));
   if (r.grammar_ru && r.tip_ru) fb.appendChild(el('div', r.grammar_ru + ': ' + r.tip_ru, 'rp-tip'));
+  else if (r.explain_ru && c.kind === 'synonym') {
+    // 3.10: the feature grid, one row per line (semantic-analysis §17)
+    const [head, rows] = [r.explain_ru.split(': ')[0], r.explain_ru.slice(r.explain_ru.indexOf(': ') + 2)];
+    const g = el('div', null, 'rp-tip'); g.appendChild(el('b', head));
+    rows.split(' · ').forEach(x => g.appendChild(el('div', x)));
+    fb.appendChild(g);
+  }
   else if (r.explain_ru) fb.appendChild(el('div', r.explain_ru, 'muted'));
   if (r.grade === 'again') fb.appendChild(el('div', 'Карточка вернётся в конце разминки.', 'muted'));
   const acts = document.getElementById('reviewActions');

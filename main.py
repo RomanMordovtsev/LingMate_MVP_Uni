@@ -16,7 +16,7 @@ from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core import scenarios as scenario_templates
 from core.llm_service import LLMService
-from core import aspect_drills, calques, vocab_check, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
+from core import aspect_drills, calques, near_synonyms, vocab_check, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -901,6 +901,7 @@ def _srs_cards(language: str, settings: dict, tz_offset: int, user_id: str | Non
     cards += aspect_drills.cards(language, settings, met, settings.get("native_language"))
     cards += verb_frames.cards(language, met)   # 3.6: polysemous verbs through their frames
     cards += calques.cards(language, met)       # 3.7: calque traps + fixed pairs
+    cards += near_synonyms.cards(language, met) # 3.10: near-synonym pairs with a feature grid
     if user_id:
         cards += srs.error_cards(store.get_errors(user_id), language)
     return cards

@@ -281,8 +281,8 @@ def check(card: dict, response: Optional[str], mode: str = "typed",
         return {**out, "result": "correct" if ok else "wrong", "grade": "good" if ok else "again",
                 "explain_ru": card["explain_ru"]}
     if any(got == _core(a) for a in accept):
-        # 3.6: a verb-frame card always shows the verb's other frames (semantic-analysis §1, §3).
-        extra = {"explain_ru": card["explain_ru"]} if card.get("kind") == "frame" else {}
+        # 3.6 / 3.10: frame and near-synonym cards always show their grid (semantic-analysis §1, §3, §17).
+        extra = {"explain_ru": card["explain_ru"]} if card.get("kind") in ("frame", "synonym") else {}
         return {**out, "result": "correct", "grade": "good", **extra}
     near = next((a for a in accept if _strip_marks(got) == _strip_marks(_core(a))), None)
     tpl = card.get("template")
