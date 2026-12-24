@@ -20,6 +20,8 @@ from typing import Dict, List, Optional
 import yaml
 from pydantic import BaseModel, Field
 
+from core.profile import Goal
+
 ROOT = Path(__file__).resolve().parent.parent / "curriculum"
 
 
@@ -43,6 +45,11 @@ class Project(BaseModel):
     level: str
     product_ru: str
     steps: List[Step] = Field(min_length=2)
+    goals: List[Goal] = []      # 4.3: shown only to learners with one of these goals; empty = everyone
+
+    def fits(self, goal: Optional[str], started: bool = False) -> bool:
+        """A project for other goals stays visible once the learner has started it."""
+        return started or not self.goals or goal in self.goals
 
 
 def _fold(text: str) -> str:

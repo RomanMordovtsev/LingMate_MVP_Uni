@@ -1,0 +1,39 @@
+# Mini-project (roadmap 4.3 slice 2 + 4.5): for a learner who is planning to move (goal planning_move).
+# syllabus-design §7 (Stoller 2002): several days, a real final product — the first email to a landlord
+# from abroad, before the move. Same three-step shape as carta-casero; each step is checked for its
+# required parts without an LLM, grammar feedback comes from the chat.
+id: carta-piso-antes
+title_ru: "Письмо хозяину до переезда: квартира и дата въезда"
+level: A2
+goals: [planning_move]
+product_ru: "Готовое первое письмо хозяину квартиры из своей страны — можно отправить по объявлению."
+steps:
+  - id: modelo
+    title_ru: "День 1. Разберём образец"
+    task_ru: "Прочитай образец. Перепиши его своими словами и поменяй детали на свои: откуда ты пишешь, когда приезжаешь, зачем едешь."
+    model: |
+      Hola, Begoña:
+      Le escribo por el anuncio del piso de la calle Dato. Me llamo Ana y llego a Vitoria el 1 de septiembre para estudiar un máster.
+      ¿Todavía está disponible? Me gustaría saber si la calefacción está incluida en el alquiler y qué hay que pagar al principio.
+      ¿Sería posible ver el piso por videollamada esta semana?
+      Muchas gracias. Un saludo,
+      Ana
+    parts:
+      - {id: saludo, label_ru: "приветствие", any: ["hola", "buenos días", "buenas tardes", "estimado", "estimada"]}
+      - {id: motivo, label_ru: "зачем пишешь (по объявлению)", any: ["por el anuncio", "le escribo", "te escribo", "escribo porque"]}
+      - {id: llegada, label_ru: "когда приезжаешь", any: ["llego", "voy a llegar", "me mudo", "voy a mudarme", "a partir del", "el 1 de", "en septiembre", "en enero", "el mes que viene"]}
+  - id: preguntas
+    title_ru: "День 2. Твои вопросы"
+    task_ru: "Напиши 2–3 вопроса о квартире: свободна ли она, что входит в аренду, что нужно заплатить в начале, есть ли лифт или мебель."
+    parts:
+      - {id: disponible, label_ru: "свободна ли квартира", any: ["disponible", "libre", "sigue alquilando", "todavía se alquila"]}
+      - {id: pregunta, label_ru: "вопрос о деньгах или о квартире", any: ["incluida", "incluido", "incluidos", "hay que pagar", "fianza", "cuánto", "hay ascensor", "amueblado", "muebles"]}
+  - id: final
+    title_ru: "День 3. Письмо целиком"
+    task_ru: "Собери всё письмо: приветствие, зачем пишешь, кто ты и когда приезжаешь, вопросы, просьба показать квартиру по видео или в день приезда, благодарность и подпись."
+    parts:
+      - {id: saludo, label_ru: "приветствие", any: ["hola", "buenos días", "buenas tardes", "estimado", "estimada"]}
+      - {id: llegada, label_ru: "когда приезжаешь", any: ["llego", "voy a llegar", "me mudo", "voy a mudarme", "a partir del", "el 1 de", "en septiembre", "en enero", "el mes que viene"]}
+      - {id: disponible, label_ru: "свободна ли квартира", any: ["disponible", "libre", "sigue alquilando", "todavía se alquila"]}
+      - {id: ver, label_ru: "просьба показать квартиру", any: ["videollamada", "por vídeo", "por video", "ver el piso", "verlo", "enseñarme", "visitar"]}
+      - {id: gracias, label_ru: "благодарность и подпись", any: ["gracias", "un saludo", "saludos", "un abrazo"]}
