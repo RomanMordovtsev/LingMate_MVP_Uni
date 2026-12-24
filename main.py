@@ -16,7 +16,7 @@ from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core import scenarios as scenario_templates
 from core.llm_service import LLMService
-from core import aspect_drills, calques, near_synonyms, special_senses, vocab_check, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
+from core import acoustics, aspect_drills, calques, near_synonyms, special_senses, vocab_check, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -1352,6 +1352,25 @@ def srs_suspend(user_id: str, req: SrsReviewRequest):
     cards = _srs_cards(req.language, settings, tz_offset, user_id)
     return {"card_id": card["id"], "suspended": True,
             **srs.summary(cards, states, today, _reviews_today(settings, req.language, today))}
+
+
+@app.post("/api/pronunciation/vowel")
+async def pronunciation_vowel(request: Request, vowel: str, voice: str = "low"):
+    """6.2 slice 1: a recorded Spanish vowel (WAV body) → F1 / F2 vs native norms + one tip.
+    Analysed in memory and discarded (privacy, 5.5): nothing is stored, no user id needed."""
+    if vowel not in acoustics.VOWELS or voice not in acoustics.NORMS:
+        raise HTTPException(status_code=400, detail="vowel must be a/e/i/o/u, voice low/high")
+    if not acoustics.available():
+        raise HTTPException(status_code=503, detail="Voice analysis is not installed on this server")
+    body = await request.body()
+    if len(body) > acoustics.MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Recording too long")
+    if not body.startswith(b"RIFF"):
+        raise HTTPException(status_code=400, detail="Send a WAV recording")
+    try:
+        return acoustics.analyse(body, vowel, voice)
+    except Exception as e:   # a damaged file: Praat cannot read it
+        raise HTTPException(status_code=400, detail="Could not read the recording") from e
 
 
 def _placement_bank(language: str):

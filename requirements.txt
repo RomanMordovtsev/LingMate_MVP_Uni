@@ -6,3 +6,4 @@ google-genai==1.12.1
 httpx==0.28.1
 PyYAML==6.0.3
 psycopg[binary]==3.3.10
+praat-parselmouth==0.4.7

@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (31) — 6.2 slice 1: vowel analysis on the server (live)
+- Branch `agent/vowel-analysis` **from `agent/planning-move-variants-2` (PR #107)**. New dependency approved by Roman 2026-11-20 (Parselmouth); added to requirements.txt.
+- Norms looked up and read from the paper (Chládková, Escudero & Boersma 2011, Table I, p. 421); its SDs are between-speaker factors, so «close» uses a wide 3-SD band (single tokens and phone mics spread more; intelligibility goal, phonetics §4).
+- Found while testing: a synthetic 3-resonator vowel fooled Burg (/i/ F2 1750 instead of 2195) — the test signal now has F4–F5 and a glottal tilt like real speech, then all 10 vowel × voice cases land within 8 %.
+- `voice` = low / high voice range, not a gender question. Tests 831 → 846.
+
+---
+
 ## 2026-12-24 (30) — 4.3 slice 2: phone shop variants + «before the move» email project (live)
 - Branch `agent/planning-move-variants-2` **from `agent/planning-move-variants` (PR #106)**.
 - Centro de salud got no planning variant: being ill is not something one plans from abroad.
