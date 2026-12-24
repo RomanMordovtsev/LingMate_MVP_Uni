@@ -334,7 +334,7 @@ class LLMService:
             + ask_note(detect_ask(message, target_language), settings)
         user_prompt = json.dumps(
             {
-                "lesson": lesson,
+                "lesson": {k: v for k, v in lesson.items() if k not in ("said", "started_at")},
                 "history": history[-8:],
                 "message": message,
             },
@@ -571,9 +571,10 @@ class LLMService:
         text = message.strip().lower()
         scenario_id = lesson.get("scenario_id", "")
 
-        if scenario_id.startswith("unit:"):
+        if scenario_id.startswith("unit:") or lesson.get("target_language", "en") != "en":
             # Curriculum role-play without a model (C.3 slice 3): stay in the target language,
             # keep the learner talking, close on their closing phrase. No corrections offline.
+            # The same for the non-English scenarios (4.1: they replied in English offline).
             lang = lesson.get("target_language", "es")
             done = _contains_any(message, LESSON_USER_CLOSERS.get(lang, LESSON_USER_CLOSERS["en"]))
             replies = UNIT_FALLBACK_REPLIES.get(lang, UNIT_FALLBACK_REPLIES["en"])

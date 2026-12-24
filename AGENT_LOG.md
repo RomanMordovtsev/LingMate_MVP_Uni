@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (8) — 4.1 slice 1: task cycle for the free scenarios (live)
+- Branch `agent/task-cycle` **from `agent/near-synonyms` (PR #84)**. Handles docs/feedback/2026-11-05 §6 (follow-up milk chunks), which was parked in this roadmap item.
+- Decisions (reversible): templates in code next to the scenario-repeat variants (no change to SCENARIOS); outcome = should_finish for now (the model has no separate field yet); the learner's turns kept in the active lesson, stripped from the model prompt.
+- Bug found in the self-test: offline, Spanish scenarios answered «Let's continue…» in English → they now use the target-language fallback of the unit role-plays. Then «¿Quedamos un día?.» punctuation fixed.
+- Self-test (Pixel 7, small_talk_es, 3 messages): pre-task «Что могут спросить», finish on «adiós» → summary (3 own chunks, 3 to try, no corrections) + «Повторим через 3 дня»; no console errors. Tests 758 → 762.
+
+---
+
 ## 2026-12-24 (7) — 3.10 slice 1: near-synonym feature grids (live)
 - Branch `agent/near-synonyms` **from `agent/vocab-coverage` (PR #83)**.
 - Pairs from semantic-analysis §17's own list + tocar/jugar (RU «играть»); ser/estar left to its unit. Prosody tags skipped: §16 says candidates need a corpus check first.
