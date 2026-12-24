@@ -342,6 +342,8 @@
     .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px 10px; margin: 8px 0; }
     .vocab-item { display: flex; align-items: center; gap: 4px; }
     .vocab-item input { width: auto; }
+    .task-summary { margin-top: 6px; font-weight: 400; }
+    .follow-up { margin-top: 8px; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -1471,6 +1473,15 @@ async function startLesson() {
     </ul>
   `;
   if (data.form_tip) intro.insertBefore(formTipBox(data.form_tip), intro.children[4] || null);  // after goal + situation
+  if (data.follow_up && data.follow_up.length) {
+    // 4.1 pre-task: what the role will naturally ask about (docs/feedback/2026-11-05 §6)
+    const f = el('div', null, 'follow-up');
+    f.appendChild(el('b', 'Что могут спросить или что пригодится:'));
+    const ul = document.createElement('ul');
+    data.follow_up.forEach(x => { const li = document.createElement('li'); li.appendChild(el('b', x.phrase)); li.appendChild(document.createTextNode(' — ' + x.meaning)); ul.appendChild(li); });
+    f.appendChild(ul);
+    intro.appendChild(f);
+  }
   if (data.repeat) {
     const r = el('div', '🔁 Повтор сценария (ты уже проходил(а) его ' + data.repeat.count + ' ' + timesRu(data.repeat.count) + ')'
       + (data.repeat.detail_ru ? ': ' + data.repeat.detail_ru + '.' : '. Попробуй сказать всё увереннее и точнее.'), 'scenario-repeat');
@@ -1478,6 +1489,18 @@ async function startLesson() {
   }
   const cul = cultureBox(data.culture_ru, data.reflection_ru);
   if (cul) intro.appendChild(cul);
+}
+
+// 4.1 post-task: own use of the chunks, the corrections of this task, what to review.
+function renderTaskSummary(div, t) {
+  const box = el('div', null, 'task-summary');
+  box.appendChild(el('div', '✓ ' + t.goal));
+  const dot = x => /[.?!…]$/.test(x) ? x : x + '.';
+  if (t.used.length) box.appendChild(el('div', 'Ты сам(а) сказал(а): ' + dot(t.used.join('; '))));
+  if (t.not_yet.length) box.appendChild(el('div', 'В следующий раз попробуй: ' + dot(t.not_yet.slice(0, 3).join('; ')), 'muted'));
+  if (t.corrections.length) box.appendChild(el('div', 'Исправления: ' + dot(t.corrections.map(c => c.original + ' → ' + c.corrected).join('; '))));
+  else box.appendChild(el('div', 'Исправлений в этом разговоре не было.', 'muted'));
+  div.appendChild(box);
 }
 
 function timesRu(n) {
@@ -1560,6 +1583,7 @@ async function sendLesson() {
       completionDiv.style.background = '#d1fadf';
       completionDiv.style.fontWeight = '600';
       completionDiv.textContent = uiLabel('lesson_complete');
+      if (data.task_summary) renderTaskSummary(completionDiv, data.task_summary);
       if (data.repeat_next && data.repeat_next.due) {
         // Roadmap 3.4: the same scenario comes back days later with other details.
         completionDiv.appendChild(el('div', '🔁 Повторим этот сценарий ' + repeatDayRu(data.repeat_next.due) + ', с другими деталями.', 'muted'));

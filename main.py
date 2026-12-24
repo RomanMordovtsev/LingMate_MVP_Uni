@@ -29,6 +29,7 @@ from core import srs
 from core import mastery
 from core import feedback_policy
 from core import scenario_repeat
+from core import task_cycle
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -467,6 +468,9 @@ def lesson_start(req: LessonStartRequest):
     lesson["teacher_notes"] = lesson.get("teacher_notes", "") + pretask.focus_note(tip)
     # 3.4: a repeat of a finished scenario comes with new details (morphosyntax §5).
     repeat = scenario_repeat.apply(lesson, req.scenario_id, settings.get("scenario_reps") or {})
+    # 4.1: outcome + follow-up chunks (pre-task), the learner's turns for the post-task summary.
+    task_cycle.prepare(lesson, req.scenario_id)
+    lesson["started_at"] = datetime.now().isoformat(timespec="seconds")
     store.save_active_lesson(req.user_id, {"scenario_id": req.scenario_id, **lesson})
 
     intro = {
@@ -477,6 +481,7 @@ def lesson_start(req: LessonStartRequest):
         "key_phrases": lesson["key_phrases"],
         "form_tip": tip,
         "repeat": repeat,
+        "follow_up": lesson.get("follow_up", []),
         # 4.9: intercultural note + one reflection question (multilingual-education §2)
         "culture_ru": lesson.get("culture_ru", ""),
         "reflection_ru": lesson.get("reflection_ru", ""),
@@ -526,7 +531,11 @@ def lesson_message(req: LessonMessageRequest):
         store.save_active_lesson(req.user_id, lesson)
         if result.get("should_finish"):
             result["roleplay_summary"] = _finish_roleplay(req.user_id, lesson, finished=True)
-    elif result.get("should_finish") and lesson.get("scenario_id") in SCENARIOS:
+    elif lesson.get("scenario_id") in SCENARIOS:
+        lesson.setdefault("said", []).append(req.message)
+        store.save_active_lesson(req.user_id, lesson)
+    if not unit_rp and result.get("should_finish") and lesson.get("scenario_id") in SCENARIOS:
+        result["task_summary"] = task_cycle.summary(lesson, store.get_errors(req.user_id), finished=True)
         fresh = store.get_settings(req.user_id) or {}
         result["repeat_next"] = scenario_repeat.record(fresh.setdefault("scenario_reps", {}),
                                                        lesson["scenario_id"], datetime.now().date())
