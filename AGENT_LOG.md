@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (5) — 3.7 slice 1: calque traps + fixed pairs (live)
+- Branch `agent/calque-traps` **from `agent/chunk-cards` (PR #81)**.
+- RU→ES list is our extrapolation (semantic-analysis §9 says Roman checks it) → asked in the PR; not marked `[?]` because the cards are reversible content. Two items come from Roman's own errors (la línea, me esfuerzo practicar).
+- Judgement cards: check without diff (the diff «данет» showed up in the self-test → fixed), two buttons instead of typing, no ▶ for «да / нет».
+- Self-test (Pixel 7, unit «En el bar» met): warm-up «так говорят?» «Va la lluvia.» → «Да» → «Пока не так», «Нет — правильно: «Está lloviendo»…»; no console errors. Tests 747 → 752.
+
+---
+
 ## 2026-12-24 (4) — 3.6 slice 1: verbs through their main frames (live)
 - Branch `agent/chunk-cards` **from `agent/como-se-dice` (PR #80)**.
 - Content: verbs from semantic-analysis §3 (dar, quedar, llevar, echar) + poner, pasar (Roman's notes: ¿me pones…?, pasad, que solo lleváis…); PCIC A1–A2 functions / Aula Internacional 1–2 for which frames come first (prototypical first). B1 form removed from an example (no me había → no me he dado cuenta).

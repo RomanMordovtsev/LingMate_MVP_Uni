@@ -230,7 +230,7 @@ def queue(cards: Iterable[dict], states: Dict[str, dict], today: date) -> List[d
 
 def public(card: dict) -> dict:
     """What the client shows before the attempt: the front only (the answer comes with the check)."""
-    out = {k: card[k] for k in ("id", "kind", "unit", "level", "front_ru", "category_ru", "timeline_ru") if k in card}
+    out = {k: card[k] for k in ("id", "kind", "unit", "level", "front_ru", "category_ru", "timeline_ru", "tag_ru") if k in card}
     if card.get("prompt"):
         out["prompt"] = card["prompt"]
     return out
@@ -276,6 +276,10 @@ def check(card: dict, response: Optional[str], mode: str = "typed",
     if not response:
         return {**out, "result": "unknown", "grade": "again", **stage_feedback(card, learner_level)}
     got = _core(response)
+    if card.get("kind") == "judge":   # 3.7: да / нет — no diff, the explanation is the feedback
+        ok = any(got == _core(a) for a in accept)
+        return {**out, "result": "correct" if ok else "wrong", "grade": "good" if ok else "again",
+                "explain_ru": card["explain_ru"]}
     if any(got == _core(a) for a in accept):
         # 3.6: a verb-frame card always shows the verb's other frames (semantic-analysis §1, §3).
         extra = {"explain_ru": card["explain_ru"]} if card.get("kind") == "frame" else {}
