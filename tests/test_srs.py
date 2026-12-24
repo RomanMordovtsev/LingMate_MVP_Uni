@@ -7,6 +7,7 @@ from datetime import date, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from core import verb_frames
 from core import practice, srs
 from core.curriculum import curriculum, get_unit
 
@@ -151,13 +152,14 @@ def test_api_review_is_strict_and_counts_toward_the_goal(client):
     main.store.save_settings("u1", {"user_id": "u1", "target_language": "es", "daily_goal_minutes": 10,
                                     "input": {UNIT.id: {"at": "2026-11-01T10:00:00+00:00"}}})
     q = c.get("/api/srs/u1?language=es").json()
-    assert q["due"] == len(UNIT.chunks) and len(q["cards"]) == srs.WARMUP_SIZE
+    frames = len(verb_frames.cards("es", {UNIT.id: date(2026, 11, 1)}))   # 3.6: the unit's verb frames too
+    assert q["due"] == len(UNIT.chunks) + frames and len(q["cards"]) == srs.WARMUP_SIZE
     card = q["cards"][0]
     assert "answer" not in card
     answer = next(x.es for x in UNIT.chunks if srs.chunk_card_id(UNIT.id, x.es) == card["id"])
     r = c.post("/api/srs/u1/review", json={"card_id": card["id"], "response": answer}).json()
     assert (r["result"], r["grade"], r["state"]["interval"]) == ("correct", "good", 1)
-    assert r["due"] == len(UNIT.chunks) - 1 and r["reviewed_today"] == 1
+    assert r["due"] == len(UNIT.chunks) + frames - 1 and r["reviewed_today"] == 1
     card2 = q["cards"][1]
     r = c.post("/api/srs/u1/review", json={"card_id": card2["id"], "response": "", "mode": "spoken"}).json()
     assert r["grade"] == "again" and r["answer"] and r["reviewed_today"] == 2
@@ -165,7 +167,7 @@ def test_api_review_is_strict_and_counts_toward_the_goal(client):
     assert stored["srs"]["es"][card["id"]]["reps"] == 1 and stored["input"]      # other data kept
     assert c.post("/api/srs/u1/review", json={"card_id": "chunk:x:1"}).status_code == 404
     flow = c.get("/api/lesson-flow/u1?language=es").json()
-    assert flow["review"]["due"] == len(UNIT.chunks) - 1          # card2 is due again today
+    assert flow["review"]["due"] == len(UNIT.chunks) + frames - 1  # card2 is due again today
     # 2 reviews ≈ 1 min of the daily goal (Roman 2026-12-02: the warm-up is part of the session)
     assert flow["review"]["minutes_today"] == 1 and flow["minutes_today"] == 1
 

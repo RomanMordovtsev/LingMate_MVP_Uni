@@ -1,0 +1,135 @@
+# High-frequency polysemous verbs taught through their main frames (roadmap 3.6, slice 1).
+# semantic-analysis §1 (Ellis 2026): a vocabulary item has three meaning sources — an L1 meaning
+# (signification), its typical company (collocations / frames) and a short situation of use.
+# semantic-analysis §3 (Ellis et al. 2016; Sinclair 1991): frequent verbs have many phrase-bound
+# senses → teach the prototypical sense first and the verb through its main frames, not one gloss.
+# semantic-analysis §2: each card is a whole chunk with its grammar.
+# Verbs and frames: PCIC A1–A2 nociones / funciones + Aula Internacional 1–2; examples follow
+# Roman's own situations where there is one (docs/learner/roman-spanish.md, dates in `from`).
+# Each verb enters the warm-up once its unit was met; frames are spread one verb per day.
+language: es
+verbs:
+  - verb: quedar
+    unit: es-a2-en-el-bar
+    level: A2
+    frames:
+      - frame: "quedar con alguien"
+        ru: "договориться встретиться с кем-то"
+        example: "He quedado con unos amigos."
+        example_ru: "Я договорился встретиться с друзьями."
+        situation_ru: "Отвечаешь на «¿Qué haces esta tarde?»"
+        from: "11.12.2026"
+      - frame: "quedar bien / mal (a alguien)"
+        ru: "сидеть хорошо / плохо (об одежде)"
+        example: "Esta chaqueta te queda muy bien."
+        example_ru: "Эта куртка тебе очень идёт."
+        situation_ru: "Примерочная в магазине."
+      - frame: "(no) quedar algo"
+        ru: "оставаться, быть в наличии"
+        example: "No queda leche de avena."
+        example_ru: "Овсяного молока не осталось."
+        situation_ru: "Бариста говорит, чего нет."
+        from: "07.11.2026"
+  - verb: llevar
+    unit: es-a2-ayer-en-el-taller
+    level: A2
+    frames:
+      - frame: "llevar algo a un sitio"
+        ru: "отнести, отвезти (туда)"
+        example: "Ayer llevé la mochila a arreglar."
+        example_ru: "Вчера я отнёс рюкзак в ремонт."
+        situation_ru: "Рассказываешь дома про мастерскую."
+        from: "13.11.2026"
+      - frame: "llevar (ropa, cosas)"
+        ru: "быть одетым в; иметь при себе"
+        example: "Solo lleváis dos cosas."
+        example_ru: "У вас всего две вещи."
+        situation_ru: "Пропускаешь людей вперёд на кассе."
+        from: "27.11.2026"
+      - frame: "llevar + tiempo + gerundio"
+        ru: "заниматься чем-то уже (сколько-то времени)"
+        example: "Llevo tres meses viviendo en Vitoria."
+        example_ru: "Я уже три месяца живу в Витории."
+        situation_ru: "Новый знакомый спрашивает, давно ли ты здесь."
+  - verb: poner
+    unit: es-a2-en-casa
+    level: A2
+    frames:
+      - frame: "¿me pones…? (en el bar)"
+        ru: "подать, сделать (заказ в баре)"
+        example: "¿Me pones un café con leche?"
+        example_ru: "Сделаешь мне кофе с молоком?"
+        situation_ru: "Заказываешь у стойки."
+        from: "31.10.2026"
+      - frame: "poner / quitar (un aparato)"
+        ru: "включить / выключить"
+        example: "¿Pones la calefacción?"
+        example_ru: "Включишь отопление?"
+        situation_ru: "Дома холодно."
+        from: "06.11.2026"
+      - frame: "ponerse (ropa)"
+        ru: "надеть"
+        example: "Hace frío, ponte el abrigo."
+        example_ru: "Холодно, надень пальто."
+        situation_ru: "Выходишь на улицу зимой."
+        from: "12.11.2026"
+  - verb: dar
+    unit: es-a2-hoy-he-hecho
+    level: A2
+    frames:
+      - frame: "dar miedo / pena / igual (a alguien)"
+        ru: "пугать / быть жалко / быть всё равно (как gustar)"
+        example: "Me dan miedo los perros grandes."
+        example_ru: "Я боюсь больших собак."
+        situation_ru: "Рассказываешь, чего боишься."
+        from: "11.12.2026"
+      - frame: "darse cuenta (de algo)"
+        ru: "заметить, осознать"
+        example: "Perdón, no me he dado cuenta."
+        example_ru: "Простите, я не заметил."
+        situation_ru: "Пожилая женщина в автобусе пропускает тебя к окну."
+        from: "31.10.2026"
+      - frame: "dar la vuelta"
+        ru: "развернуться; обойти"
+        example: "Da la vuelta y está a la derecha."
+        example_ru: "Развернись, и это справа."
+        situation_ru: "Тебе объясняют дорогу."
+  - verb: echar
+    unit: es-a2-estaba-cuando
+    level: A2
+    frames:
+      - frame: "echar de menos (a alguien / algo)"
+        ru: "скучать по"
+        example: "Echo de menos a mi familia."
+        example_ru: "Я скучаю по семье."
+        situation_ru: "Говоришь о переезде."
+      - frame: "echar (algo) en / a"
+        ru: "положить, налить, бросить"
+        example: "¿Le echo azúcar al café?"
+        example_ru: "Положить сахар в кофе?"
+        situation_ru: "Готовишь кофе гостю."
+      - frame: "echar una mano"
+        ru: "помочь"
+        example: "¿Me echas una mano con la maleta?"
+        example_ru: "Поможешь мне с чемоданом?"
+        situation_ru: "Переезд, тяжёлый чемодан."
+  - verb: pasar
+    unit: es-a2-como-esta
+    level: A2
+    frames:
+      - frame: "¿qué (te) pasa?"
+        ru: "что (с тобой) случилось?"
+        example: "¿Qué te pasa? Estás muy serio."
+        example_ru: "Что с тобой? Ты очень серьёзный."
+        situation_ru: "Друг выглядит расстроенным."
+      - frame: "pasar (delante)"
+        ru: "пройти (вперёд)"
+        example: "Pasad, pasad, que solo lleváis dos cosas."
+        example_ru: "Проходите, у вас всего две вещи."
+        situation_ru: "Пропускаешь людей на кассе."
+        from: "27.11.2026"
+      - frame: "pasarlo bien / mal"
+        ru: "хорошо / плохо провести время"
+        example: "¡Lo pasamos genial en la fiesta!"
+        example_ru: "Мы отлично провели время на вечеринке!"
+        situation_ru: "Рассказываешь про выходные."

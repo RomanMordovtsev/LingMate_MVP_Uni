@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from core import verb_frames
 from core import srs
 from core.curriculum import get_unit
 from core.persona import scan
@@ -55,7 +56,8 @@ def client(monkeypatch):
 def test_api_pack_then_sync_grades_strictly_on_the_offline_day(client):
     c, main = client
     pack = c.get("/api/srs/u1/offline-pack?language=es").json()
-    assert pack["user_id"] == "u1" and len(pack["cards"]) == min(srs.OFFLINE_PACK_SIZE, len(UNIT.chunks))
+    assert pack["user_id"] == "u1" and len(pack["cards"]) == min(srs.OFFLINE_PACK_SIZE,
+                                                                len(UNIT.chunks) + len(verb_frames.cards("es", {UNIT.id: date(2026, 11, 1)})))
     a, b = pack["cards"][0], pack["cards"][1]
     assert a["answer"] == _answer(a["id"])
     yesterday = (TODAY - timedelta(days=1)).isoformat()

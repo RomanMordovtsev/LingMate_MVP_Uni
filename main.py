@@ -16,7 +16,7 @@ from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core import scenarios as scenario_templates
 from core.llm_service import LLMService
-from core import aspect_drills, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
+from core import aspect_drills, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -869,6 +869,7 @@ def _srs_cards(language: str, settings: dict, tz_offset: int, user_id: str | Non
     met = {u.id: min([d for d in (lesson_flow._local_day((settings.get(s) or {}).get(u.id, {}).get("at"), tz_offset)
                                   for s in srs.SOURCE_STEPS) if d], default=None) for u in curriculum(language)}
     cards += aspect_drills.cards(language, settings, met, settings.get("native_language"))
+    cards += verb_frames.cards(language, met)   # 3.6: polysemous verbs through their frames
     if user_id:
         cards += srs.error_cards(store.get_errors(user_id), language)
     return cards
