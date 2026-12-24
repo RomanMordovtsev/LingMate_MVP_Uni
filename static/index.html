@@ -357,6 +357,12 @@
     .sa-dialogue, .sa-ranking { margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: #f9fafb; }
     .sa-row { margin: 4px 0; }
     .sa-row button { width: auto; padding: 0 8px; margin-right: 4px; }
+    .mouth { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+    .mouth-svg { width: 160px; height: 112px; flex: none; }
+    .m-upper, .m-lower { fill: none; stroke: #475467; stroke-width: 3; stroke-linecap: round; }
+    .m-tongue { fill: none; stroke: #f04438; stroke-width: 5; stroke-linecap: round; }
+    .m-label { font-size: 11px; fill: #667085; }
+    .m-place { fill: rgba(18, 183, 106, 0.35); stroke: #12b76a; stroke-width: 2; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -1899,6 +1905,7 @@ function renderLessonToday(f, titles) {
   renderCanDo(box);
   if (f.basque) renderBasque(box);
   renderSpeechActs(box);
+  renderPronunciation(box);
 }
 
 // --- Tutor memory + week plan (roadmap C.5): Yuji recalls the last session and proposes the week.
@@ -2145,6 +2152,123 @@ function rankingTask(les, rk, num) {
     box.appendChild(el('div', r.effect_ru, 'rp-tip'));
   };
   box.appendChild(b);
+  return box;
+}
+
+// Roadmap 6.0: intro pronunciation lessons — where the sound is made (schematic SVG, drawn here),
+// minimal pairs with the browser's es-ES voice, then a listening quiz (phonetics §2: perception first).
+const PLACE_RU = { vowel: 'гласный: язык и губы, без смычки', alveolar: 'кончик языка у бугорков за верхними зубами',
+  lips: 'губы почти смыкаются (b) / язык почти касается (d, g)', teeth: 'кончик языка между зубами', teeth_stop: 'кончик языка у верхних зубов' };
+const PLACE_XY = { vowel: [92, 78], alveolar: [62, 52], lips: [22, 66], teeth: [38, 60], teeth_stop: [44, 56] };
+function mouthSvg(place) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 200 140'); svg.setAttribute('class', 'mouth-svg');
+  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', PLACE_RU[place] || '');
+  const path = (d, cls) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); svg.appendChild(p); };
+  path('M20 58 Q30 40 44 50 L48 46 Q58 40 70 44 Q100 34 135 44 Q160 52 170 70', 'm-upper');      // lip, teeth, ridge, palate, velum
+  path('M20 76 Q30 92 46 84 L50 88 Q80 112 130 104', 'm-lower');                                 // lower lip, teeth, jaw
+  path(place === 'teeth' ? 'M42 62 Q60 58 90 66 Q120 74 150 96' : place === 'vowel' ? 'M52 80 Q80 66 110 70 Q135 78 150 96'
+    : 'M50 74 Q62 58 90 66 Q120 74 150 96', 'm-tongue');
+  const label = (x, y, t) => { const e = document.createElementNS(ns, 'text'); e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('class', 'm-label'); e.textContent = t; svg.appendChild(e); };
+  label(2, 40, 'губы'); label(70, 30, 'нёбо'); label(120, 128, 'язык');
+  const [x, y] = PLACE_XY[place] || [0, 0];
+  const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 7); c.setAttribute('class', 'm-place');
+  svg.appendChild(c);
+  return svg;
+}
+
+function renderPronunciation(box) {
+  const d = document.createElement('details');
+  d.className = 'week-plan';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Произношение: звуки испанского';
+  d.appendChild(sum);
+  const body = el('div');
+  d.appendChild(body);
+  const user = () => encodeURIComponent(document.getElementById('userId').value);
+  d.addEventListener('toggle', async () => {
+    if (!d.open || body.dataset.loaded) return;
+    body.dataset.loaded = '1';
+    let r;
+    try { r = await api('/api/pronunciation/' + user() + '?language=' + placementLang()); } catch (e) { return; }
+    if (!r.sounds.length) { body.appendChild(el('div', 'Для этого языка пока нет.', 'muted')); return; }
+    r.sounds.forEach(sd => {
+      const b = el('button', sd.symbol + ' · ' + sd.title_ru + (sd.total ? ' (' + sd.right + '/' + sd.total + ')' : ''), 'ghost');
+      b.type = 'button'; b.style.width = 'auto'; b.style.margin = '3px';
+      b.onclick = async () => {
+        let snd;
+        try { snd = await api('/api/pronunciation/' + user() + '/' + sd.id + '?language=' + placementLang()); } catch (e) { return; }
+        openSound(body, snd);
+      };
+      body.appendChild(b);
+    });
+  });
+  box.appendChild(d);
+}
+
+function sayEs(text) { if ('speechSynthesis' in window) { speechSynthesis.cancel(); speakInput(text); } }
+
+function openSound(body, snd) {
+  body.querySelectorAll('.pron-lesson').forEach(x => x.remove());
+  const w = el('div', null, 'pron-lesson');
+  w.appendChild(el('b', snd.title_ru + ' [' + snd.symbol + ']'));
+  const fig = el('div', null, 'mouth');
+  fig.appendChild(mouthSvg(snd.place));
+  fig.appendChild(el('div', '● ' + (PLACE_RU[snd.place] || ''), 'muted'));
+  w.appendChild(fig);
+  w.appendChild(el('div', snd.what_ru));
+  w.appendChild(el('div', 'Как: ' + snd.how_ru));
+  w.appendChild(el('div', snd.l1_ru, 'muted'));
+  snd.pairs.forEach(pair => {
+    const row = el('div', null, 'sa-row');
+    pair.forEach(wd => {
+      const b = el('button', '▶ ' + wd.es, 'ghost'); b.type = 'button'; b.style.width = 'auto'; b.style.marginRight = '6px';
+      b.onclick = () => sayEs(wd.es);
+      row.appendChild(b);
+      row.appendChild(el('span', wd.ru + '  ', 'muted'));
+    });
+    w.appendChild(row);
+  });
+  w.appendChild(listeningQuiz(snd));
+  body.appendChild(w);
+}
+
+// Listening quiz: 6 rounds, the voice says one word of a pair, the learner picks which.
+function listeningQuiz(snd) {
+  const box = el('div', null, 'sa-ranking');
+  box.appendChild(el('b', 'Что ты услышал(а)?'));
+  const area = el('div');
+  box.appendChild(area);
+  const rounds = [];
+  for (let i = 0; i < 6; i++) { const p = snd.pairs[i % snd.pairs.length]; rounds.push({ pair: p, said: Math.random() < 0.5 ? 0 : 1 }); }
+  let i = 0, right = 0;
+  const next = () => {
+    area.innerHTML = '';
+    if (i >= rounds.length) {
+      area.appendChild(el('div', 'Верно ' + right + ' из ' + rounds.length + '.' + (right < rounds.length ? ' Слух привыкает постепенно — вернись к этому звуку через пару дней.' : ' Отлично различаешь!')));
+      api('/api/pronunciation/' + encodeURIComponent(document.getElementById('userId').value) + '/' + snd.id, 'POST',
+        { language: placementLang(), right, total: rounds.length }).catch(e => console.error(e));
+      return;
+    }
+    const r = rounds[i];
+    const play = el('button', '▶ Послушать (' + (i + 1) + '/' + rounds.length + ')', 'primary'); play.type = 'button'; play.style.width = 'auto';
+    play.onclick = () => sayEs(r.pair[r.said].es);
+    area.appendChild(play);
+    const opts = el('div', null, 'sa-row');
+    r.pair.forEach((wd, k) => {
+      const b = el('button', wd.es, 'ghost'); b.type = 'button'; b.style.width = 'auto'; b.style.marginRight = '6px';
+      b.onclick = () => {
+        const ok = k === r.said; if (ok) right += 1;
+        area.appendChild(el('div', ok ? '✓ ' + wd.es : '✗ было: ' + r.pair[r.said].es, ok ? 'practice-ok' : 'muted'));
+        opts.querySelectorAll('button').forEach(x => { x.disabled = true; });
+        i += 1; setTimeout(next, 900);
+      };
+      opts.appendChild(b);
+    });
+    area.appendChild(opts);
+  };
+  next();
   return box;
 }
 

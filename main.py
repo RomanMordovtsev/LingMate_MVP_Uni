@@ -36,6 +36,7 @@ from core import cando
 from core import caf
 from core import basque
 from core import speech_acts
+from core import pronunciation
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -632,6 +633,37 @@ def speech_act_check(user_id: str, lesson_id: str, body: dict):
     speech_acts.record(settings, lesson_id, result, datetime.now())
     store.save_settings(user_id, settings)
     return result
+
+
+@app.get("/api/pronunciation/{user_id}")
+def pronunciation_list(user_id: str, language: str | None = None):
+    """6.0: intro lessons per sound with the learner's last listening result."""
+    settings = store.get_settings(user_id) or {}
+    return {"sounds": pronunciation.overview(language or settings.get("target_language") or "es", settings)}
+
+
+@app.get("/api/pronunciation/{user_id}/{sound_id}")
+def pronunciation_get(user_id: str, sound_id: str, language: str | None = None):
+    settings = store.get_settings(user_id) or {}
+    snd = pronunciation.sounds_for(language or settings.get("target_language") or "es").get(sound_id)
+    if snd is None:
+        raise HTTPException(status_code=404, detail="Нет такого звука.")
+    return snd.model_dump()
+
+
+@app.post("/api/pronunciation/{user_id}/{sound_id}")
+def pronunciation_result(user_id: str, sound_id: str, body: dict):
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    language = body.get("language") or settings.get("target_language") or "es"
+    if sound_id not in pronunciation.sounds_for(language):
+        raise HTTPException(status_code=404, detail="Нет такого звука.")
+    try:
+        rec = pronunciation.record(settings, sound_id, int(body.get("right") or 0), int(body.get("total") or 0),
+                                   datetime.now())
+    except (ValueError, TypeError) as e:
+        raise HTTPException(status_code=400, detail="Неверный результат.") from e
+    store.save_settings(user_id, settings)
+    return rec
 
 
 @app.get("/api/basque/{user_id}")

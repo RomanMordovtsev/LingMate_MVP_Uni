@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (17) — 6.0 slice 1: intro pronunciation lessons (live)
+- Branch `agent/pron-intro` **from `agent/speech-acts` (PR #93)**. No new dependency (browser TTS only; recording / Praat stays 6.2).
+- Minimal pairs re-chosen so each pair contrasts the lesson's sound (first drafts had homophones te / té and non-contrasts); the θ / s lesson says «s» is a variety, not an error (4.12).
+- Self-test (Pixel 7): r / rr lesson with diagram + pairs, 6 quiz rounds → «Верно 3 из 6», result stored (headless has no voices, so audio is unchecked); labels added to the diagram after the first look. No console errors. Tests 787 → 790.
+
+---
+
 ## 2026-12-24 (16) — 4.10 slice 1: speech-act lessons (live)
 - Branch `agent/speech-acts` **from `agent/policy-prompt` (PR #92)**. Grounded in pragmatics §3–6; the RU→ES notes are hypotheses (§6).
 - Ranking options get opaque keys (an index would give the order away) and a fixed shuffled display order (same conditions each time).
