@@ -33,3 +33,22 @@ targets:
     grammar: precio_al_mes
     label: "¿cuánto cuesta(n)? / … al mes"
     patterns: ["al mes", "por mes", "cuanto cuesta", "cuanto cuestan"]
+# 4.3: the same task for other goals — before the move (a call from abroad) and on a trip (prepaid).
+variants:
+  planning_move:
+    label_ru: "Вариант: ты ещё не переехал(а) — звонишь оператору из своей страны"
+    learner_role_ru: "Ты переезжаешь в Испанию через две недели и хочешь, чтобы испанский номер работал с первого дня. Своя SIM-карта в Испании будет дорогой. Бюджет — до 15 евро в месяц, ты часто звонишь родителям. NIE и испанского счёта у тебя пока нет, только паспорт."
+    setting: "Una llamada desde el extranjero al servicio de atención al cliente de una compañía de móviles española."
+    goal_ru: "Объясни, что тебе нужно, узнай, можно ли получить номер до приезда и что для этого нужно, сколько стоят тарифы и звонки за границу, выбери вариант и спроси, как заплатить."
+    outcome: "The learner has explained what they need, found out whether and how they can get a number before arriving, what is needed and how much the tariffs and calls abroad cost, chosen an option within the budget and asked how to pay."
+    opening: "Atención al cliente, le atiende Jorge. ¿En qué puedo ayudarte?"
+    bot_knows:
+      - "Desde el extranjero solo se puede pedir una eSIM de prepago con el pasaporte y pagar con tarjeta en la web; llega por correo electrónico en una hora. El contrato, con NIE y cuenta española, se hace después en una tienda."
+  travel:
+    label_ru: "Вариант: ты в поездке — нужен интернет на неделю"
+    learner_role_ru: "Ты приехал(а) в Испанию на неделю. Своя SIM-карта здесь дорогая, нужен мобильный интернет для карт и звонков в отель. Бюджет — до 15 евро. У тебя только паспорт."
+    setting: "Una tienda de móviles cerca de la estación de {city}, un viernes por la tarde."
+    goal_ru: "Объясни, что у тебя не работает, узнай, что нужно для SIM-карты на короткий срок, сколько это стоит и что входит, выбери вариант и спроси, можно ли заплатить картой."
+    outcome: "The learner has explained what does not work, found out what is needed for a prepaid SIM and how much it costs and what is included, chosen an option within the budget and asked how to pay."
+    bot_knows:
+      - "Para turistas hay una tarjeta de prepago de quince euros con veinte gigas durante dos semanas y llamadas ilimitadas a números españoles; solo hace falta el pasaporte, sin contrato ni permanencia."

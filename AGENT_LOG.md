@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (30) — 4.3 slice 2: phone shop variants + «before the move» email project (live)
+- Branch `agent/planning-move-variants-2` **from `agent/planning-move-variants` (PR #106)**.
+- Centro de salud got no planning variant: being ill is not something one plans from abroad.
+- Projects filtered by goal in `/api/projects`, but a started project stays visible after a goal change (no lost work). Tests 827 → 831.
+
+---
+
 ## 2026-12-24 (29) — 4.3 slice 1: «planning to move» role-play variants (live)
 - Branch `agent/planning-move-variants` **from `agent/dialogue-chunks-2` (PR #105)**. 3.11 has only content work and the §20 coverage check left (the latter needs a frequency list → later), so on to 4.3.
 - Design (reversible, additive): a variant only reframes the task; language work (chunks, targets, form tip) is the unit's, so the curriculum does not fork per goal. Goals validated against `core.profile.Goal`.
