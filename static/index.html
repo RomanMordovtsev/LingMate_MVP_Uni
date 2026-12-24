@@ -350,6 +350,9 @@
     .mission { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #f0f9ff; }
     .mission-offer { margin-top: 6px; font-weight: 400; }
     .cando-row { margin: 6px 0; }
+    .caf { margin-top: 10px; }
+    .caf-table { border-collapse: collapse; width: 100%; font-size: 0.85em; margin: 4px 0; }
+    .caf-table th, .caf-table td { border-bottom: 1px solid #e4e7ec; padding: 3px 4px; text-align: left; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -1963,6 +1966,8 @@ function renderWeekly(box) {
     try { w = await api('/api/weekly/' + user + '?language=' + placementLang() + '&tz_offset=' + new Date().getTimezoneOffset()); }
     catch (e) { body.appendChild(el('div', 'Не получилось загрузить итоги. Попробуй позже.', 'muted')); return; }
     fillWeekly(body, w);
+    try { renderCaf(body, await api('/api/caf/' + user + '?tz_offset=' + new Date().getTimezoneOffset())); }
+    catch (e) { console.error(e); }
   });
   box.appendChild(d);
 }
@@ -2060,6 +2065,32 @@ function fillVocabCheck(body, v) {
     fillVocabCheck(body, { available: true, last: r.result, previous: r.previous, due: r.due, next_on: r.next_on });
   };
   body.appendChild(b);
+}
+
+// Roadmap 5.9: written CAF trends from the learner's own turns — trends, not grades (research-methods §7, §9).
+function renderCaf(body, c) {
+  const rows = (c && c.weeks || []).filter(r => r.messages);
+  if (!rows.length) return;
+  const box = el('div', null, 'caf');
+  box.appendChild(el('b', 'Как меняется твоё письмо (тренд, не оценка)'));
+  const tbl = document.createElement('table');
+  tbl.className = 'caf-table';
+  const head = ['Неделя', 'Слов в реплике', 'Связок на 100 слов', 'Разнообразие слов', 'Ошибок на 100 слов'];
+  const tr = document.createElement('tr');
+  head.forEach(h => { const th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
+  tbl.appendChild(tr);
+  const fmt = v => v === null || v === undefined ? '—' : String(v).replace('.', ',');
+  rows.forEach(r => {
+    const row = document.createElement('tr');
+    [r.week_start.split('-').reverse().slice(0, 2).join('.'), fmt(r.mlu), fmt(r.subordination_per_100), fmt(r.mattr), fmt(r.errors_per_100)]
+      .forEach(v => { const td = document.createElement('td'); td.textContent = v; row.appendChild(td); });
+    tbl.appendChild(row);
+  });
+  box.appendChild(tbl);
+  const feats = rows.flatMap(r => r.features);
+  if (feats.length) box.appendChild(el('div', 'С этой недели в приложении: ' + feats.map(f => f.label_ru).join('; ') + '. Сравнивай «до» и «после» через 2–4 недели.', 'muted'));
+  box.appendChild(el('div', 'Связки — que, porque, cuando, aunque…; разнообразие — доля разных слов в окне из ' + c.window + ' слов. «—»: мало данных или без проверки моделью.', 'muted'));
+  body.appendChild(box);
 }
 
 function fillWeekly(body, w) {

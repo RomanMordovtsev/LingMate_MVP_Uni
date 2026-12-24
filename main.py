@@ -33,6 +33,7 @@ from core import task_cycle
 from core import info_gap
 from core import missions
 from core import cando
+from core import caf
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -154,6 +155,18 @@ def apply_feedback_policy(user_id: str, result: dict, settings: dict, message: s
         corr["cf_type_model"] = corr.get("cf_type")
         corr["cf_type"] = _POLICY_CF[policy["mode"]]
         corr["policy"] = policy
+
+
+def track_caf(user_id: str, result: dict, message: str) -> None:
+    """5.9: words a real model checked (base for errors per 100 words) + first day of new features."""
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    today = datetime.now().date()
+    new = caf.log_features(settings, today)
+    if result.get("source") != "fallback":
+        caf.add_checked(settings, message, today)
+    elif not new:
+        return
+    store.save_settings(user_id, settings)
 
 
 def log_error(user_id: str, result: dict, *, mode: str, message: str,
@@ -449,6 +462,7 @@ def chat(req: ChatRequest):
     store.save_progress_note(req.user_id, progress_note)
     apply_feedback_policy(req.user_id, result, settings, req.message)
     log_error(req.user_id, result, mode="free_talk", message=req.message, settings=settings)
+    track_caf(req.user_id, result, req.message)
     _record_free_use(req.user_id, req.message, result, mode="free_talk")
     result["mastered_new"] = _update_mastery(req.user_id)
 
@@ -527,6 +541,7 @@ def lesson_message(req: LessonMessageRequest):
     apply_feedback_policy(req.user_id, result, settings, req.message)
     log_error(req.user_id, result, mode="lesson", message=req.message, settings=settings,
               scenario_id=lesson.get("scenario_id"))
+    track_caf(req.user_id, result, req.message)
 
     unit_rp = roleplay.is_unit_lesson(lesson)
     _record_free_use(req.user_id, req.message, result, mode="roleplay" if unit_rp else "lesson",
@@ -553,6 +568,18 @@ def lesson_message(req: LessonMessageRequest):
     result["mastered_new"] = _update_mastery(req.user_id)
 
     return result
+
+
+@app.get("/api/caf/{user_id}")
+def caf_get(user_id: str, weeks: int = 4, tz_offset: int = 0):
+    """5.9: weekly written CAF indices from the learner's own turns (trends, not grades)."""
+    settings = store.get_settings(user_id) or {}
+    _, today = _local_today(tz_offset)
+    weeks = min(max(weeks, 1), 12)
+    history = store.get_history(user_id, limit=2000)
+    return caf.weekly(history, store.get_errors(user_id), settings.get("checked_words") or {}, today,
+                      weeks=weeks, language=(settings.get("target_language") or "es").split("-")[0],
+                      feature_log=settings.get("feature_log") or {})
 
 
 @app.get("/api/can-do/{user_id}")
