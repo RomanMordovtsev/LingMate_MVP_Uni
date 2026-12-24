@@ -24,11 +24,11 @@ lines:
     ru: "Конечно. Даже зимой я езжу на велосипеде."
     notice: [{text: "Incluso en invierno", grammar: incluso_si}]
   - who: Ane
-    es: "Dice la previsión que mañana va a nevar."
-    ru: "По прогнозу завтра пойдёт снег."
+    es: "Dice la previsión que mañana va a nevar. Ya hace cero grados fuera."
+    ru: "По прогнозу завтра пойдёт снег. На улице уже ноль градусов."
   - who: Tú
-    es: "Aunque nieve, voy. Si nieva mucho, cojo el autobús."
-    ru: "Даже если пойдёт снег, поеду. Если снега будет много, сяду на автобус."
+    es: "Aunque nieve, voy, pase lo que pase. Si nieva mucho, cojo el autobús."
+    ru: "Даже если пойдёт снег, поеду, что бы ни случилось. Если снега будет много, сяду на автобус."
     notice: [{text: "Aunque nieve", grammar: aunque_subjuntivo}, {text: "Si nieva", grammar: incluso_si}]
   - who: Ane
     es: "¡Qué valiente! Yo, aunque vivo cerca, siempre voy en autobús."

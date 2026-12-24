@@ -15,8 +15,9 @@ lines:
     ru: "Я пришёл вечером, около шести. Сломалась молния."
     notice: [{text: "Vine", grammar: indefinido_ayer}, {text: "rompió", grammar: indefinido_ayer}]
   - who: Tú
-    es: "¿Ya está lista?"
-    ru: "Уже готов?"
+    es: "Vengo a recoger la mochila que dejé ayer. ¿Ya está lista?"
+    ru: "Я пришёл забрать рюкзак, который оставил вчера. Он уже готов?"
+    notice: [{text: "dejé ayer", grammar: dejar_traer_llevar}]
   - who: Zapatero
     es: "Sí, ayer por la noche le cambié la cremallera."
     ru: "Да, вчера вечером я поменял в нём молнию."

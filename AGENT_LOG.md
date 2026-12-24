@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (33) — 3.11 slice 8: the remaining dialogues use their chunks (live)
+- Branch `agent/dialogue-chunks-3` from `agent/dev` (all of #99–#109 merged). Roman (live): «можешь сделать» — option 1 of the three proposed (content, no new feature).
+- Six dialogues edited within the 12-line limit, every notice / question still valid; new notices where a new form of the unit's grammar appears («He salido», «dejé ayer», «más grande que»). The bar's milk question now comes from the learner («¿Tenéis leche de avena?»), the friend orders cola with ice and lemon in one line — the meaning question's answer stays true.
+- 88 / 96 chunks now in their dialogue; the 8 left need a scene of their own. Tests 846 → 847.
+
+---
+
 ## 2026-12-24 (32) — 6.2 slice 2: record a vowel in the browser (live)
 - Branch `agent/vowel-recorder` **from `agent/vowel-analysis` (PR #108)**. Production after perception (phonetics §2): the recorder sits under the listening quiz.
 - WAV made in the browser (decodeAudioData + 16-bit PCM), so no ffmpeg on the server; the recording is sent once and not stored.

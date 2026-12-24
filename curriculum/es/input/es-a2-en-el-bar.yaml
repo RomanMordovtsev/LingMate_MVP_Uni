@@ -14,17 +14,14 @@ lines:
     es: "Claro. ¿Entera o semidesnatada?"
     ru: "Конечно. Цельное или полуобезжиренное?"
   - who: Tú
-    es: "Semidesnatada."
-    ru: "Полуобезжиренное."
-  - who: Amigo
-    es: "Y para mí, una Coca-Cola."
-    ru: "А мне колу."
+    es: "¿Tenéis leche de avena?"
+    ru: "У вас есть овсяное молоко?"
   - who: Camarera
-    es: "¿Con hielo y limón?"
-    ru: "Со льдом и лимоном?"
+    es: "Sí, de avena y de soja. ¿Y para ti?"
+    ru: "Да, овсяное и соевое. А тебе?"
   - who: Amigo
-    es: "Sí, con hielo y limón, por favor."
-    ru: "Да, со льдом и лимоном, пожалуйста."
+    es: "Para mí, una Coca-Cola con hielo y limón, por favor."
+    ru: "Мне колу со льдом и лимоном, пожалуйста."
   - who: Camarera
     es: "¿Para tomar aquí o para llevar?"
     ru: "На месте или с собой?"
@@ -49,7 +46,7 @@ questions:
     question_ru: "Что заказал друг?"
     options: ["Колу со льдом и лимоном", "Кофе с овсяным молоком", "Колу без льда"]
     answer: "Колу со льдом и лимоном"
-    explain_ru: "«Para mí, una Coca-Cola» — «con hielo y limón»."
+    explain_ru: "«Para mí, una Coca-Cola con hielo y limón»."
   - id: bar-in-pones
     focus: form
     grammar: poner_pedir
