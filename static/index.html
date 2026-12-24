@@ -344,6 +344,9 @@
     .vocab-item input { width: auto; }
     .task-summary { margin-top: 6px; font-weight: 400; }
     .follow-up { margin-top: 8px; }
+    .gap-task { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #fef6ee; }
+    .gap-check { margin-top: 8px; font-weight: 400; }
+    .gap-row { display: block; margin: 6px 0; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -1473,6 +1476,10 @@ async function startLesson() {
     </ul>
   `;
   if (data.form_tip) intro.insertBefore(formTipBox(data.form_tip), intro.children[4] || null);  // after goal + situation
+  if (data.find_out && data.find_out.length) {
+    // 4.4 information gap: what to find out (the values only the role knows)
+    intro.insertBefore(el('div', '🔎 Узнай у собеседника: ' + data.find_out.map(x => x.find_ru).join('; ') + '. В конце спрошу, что ты узнал(а).', 'gap-task'), intro.children[2] || null);
+  }
   if (data.follow_up && data.follow_up.length) {
     // 4.1 pre-task: what the role will naturally ask about (docs/feedback/2026-11-05 §6)
     const f = el('div', null, 'follow-up');
@@ -1500,6 +1507,39 @@ function renderTaskSummary(div, t) {
   if (t.not_yet.length) box.appendChild(el('div', 'В следующий раз попробуй: ' + dot(t.not_yet.slice(0, 3).join('; ')), 'muted'));
   if (t.corrections.length) box.appendChild(el('div', 'Исправления: ' + dot(t.corrections.map(c => c.original + ' → ' + c.corrected).join('; '))));
   else box.appendChild(el('div', 'Исправлений в этом разговоре не было.', 'muted'));
+  div.appendChild(box);
+}
+
+// 4.4: after the task — did the information get across? (checked on the server, no LLM)
+function renderGapQuestions(div, qs) {
+  const box = el('div', null, 'gap-check');
+  box.appendChild(el('b', '🔎 Что ты узнал(а)?'));
+  const inputs = {};
+  qs.forEach(q => {
+    const row = el('label', null, 'gap-row');
+    row.appendChild(el('div', q.question_ru));
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.autocomplete = 'off';
+    inputs[q.id] = inp;
+    row.appendChild(inp);
+    box.appendChild(row);
+  });
+  const b = el('button', 'Проверить', 'primary');
+  b.type = 'button'; b.style.width = 'auto';
+  b.onclick = async () => {
+    const answers = {};
+    Object.keys(inputs).forEach(k => { answers[k] = inputs[k].value; });
+    let r;
+    try { r = await api('/api/lesson/gap-check', 'POST', { user_id: document.getElementById('userId').value, answers }); }
+    catch (e) { console.error(e); return; }
+    b.remove();
+    r.items.forEach(i => {
+      inputs[i.id].disabled = true;
+      inputs[i.id].after(el('div', i.correct ? '✓ верно' : '✗ было: ' + i.answer, i.correct ? 'practice-ok' : 'muted'));
+    });
+    box.appendChild(el('div', r.found === r.total ? 'Всё узнал(а) — задача выполнена!' : 'Узнано ' + r.found + ' из ' + r.total + '. В следующий раз переспроси: ¿Perdona, me lo repites? / ¿Cómo dices?', 'muted'));
+  };
+  box.appendChild(b);
   div.appendChild(box);
 }
 
@@ -1584,6 +1624,7 @@ async function sendLesson() {
       completionDiv.style.fontWeight = '600';
       completionDiv.textContent = uiLabel('lesson_complete');
       if (data.task_summary) renderTaskSummary(completionDiv, data.task_summary);
+      if (data.gap_questions && data.gap_questions.length) renderGapQuestions(completionDiv, data.gap_questions);
       if (data.repeat_next && data.repeat_next.due) {
         // Roadmap 3.4: the same scenario comes back days later with other details.
         completionDiv.appendChild(el('div', '🔁 Повторим этот сценарий ' + repeatDayRu(data.repeat_next.due) + ', с другими деталями.', 'muted'));

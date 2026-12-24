@@ -30,6 +30,7 @@ from core import mastery
 from core import feedback_policy
 from core import scenario_repeat
 from core import task_cycle
+from core import info_gap
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -471,6 +472,9 @@ def lesson_start(req: LessonStartRequest):
     # 4.1: outcome + follow-up chunks (pre-task), the learner's turns for the post-task summary.
     task_cycle.prepare(lesson, req.scenario_id)
     lesson["started_at"] = datetime.now().isoformat(timespec="seconds")
+    # 4.4: facts only the role knows; a repeat (3.4) gets other values.
+    run = ((settings.get("scenario_reps") or {}).get(req.scenario_id) or {}).get("count", 0)
+    find_out = info_gap.prepare(lesson, req.scenario_id, run)
     store.save_active_lesson(req.user_id, {"scenario_id": req.scenario_id, **lesson})
 
     intro = {
@@ -482,6 +486,7 @@ def lesson_start(req: LessonStartRequest):
         "form_tip": tip,
         "repeat": repeat,
         "follow_up": lesson.get("follow_up", []),
+        "find_out": find_out,
         # 4.9: intercultural note + one reflection question (multilingual-education §2)
         "culture_ru": lesson.get("culture_ru", ""),
         "reflection_ru": lesson.get("reflection_ru", ""),
@@ -536,6 +541,8 @@ def lesson_message(req: LessonMessageRequest):
         store.save_active_lesson(req.user_id, lesson)
     if not unit_rp and result.get("should_finish") and lesson.get("scenario_id") in SCENARIOS:
         result["task_summary"] = task_cycle.summary(lesson, store.get_errors(req.user_id), finished=True)
+        # offline the role cannot give the facts, so there is nothing fair to ask
+        result["gap_questions"] = info_gap.questions(lesson) if result.get("source") != "fallback" else []
         fresh = store.get_settings(req.user_id) or {}
         result["repeat_next"] = scenario_repeat.record(fresh.setdefault("scenario_reps", {}),
                                                        lesson["scenario_id"], datetime.now().date())
@@ -543,6 +550,16 @@ def lesson_message(req: LessonMessageRequest):
     result["mastered_new"] = _update_mastery(req.user_id)
 
     return result
+
+
+@app.post("/api/lesson/gap-check")
+def lesson_gap_check(body: dict):
+    """4.4: the learner's answers about the facts they had to find out in the scenario."""
+    lesson = store.get_active_lesson(str(body.get("user_id") or ""))
+    answers = body.get("answers")
+    if not lesson or not lesson.get("gap") or not isinstance(answers, dict):
+        raise HTTPException(status_code=400, detail="Нет сценария с вопросами.")
+    return info_gap.check(lesson, answers)
 
 
 def _contents(language: str, units) -> dict:
