@@ -30,8 +30,20 @@ services:
         value: "100"
       - key: LINGMATE_LLM_UNLIMITED_USERS
         value: roman-demo
-      - key: LLM_PROVIDER          # Ollama is not reachable from Render; rule-based fallback stays
-        value: gemini
+      - key: LLM_PROVIDER          # Roman 2026-12-24: Gemini first, then free Groq, then Cohere trial; rule-based last
+        value: gemini,compat:groq,compat:cohere
+      - key: OPENAI_COMPAT_GROQ_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: OPENAI_COMPAT_GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: OPENAI_COMPAT_GROQ_API_KEY
+        sync: false
+      - key: OPENAI_COMPAT_COHERE_BASE_URL
+        value: https://api.cohere.ai/compatibility/v1
+      - key: OPENAI_COMPAT_COHERE_MODEL
+        value: command-a-03-2025
+      - key: OPENAI_COMPAT_COHERE_API_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
