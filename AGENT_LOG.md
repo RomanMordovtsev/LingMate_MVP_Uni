@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (12) — 5.9 slice 1: written CAF trends + feature log (live)
+- Branch `agent/caf-trends` **from `agent/can-do-tracker` (PR #88)**.
+- Decisions (reversible): errors per 100 words only over model-checked words (offline turns have no corrections, they would fake accuracy); MATTR instead of raw TTR (length-independent); the feature log starts with the features of this run (older ones have no honest first day).
+- Self-test (Pixel 7, 3 messages from es_roman.jsonl, offline): table row 21.12 «7,7 · 8,7 · 1 · —», the feature line; no console errors. Tests 772 → 775.
+
+---
+
 ## 2026-12-24 (11) — 5.1 slice 1: can-do tracker (live)
 - Branch `agent/can-do-tracker` **from `agent/real-life-missions` (PR #87)**. Derived from stored data only (nothing new stored).
 - Self-test (Pixel 7, bar unit role-play done + mission done): «A2: 2 из 32 · B1: 0 из 6», both bar can-dos «сделал(а) в жизни, 22.12.2026», next two shown; no console errors. Tests 769 → 772.
