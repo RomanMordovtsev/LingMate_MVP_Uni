@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (9) — 4.4 slice 1: information gap in the free scenarios (live)
+- Branch `agent/info-gap` **from `agent/task-cycle` (PR #85)**. Grounded in morphosyntax §3.
+- Decisions (reversible): the check is by short typed answers, not by the model (cheap, testable, a non-linguistic outcome); facts change with the run number; no questions when the finishing turn was offline (the fallback cannot give facts — found after the self-test showed questions on an offline run).
+- Self-test (Pixel 7, airport, 3 messages, before the offline rule): pre-task line, 2 questions, «b12» ✓, «14:00» ✗ «было: 13:40», no console errors. Tests 762 → 766.
+
+---
+
 ## 2026-12-24 (8) — 4.1 slice 1: task cycle for the free scenarios (live)
 - Branch `agent/task-cycle` **from `agent/near-synonyms` (PR #84)**. Handles docs/feedback/2026-11-05 §6 (follow-up milk chunks), which was parked in this roadmap item.
 - Decisions (reversible): templates in code next to the scenario-repeat variants (no change to SCENARIOS); outcome = should_finish for now (the model has no separate field yet); the learner's turns kept in the active lesson, stripped from the model prompt.
