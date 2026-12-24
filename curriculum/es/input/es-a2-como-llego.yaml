@@ -6,13 +6,13 @@ lines:
     es: "Perdona, ¿cómo llego a la estación de tren?"
     ru: "Извини, как пройти к вокзалу?"
   - who: Chica
-    es: "Mira, sigue todo recto por esta calle hasta el semáforo."
-    ru: "Смотри, иди прямо по этой улице до светофора."
-    notice: [{text: "sigue", grammar: imperativo_indicaciones}, {text: "todo recto", grammar: recto_derecha}]
+    es: "Mira, sigue todo recto por esta calle. Gira a la derecha en el semáforo."
+    ru: "Смотри, иди прямо по этой улице. На светофоре поверни направо."
+    notice: [{text: "sigue", grammar: imperativo_indicaciones}, {text: "todo recto", grammar: recto_derecha}, {text: "Gira", grammar: imperativo_indicaciones}, {text: "a la derecha", grammar: recto_derecha}]
   - who: Chica
-    es: "Allí gira a la derecha y cruza la plaza. La estación está justo enfrente."
-    ru: "Там поверни направо и перейди площадь. Вокзал прямо напротив."
-    notice: [{text: "gira", grammar: imperativo_indicaciones}, {text: "a la derecha", grammar: recto_derecha}, {text: "justo enfrente", grammar: recto_derecha}]
+    es: "Luego cruza la plaza: la estación está justo enfrente del ayuntamiento."
+    ru: "Потом перейди площадь: вокзал прямо напротив мэрии."
+    notice: [{text: "cruza", grammar: imperativo_indicaciones}, {text: "justo enfrente", grammar: recto_derecha}]
   - who: Tú
     es: "¿Está lejos?"
     ru: "Это далеко?"
