@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (21) — 4.6 slice 1: content mode (live)
+- Branch `agent/content-mode` **from `agent/mini-projects` (PR #97)**.
+- Texts written for A2 (present / perfecto, high-frequency words); facts kept checkable and general (BBK Live in Bilbao, Madrid–Barcelona under 3 h by high-speed train).
+- Self-test (Pixel 7, interests música + viajes): ★ music and train first, text + glossary, «Обсудить с Юдзи» → questions in the chat, a message sent with the text id (stored as read); offline reply as expected; no console errors. Tests 796 → 798.
+
+---
+
 ## 2026-12-24 (20) — 4.5 slice 1: mini-project «письмо хозяину» (live)
 - Branch `agent/mini-projects` **from `agent/dictogloss` (PR #96)**. From Roman's notes (calefacción 06.11). Grounded in syllabus-design §7.
 - Decisions (reversible): the task check is phrase-based (does the email do its job?), grammar stays with the chat; one step a day by the learner's local day.

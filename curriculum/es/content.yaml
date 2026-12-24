@@ -1,0 +1,38 @@
+# Content mode (roadmap 4.6, slice 1): short graded texts on topics people care about, then a
+# conversation about them. syllabus-design §7 (CLIL / CBI: learn content through the language;
+# a mode for learners without a relocation goal). A2: high-frequency words, present / pretérito
+# perfecto, ≤ 80 words; 3 glossed words per text (semantic-analysis §20: graded input with few new words).
+# `tags` match the profile's interests (any language: ES / RU / EN keywords, case-insensitive).
+language: es
+level: A2
+texts:
+  - id: musica-festivales
+    title: "Los festivales de música en verano"
+    tags: [música, music, музыка, festival, conciertos]
+    text: "En España hay muchos festivales de música en verano. La gente viaja a otras ciudades, duerme en tiendas de campaña y escucha a sus grupos favoritos durante tres o cuatro días. En el País Vasco es famoso el BBK Live de Bilbao. Las entradas no son baratas, pero muchos jóvenes ahorran todo el año para ir. Para algunos, el festival es la mejor parte de las vacaciones."
+    glossary: [{es: "la tienda de campaña", ru: "палатка"}, {es: "ahorrar", ru: "копить"}, {es: "la entrada", ru: "билет"}]
+    questions: ["¿Has ido alguna vez a un festival? ¿Cómo fue?", "¿Prefieres un concierto pequeño o un festival grande? ¿Por qué?"]
+  - id: viajes-tren
+    title: "Viajar en tren por España"
+    tags: [viajes, travel, путешествия, tren, поезд]
+    text: "Muchas personas en España prefieren el tren para viajar entre ciudades. El tren de alta velocidad es rápido y cómodo: de Madrid a Barcelona tarda menos de tres horas. Desde Vitoria-Gasteiz hay trenes a Madrid y a otras ciudades del norte. Los billetes son más baratos si los compras con tiempo. Mucha gente trabaja o lee durante el viaje."
+    glossary: [{es: "la alta velocidad", ru: "скоростной (поезд)"}, {es: "tardar", ru: "занимать (время)"}, {es: "con tiempo", ru: "заранее"}]
+    questions: ["¿Qué prefieres: el tren, el avión o el coche? ¿Por qué?", "¿Cuál ha sido tu mejor viaje este año?"]
+  - id: cocina-pintxos
+    title: "Los pintxos"
+    tags: [cocina, comida, food, cooking, еда, кухня, gastronomía]
+    text: "En el norte de España, sobre todo en el País Vasco, la gente sale a tomar pintxos. Un pintxo es una pequeña comida, muchas veces sobre un trozo de pan. Normalmente vas de bar en bar con tus amigos, tomas un pintxo y una bebida en cada sitio y hablas mucho. En muchos bares coges los pintxos de la barra y al final dices al camarero cuántos has tomado."
+    glossary: [{es: "el trozo", ru: "кусочек"}, {es: "la barra", ru: "стойка (в баре)"}, {es: "de bar en bar", ru: "из бара в бар"}]
+    questions: ["¿Hay algo parecido a los pintxos en tu país?", "¿Cuál es tu comida favorita para compartir con amigos?"]
+  - id: deporte-pelota
+    title: "La pelota vasca"
+    tags: [deporte, sport, спорт, fútbol, football]
+    text: "La pelota vasca es un deporte tradicional del País Vasco. Los jugadores golpean una pelota contra una pared, con la mano o con una cesta especial. Es un deporte muy rápido. En muchos pueblos hay un frontón, el lugar donde se juega. Hoy el fútbol es más popular, pero mucha gente todavía va a ver partidos de pelota los fines de semana."
+    glossary: [{es: "golpear", ru: "бить, ударять"}, {es: "la pared", ru: "стена"}, {es: "el frontón", ru: "площадка для игры в пелоту"}]
+    questions: ["¿Qué deporte tradicional hay en tu país?", "¿Practicas algún deporte? ¿Cuándo empezaste?"]
+  - id: cine-series
+    title: "Ver series en otro idioma"
+    tags: [cine, series, películas, movies, кино, сериалы]
+    text: "Mucha gente aprende idiomas con series. Al principio es difícil entender todo, pero los subtítulos ayudan mucho. Algunos profesores recomiendan ver primero un capítulo con subtítulos en tu idioma y después otra vez con subtítulos en español. Las series españolas como «La casa de papel» son famosas en todo el mundo. Lo importante es elegir algo que te guste de verdad."
+    glossary: [{es: "el capítulo", ru: "серия"}, {es: "los subtítulos", ru: "субтитры"}, {es: "de verdad", ru: "по-настоящему"}]
+    questions: ["¿Qué serie o película has visto últimamente?", "¿Ves series en español? ¿Con subtítulos?"]

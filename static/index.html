@@ -364,6 +364,7 @@
     .m-label { font-size: 11px; fill: #667085; }
     .m-place { fill: rgba(18, 183, 106, 0.35); stroke: #12b76a; stroke-width: 2; }
     .project-product { white-space: pre-wrap; font-family: inherit; background: #fff; padding: 6px 8px; border-radius: 6px; }
+    .content-text { margin: 6px 0; line-height: 1.5; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -829,12 +830,14 @@
       <p class="muted">Начни живой диалог и развивай уверенность речи на изучаемом языке.</p>
 
       <div class="topic-buttons">
+        <button class="ghost" onclick="openContentPicker()">📖 Почитать и обсудить</button>
         <button class="ghost" onclick="fillFreeTalkTopic('travel')">Путешествия</button>
         <button class="ghost" onclick="fillFreeTalkTopic('music')">Музыка</button>
         <button class="ghost" onclick="fillFreeTalkTopic('self_intro')">Знакомство</button>
         <button class="ghost" onclick="fillFreeTalkTopic('daily_life')">Повседневная жизнь</button>
       </div>
 
+      <div id="contentPanel" style="display:none;"></div>
       <div class="chatbox" id="freeTalkBox"></div>
       <textarea id="freeTalkInput" placeholder="Напиши или продиктуй сообщение на изучаемом языке"></textarea>
 
@@ -1389,6 +1392,7 @@ function uiLabel(key) {
 }
 
 function fillFreeTalkTopic(topicId) {
+  CONTENT_ID = null;   // another topic ends the content-mode conversation
   // Backwards-compat: if a full sentence is passed (older buttons), use it as-is.
   if (topicId && topicId.length > 20) {
     document.getElementById('freeTalkInput').value = topicId;
@@ -1399,6 +1403,46 @@ function fillFreeTalkTopic(topicId) {
               || (TOPIC_PHRASES.en && TOPIC_PHRASES.en[topicId])
               || '';
   document.getElementById('freeTalkInput').value = phrase;
+}
+
+// Roadmap 4.6: content mode — read a short graded text on your interests, then talk about it with Yuji.
+let CONTENT_ID = null;
+async function openContentPicker() {
+  const panel = document.getElementById('contentPanel');
+  const user = encodeURIComponent(document.getElementById('userId').value);
+  let r;
+  try { r = await api('/api/content/' + user + '?language=' + placementLang()); } catch (e) { console.error(e); return; }
+  panel.innerHTML = ''; panel.style.display = 'block'; panel.className = 'sa-ranking';
+  if (!r.texts.length) { panel.appendChild(el('div', 'Для этого языка пока нет текстов.', 'muted')); return; }
+  panel.appendChild(el('div', 'Выбери текст (сначала — по твоим интересам):', 'muted'));
+  r.texts.forEach(t => {
+    const b = el('button', (t.match ? '★ ' : '') + t.title + (t.read ? ' ✓' : ''), 'ghost'); b.type = 'button'; b.style.width = 'auto'; b.style.margin = '3px';
+    b.onclick = () => openContentText(t.id);
+    panel.appendChild(b);
+  });
+}
+
+async function openContentText(id) {
+  const panel = document.getElementById('contentPanel');
+  let t;
+  try { t = await api('/api/content/' + encodeURIComponent(document.getElementById('userId').value) + '/' + id + '?language=' + placementLang()); } catch (e) { return; }
+  panel.innerHTML = '';
+  panel.appendChild(el('b', t.title));
+  panel.appendChild(el('div', t.text, 'content-text'));
+  const play = el('button', '▶ Послушать', 'ghost'); play.type = 'button'; play.style.width = 'auto';
+  play.onclick = () => sayEs(t.text);
+  panel.appendChild(play);
+  panel.appendChild(el('div', 'Слова: ' + t.glossary.map(g => g.es + ' — ' + g.ru).join('; '), 'muted'));
+  const go = el('button', 'Обсудить с Юдзи', 'primary'); go.type = 'button'; go.style.width = 'auto';
+  go.onclick = () => {
+    CONTENT_ID = t.id;
+    panel.style.display = 'none';
+    appendMessage('freeTalkBox', 'bot', '📖 «' + t.title + '». ' + t.questions.join(' '));
+    document.getElementById('freeTalkInput').focus();
+  };
+  const close = el('button', 'Закрыть', 'ghost'); close.type = 'button'; close.style.width = 'auto';
+  close.onclick = () => { panel.style.display = 'none'; };
+  panel.appendChild(go); panel.appendChild(close);
 }
 
 async function sendFreeTalk() {
@@ -1412,7 +1456,8 @@ async function sendFreeTalk() {
   try {
     const data = await api('/api/chat', 'POST', {
       user_id: document.getElementById('userId').value,
-      message: text
+      message: text,
+      content_id: CONTENT_ID
     });
 
     const vocabList = normalizeVocab(data.vocab);

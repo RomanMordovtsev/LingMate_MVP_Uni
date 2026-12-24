@@ -11,6 +11,7 @@ class UserSettings(BaseModel):
 class ChatRequest(BaseModel):
     user_id: str
     message: str
+    content_id: str | None = None   # 4.6: the text the learner is discussing (content mode)
 
 class LessonStartRequest(BaseModel):
     user_id: str
