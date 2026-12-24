@@ -4,6 +4,12 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (18) — 6.1 slice 1: listening cards in the warm-up (live)
+- Branch `agent/perception-cards` **from `agent/pron-intro` (PR #94)**. The card has to expose the word to say (the browser speaks it) — a perception card cannot hide its answer from a determined user; noted.
+- Self-test (Pixel 7, r / rr quiz done 20.12): warm-up «Карточка 1 из 5 · на слух», buttons ▶ / pero / perro, answer → «Верно!» + explanation; no console errors. Tests 790 → 791.
+
+---
+
 ## 2026-12-24 (17) — 6.0 slice 1: intro pronunciation lessons (live)
 - Branch `agent/pron-intro` **from `agent/speech-acts` (PR #93)**. No new dependency (browser TTS only; recording / Praat stays 6.2).
 - Minimal pairs re-chosen so each pair contrasts the lesson's sound (first drafts had homophones te / té and non-contrasts); the θ / s lesson says «s» is a variety, not an error (4.12).

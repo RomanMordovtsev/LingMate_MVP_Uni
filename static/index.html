@@ -2470,11 +2470,21 @@ function renderReview() {
   inp.style.display = ''; inp.disabled = false;
   inp.placeholder = SpeechRec ? 'Напиши по-испански или нажми «Сказать»' : 'Напиши по-испански';
   document.getElementById('reviewCounter').textContent = 'Карточка ' + (REVIEW.i + 1) + ' из ' + REVIEW.cards.length
-    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара', synonym: ' · похожие слова' }[c.kind] || ' · фраза урока')
+    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара', synonym: ' · похожие слова', listen: ' · на слух' }[c.kind] || ' · фраза урока')
     + (c.timeline_ru ? ' · ' + c.timeline_ru : '') + (c.tag_ru && c.kind !== 'judge' ? ' · ' + c.tag_ru : '');
   document.getElementById('reviewFront').textContent = c.kind === 'chunk' ? 'Как сказать: «' + c.front_ru + '»' : c.front_ru;
   document.getElementById('reviewPrompt').textContent = c.prompt || '';
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitReview(inp.value, 'typed'); } };
+  if (c.kind === 'listen') {
+    // 6.1: perception — the voice says one word of a minimal pair, the learner picks it (phonetics §2)
+    inp.style.display = 'none';
+    document.getElementById('reviewFront').textContent = c.front_ru;
+    acts.appendChild(reviewButton('▶ Послушать', 'on', () => sayEs(c.say)));
+    (c.options || []).forEach(o => acts.appendChild(reviewButton(o, 'ghost', () => submitReview(o, 'typed'))));
+    acts.appendChild(reviewButton('Закрыть', 'ghost', closeReview));
+    setTimeout(() => sayEs(c.say), 300);
+    return;
+  }
   if (c.kind === 'judge') {
     // 3.7: acceptability judgement — two answers, no typing (semantic-analysis §9)
     inp.style.display = 'none';
@@ -2527,7 +2537,7 @@ async function submitReview(response, mode) {
   const ans = el('div'); ans.appendChild(el('b', r.answer));
   const play = reviewButton('▶', 'ghost', () => { if ('speechSynthesis' in window) { speechSynthesis.cancel(); speakInput(r.answer); } });
   play.style.marginLeft = '8px'; play.style.padding = '2px 10px';
-  if (c.kind !== 'judge') ans.appendChild(play);
+  if (c.kind !== 'judge') ans.appendChild(play);   // listen: ▶ replays the word
   fb.appendChild(ans);
   if (r.note_ru) fb.appendChild(el('div', r.note_ru, 'muted'));
   if (r.reason_ru) fb.appendChild(el('div', r.reason_ru, 'muted'));
