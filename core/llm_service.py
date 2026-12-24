@@ -10,11 +10,14 @@ Gemini, Ollama или что-то ещё. Логика fallback (правила 
 """
 
 import json
+import math
 import re
+import threading
 import time
 from typing import Any, Dict, List, Optional
 
 from .llm import LLMProvider, make_provider, make_provider_chain
+from .llm.base import pop_usage
 from .repertoire import detect as detect_ask, normalize_say, prompt_note as ask_note
 from .feedback import (correction_contract, correction_diff, is_phantom_correction, normalize_correction,
                        normalize_vocab)
@@ -195,6 +198,8 @@ class LLMService:
         # provider name -> (monotonic time when it may be called again, reason)
         self.quota_exhausted: Dict[str, Any] = {}
         self.clock = time.monotonic
+        # Token usage per call (roadmap L.1), per thread: main.py takes it after each call.
+        self._tls = threading.local()
 
     def is_configured(self) -> bool:
         # В chain достаточно одного работающего провайдера — этого хватает
@@ -213,6 +218,30 @@ class LLMService:
         цепочки, каким бы он ни был.
         """
         return self.provider.generate_json(system_prompt, user_prompt)
+
+    # --- token usage (roadmap L.1) --------------------------------------
+    def _begin(self, kind: str) -> None:
+        self._tls.kind = kind
+        self._tls.records = []
+
+    def take_usage(self) -> List[Dict[str, Any]]:
+        """Usage records of the model calls made in this thread since the last take (no texts)."""
+        records = getattr(self._tls, "records", None) or []
+        self._tls.records = []
+        return records
+
+    def _note_usage(self, p: LLMProvider, prompt_chars: int, result: Any) -> None:
+        usage = pop_usage()
+        estimated = usage is None
+        if estimated:  # the API gave no counts: ~4 characters per token
+            usage = {"in": math.ceil(prompt_chars / 4),
+                     "out": math.ceil(len(json.dumps(result, ensure_ascii=False)) / 4)}
+        records = getattr(self._tls, "records", None)
+        if records is None:
+            records = self._tls.records = []
+        records.append({"kind": getattr(self._tls, "kind", None) or "other", "provider": p.name,
+                        "model": getattr(p, "model_name", None) or "", "tokens_in": usage["in"],
+                        "tokens_out": usage["out"], "estimated": estimated})
 
     def _try_chain(self, system_prompt: str, user_prompt: str):
         """
@@ -233,8 +262,10 @@ class LLMService:
             while True:
                 attempt += 1
                 try:
+                    pop_usage()  # nothing stale from an earlier failed call
                     result = p.generate_json(system_prompt, user_prompt)
                     self.last_model = getattr(p, "model_name", None)
+                    self._note_usage(p, len(system_prompt) + len(user_prompt), result)
                     return result, p.name
                 except Exception as e:
                     print(f"[LLMService] {p.name} attempt {attempt} failed: {type(e).__name__}: {e}")
@@ -263,6 +294,7 @@ class LLMService:
         use_model: bool = True,
         policy_note: str = "",
     ) -> Dict[str, Any]:
+        self._begin("free_talk")
         # use_model=False: the learner's daily model limit is reached (core/fair_use.py, C.8 f).
         if not use_model or not self.is_configured():
             result = self._fallback_free_talk(message, history, settings, progress)
@@ -296,6 +328,7 @@ class LLMService:
         sentence differently from the stored correction. Ask the model whether the learner's version is
         also right. None = no model reachable (the caller must not grade it as wrong).
         Returns {"acceptable": bool, "reason_ru": str}. Short prompt, one call per new variant."""
+        self._begin("judge")
         if not self.is_configured():
             return None
         system_prompt = (
@@ -318,6 +351,7 @@ class LLMService:
         """Warm-up meaning recall (3.11, Roman 2026-12-24: quota is fine): the learner wrote what a
         target-language chunk means, in Russian or English, in other words than the stored meaning.
         None = no model reachable (not graded). Returns {"acceptable": bool, "reason_ru": str}."""
+        self._begin("judge")
         if not self.is_configured():
             return None
         system_prompt = (
@@ -344,6 +378,7 @@ class LLMService:
         use_model: bool = True,
         policy_note: str = "",
     ) -> Dict[str, Any]:
+        self._begin("lesson")
         if not use_model or not self.is_configured():
             result = self._fallback_lesson_turn(message, lesson, history)
             result["source"], result["model"] = "fallback", None

@@ -13,11 +13,12 @@ HISTORY_PATH = DATA_DIR / "chat_history.json"
 PROGRESS_PATH = DATA_DIR / "progress.json"
 LESSONS_PATH = DATA_DIR / "active_lessons.json"
 ERRORS_PATH = DATA_DIR / "error_log.json"
+USAGE_PATH = DATA_DIR / "llm_usage.json"     # roadmap L.1: token counts per model call, no texts
 ACCOUNTS_PATH = DATA_DIR / "accounts.json"   # roadmap C.8: login (only when LINGMATE_AUTH is on)
 
 class JsonStore:
     def __init__(self) -> None:
-        for path in [SETTINGS_PATH, HISTORY_PATH, PROGRESS_PATH, LESSONS_PATH, ERRORS_PATH]:
+        for path in [SETTINGS_PATH, HISTORY_PATH, PROGRESS_PATH, LESSONS_PATH, ERRORS_PATH, USAGE_PATH]:
             if not path.exists():
                 path.write_text("{}", encoding="utf-8")
 
@@ -81,6 +82,18 @@ class JsonStore:
     def get_errors(self, user_id: str) -> List[Dict[str, Any]]:
         return self._load(ERRORS_PATH).get(user_id, [])
 
+    # --- model usage (roadmap L.1) -----------------------------------------
+    def add_usage(self, user_id: str, rec: Dict[str, Any], created_at: Optional[str] = None) -> None:
+        data = self._load(USAGE_PATH)
+        data.setdefault(user_id, []).append({**_usage_row(rec), "created_at": created_at or _now()})
+        self._save(USAGE_PATH, data)
+
+    def get_usage(self, user_id: str) -> List[Dict[str, Any]]:
+        return self._load(USAGE_PATH).get(user_id, [])
+
+    def all_usage(self) -> List[Dict[str, Any]]:
+        return [{**r, "user_id": uid} for uid, rows in self._load(USAGE_PATH).items() for r in rows]
+
     # --- accounts (roadmap C.8) --------------------------------------------
     def get_account(self, email: str) -> Optional[Dict[str, Any]]:
         if not ACCOUNTS_PATH.exists():
@@ -117,7 +130,8 @@ class JsonStore:
         """Remove everything stored under user_id, the account included. Returns counts per part."""
         counts: Dict[str, int] = {}
         for name, path in [("settings", SETTINGS_PATH), ("messages", HISTORY_PATH), ("progress", PROGRESS_PATH),
-                           ("active_lesson", LESSONS_PATH), ("error_log", ERRORS_PATH)]:
+                           ("active_lesson", LESSONS_PATH), ("error_log", ERRORS_PATH),
+                           ("llm_usage", USAGE_PATH)]:
             data = self._load(path)
             item = data.pop(user_id, None)
             counts[name] = len(item) if isinstance(item, list) else int(item is not None)
@@ -196,16 +210,37 @@ CREATE TABLE IF NOT EXISTS active_lessons (
     lesson TEXT NOT NULL,                -- JSON object
     updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS llm_usage (   -- roadmap L.1: one row per model call; counts only, no texts
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    kind TEXT NOT NULL,                  -- free_talk | lesson | judge
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    tokens_in INTEGER NOT NULL,
+    tokens_out INTEGER NOT NULL,
+    estimated INTEGER NOT NULL           -- 1 = the API gave no counts, ~4 characters per token
+);
+CREATE INDEX IF NOT EXISTS idx_llm_usage_user ON llm_usage(user_id, id);
 """
-SCHEMA_VERSION = 3  # 2: error_log table; 3: accounts table (both additive, created on start)
+SCHEMA_VERSION = 4  # 2: error_log; 3: accounts; 4: llm_usage (all additive, created on start)
 # Every table keyed by user_id (export / delete my data, roadmap 5.5). A new table must be added here.
 USER_TABLES = [("settings", "user_settings"), ("messages", "messages"), ("mistakes", "mistakes"),
                ("vocabulary", "vocabulary"), ("completed_scenarios", "completed_scenarios"),
-               ("active_lesson", "active_lessons"), ("error_log", "error_log"), ("account", "accounts")]
+               ("active_lesson", "active_lessons"), ("error_log", "error_log"), ("llm_usage", "llm_usage"),
+               ("account", "accounts")]
+USAGE_COLUMNS = ["kind", "provider", "model", "tokens_in", "tokens_out", "estimated"]
 
 
 def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
+
+
+def _usage_row(rec: Dict[str, Any]) -> Dict[str, Any]:
+    """Only the counted fields of a usage record (core.llm_service), nothing else is kept."""
+    return {"kind": str(rec.get("kind") or "other"), "provider": str(rec.get("provider") or ""),
+            "model": str(rec.get("model") or ""), "tokens_in": int(rec.get("tokens_in") or 0),
+            "tokens_out": int(rec.get("tokens_out") or 0), "estimated": bool(rec.get("estimated"))}
 
 
 class SqliteStore:
@@ -343,6 +378,28 @@ class SqliteStore:
             rows = conn.execute(
                 "SELECT payload, created_at FROM error_log WHERE user_id = ? ORDER BY id", (user_id,)).fetchall()
         return [{**json.loads(p), "created_at": ts} for p, ts in rows]
+
+    # --- model usage (roadmap L.1) -----------------------------------------
+    def add_usage(self, user_id: str, rec: Dict[str, Any], created_at: Optional[str] = None) -> None:
+        r = _usage_row(rec)
+        with self._conn() as conn:
+            conn.execute(f"INSERT INTO llm_usage (user_id, created_at, {', '.join(USAGE_COLUMNS)}) "
+                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                         (user_id, created_at or _now(), *[int(r[c]) if c == "estimated" else r[c]
+                                                          for c in USAGE_COLUMNS]))
+
+    def _usage_rows(self, where: str = "", args: tuple = ()) -> List[Dict[str, Any]]:
+        cols = ["user_id", "created_at"] + USAGE_COLUMNS
+        with self._conn() as conn:
+            rows = conn.execute(f"SELECT {', '.join(cols)} FROM llm_usage {where} ORDER BY id", args).fetchall()
+        return [{**dict(zip(cols, row)), "estimated": bool(row[-1])} for row in rows]
+
+    def get_usage(self, user_id: str) -> List[Dict[str, Any]]:
+        return [{k: v for k, v in r.items() if k != "user_id"}
+                for r in self._usage_rows("WHERE user_id = ?", (user_id,))]
+
+    def all_usage(self) -> List[Dict[str, Any]]:
+        return self._usage_rows()
 
     # --- accounts (roadmap C.8) --------------------------------------------
     def get_account(self, email: str) -> Optional[Dict[str, Any]]:

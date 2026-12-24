@@ -16,7 +16,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-SCHEMA_VERSION = 3  # same numbering as SQLite: 2 error_log, 3 accounts
+SCHEMA_VERSION = 4  # same numbering as SQLite: 2 error_log, 3 accounts, 4 llm_usage
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL);
@@ -43,6 +43,11 @@ CREATE TABLE IF NOT EXISTS accounts (
     email TEXT PRIMARY KEY, user_id TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS active_lessons (
     user_id TEXT PRIMARY KEY, lesson TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS llm_usage (
+    id BIGSERIAL PRIMARY KEY, user_id TEXT NOT NULL, created_at TEXT NOT NULL, kind TEXT NOT NULL,
+    provider TEXT NOT NULL, model TEXT NOT NULL, tokens_in INTEGER NOT NULL, tokens_out INTEGER NOT NULL,
+    estimated INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_llm_usage_user ON llm_usage(user_id, id);
 """
 
 DATA_TABLES = ["user_settings", "messages", "mistakes", "vocabulary",
@@ -179,6 +184,31 @@ class PostgresStore:
             rows = cur.fetchall()
         return [{**json.loads(p), "created_at": ts} for p, ts in rows]
 
+    # --- model usage (roadmap L.1) -----------------------------------------
+    def add_usage(self, user_id: str, rec: Dict[str, Any], created_at: Optional[str] = None) -> None:
+        from core.storage import USAGE_COLUMNS, _usage_row
+        r = _usage_row(rec)
+        with self._conn() as cur:
+            cur.execute(f"INSERT INTO llm_usage (user_id, created_at, {', '.join(USAGE_COLUMNS)}) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                        (user_id, created_at or _now(),
+                         *[int(r[c]) if c == "estimated" else r[c] for c in USAGE_COLUMNS]))
+
+    def _usage_rows(self, where: str = "", args: tuple = ()) -> List[Dict[str, Any]]:
+        from core.storage import USAGE_COLUMNS
+        cols = ["user_id", "created_at"] + USAGE_COLUMNS
+        with self._conn() as cur:
+            cur.execute(f"SELECT {', '.join(cols)} FROM llm_usage {where} ORDER BY id", args)
+            rows = cur.fetchall()
+        return [{**dict(zip(cols, row)), "estimated": bool(row[-1])} for row in rows]
+
+    def get_usage(self, user_id: str) -> List[Dict[str, Any]]:
+        return [{k: v for k, v in r.items() if k != "user_id"}
+                for r in self._usage_rows("WHERE user_id = %s", (user_id,))]
+
+    def all_usage(self) -> List[Dict[str, Any]]:
+        return self._usage_rows()
+
     # --- accounts (roadmap C.8 a) ------------------------------------------
     def get_account(self, email: str) -> Optional[Dict[str, Any]]:
         with self._conn() as cur:
@@ -232,6 +262,7 @@ COPY_COLUMNS = {
     "error_log": ["user_id", "error_category", "created_at", "payload"],
     "active_lessons": ["user_id", "lesson", "updated_at"],
     "accounts": ["email", "user_id", "password_hash", "created_at"],
+    "llm_usage": ["user_id", "created_at", "kind", "provider", "model", "tokens_in", "tokens_out", "estimated"],
 }
 
 
@@ -241,8 +272,12 @@ def copy_sqlite_to_postgres(sqlite_path, pg: PostgresStore) -> Dict[str, int]:
     src = sqlite3.connect(f"file:{sqlite_path}?mode=ro", uri=True)
     counts = {}
     try:
+        present = {r[0] for r in src.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         with pg._conn() as cur:
             for table, cols in COPY_COLUMNS.items():
+                if table not in present:  # an older backup (e.g. before llm_usage, schema 4)
+                    counts[table] = 0
+                    continue
                 rows = src.execute(f"SELECT {', '.join(cols)} FROM {table} ORDER BY rowid").fetchall()
                 placeholders = ", ".join(["%s"] * len(cols))
                 cur.executemany(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({placeholders}) "
@@ -258,6 +293,7 @@ def copy_sqlite_to_postgres(sqlite_path, pg: PostgresStore) -> Dict[str, int]:
 EXPORT_ORDER = {
     "user_settings": "user_id", "messages": "id", "mistakes": "id", "vocabulary": "id",
     "completed_scenarios": "id", "error_log": "id", "active_lessons": "user_id", "accounts": "created_at, email",
+    "llm_usage": "id",
 }
 
 

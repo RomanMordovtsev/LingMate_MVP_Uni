@@ -28,6 +28,7 @@ def export(store, user_id: str, now: datetime | None = None) -> Dict[str, Any]:
         "progress": store.get_progress(user_id),
         "error_log": store.get_errors(user_id),
         "active_lesson": store.get_active_lesson(user_id),
+        "llm_usage": store.get_usage(user_id),   # roadmap L.1: token counts per model call, no texts
     }
 
 

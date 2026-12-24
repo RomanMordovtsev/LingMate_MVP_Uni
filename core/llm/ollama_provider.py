@@ -19,7 +19,7 @@ from typing import Any, Dict, Optional
 
 import httpx
 
-from .base import LLMProvider
+from .base import LLMProvider, report_usage
 
 
 # Маленькие открытые модели (7B-8B) хуже Gemini следуют JSON-схеме,
@@ -149,8 +149,11 @@ class OllamaProvider(LLMProvider):
             raise RuntimeError("Ollama returned empty response")
 
         try:
-            return json.loads(content)
+            result = json.loads(content)
         except json.JSONDecodeError as e:
             raise RuntimeError(
                 f"Ollama returned non-JSON content: {content[:200]}"
             ) from e
+        if "prompt_eval_count" in data or "eval_count" in data:
+            report_usage(data.get("prompt_eval_count"), data.get("eval_count"))
+        return result

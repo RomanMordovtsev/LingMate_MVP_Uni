@@ -120,6 +120,19 @@ def clean_correction(correction: dict | str | None) -> list[str]:
     return [text]
 
 
+def _record_usage(user_id: str | None) -> None:
+    """L.1: keep the token counts of the model calls this request made (no texts). Never breaks a reply."""
+    take = getattr(llm, "take_usage", None)   # test doubles of the service may not have it
+    records = take() if callable(take) else []
+    if not user_id:
+        return
+    for rec in records:
+        try:
+            store.add_usage(user_id, rec)
+        except Exception as e:  # usage is for cost reports only
+            print(f"[usage] not stored: {type(e).__name__}: {e}")
+
+
 def _count_model_use(user_id: str, result: dict, quota: dict) -> None:
     """C.8 (f): count a real model answer toward the learner's daily limit; tell the page how many
     are left (only when a limit applies) and, once it is reached, why the answer is simpler."""
@@ -476,6 +489,7 @@ def chat(req: ChatRequest):
         use_model=quota["allowed"],
         policy_note=(policy_note(req.user_id, settings) + content_mode.chat_note(text)) if quota["allowed"] else "",
     )
+    _record_usage(req.user_id)
     _count_model_use(req.user_id, result, quota)
 
     store.add_message(req.user_id, "user", req.message, mode="free_talk")
@@ -556,6 +570,7 @@ def lesson_message(req: LessonMessageRequest):
         use_model=quota["allowed"],
         policy_note=policy_note(req.user_id, settings) if quota["allowed"] else "",
     )
+    _record_usage(req.user_id)
     _count_model_use(req.user_id, result, quota)
 
     store.add_message(req.user_id, "user", req.message, mode="lesson")
@@ -1254,6 +1269,7 @@ def _grade_review(settings: dict, card: dict, response, mode: str, day, language
                 verdict = llm.judge_alternative(
                     wrong=card["prompt"], corrected=card["answer"], response=res["response"], category=card["category"],
                     explanation=card.get("explain_ru", ""), target_language=settings.get("target_language") or language)
+            _record_usage(user_id or settings.get("user_id"))
             if verdict is not None:
                 fair_use.record(settings)
         meaning = card.get("stage") == "meaning"

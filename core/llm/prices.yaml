@@ -1,0 +1,29 @@
+# Model prices for the cost report (roadmap L.1): `python -m core.usage_report`.
+# USD per 1M tokens, paid tier, standard (not batch), text. Keyed by the model name the provider
+# sends (GEMINI_MODEL, OPENAI_COMPAT_<NAME>_MODEL). Free tiers are priced at their paid rate on
+# purpose: the report answers «what would a real learner cost», not «what did dev cost».
+# A model on a local Ollama costs 0 (own hardware). in / out: null = not found → the report lists it.
+# Each price has the date it was checked and the page it came from. A change in time = another
+# entry with `from:` (the price applies from that date; the latest entry not after the call wins).
+checked: 2026-12-24
+local_providers: [ollama, rule, fallback]
+models:
+  gemini-3.1-flash-lite:
+    - {in: 0.25, out: 1.50, checked: 2026-12-24, source: "https://ai.google.dev/gemini-api/docs/pricing"}
+  gemini-3.5-flash-lite:
+    - {in: 0.30, out: 2.50, checked: 2026-12-24, source: "https://ai.google.dev/gemini-api/docs/pricing"}
+  gemini-3.6-flash:
+    - {in: 0.75, out: 3.75, checked: 2026-12-24, source: "https://ai.google.dev/gemini-api/docs/pricing"}
+    - {from: 2027-01-01, in: 1.50, out: 7.50, checked: 2026-12-24, source: "https://ai.google.dev/gemini-api/docs/pricing"}
+  gemini-3.8-flash:
+    - {in: 0.75, out: 3.75, checked: 2026-12-24, source: "https://ai.google.dev/gemini-api/docs/pricing"}
+    - {from: 2027-01-01, in: 1.50, out: 7.50, checked: 2026-12-24, source: "https://ai.google.dev/gemini-api/docs/pricing"}
+  gemini-2.5-flash-lite:
+    - {in: 0.10, out: 0.40, checked: 2026-12-24, verified: false,
+       source: "https://ai.google.dev/gemini-api/docs/pricing (read from a summary of the page, not verbatim)"}
+  gemini-2.5-flash:
+    - {in: null, out: null, checked: 2026-12-24, source: "not on https://ai.google.dev/gemini-api/docs/pricing on 2026-12-24"}
+  openai/gpt-oss-120b:   # Groq; raised from 0.15 / 0.60 on 2026-12-01 (pricingsaas.com)
+    - {in: 0.33, out: 0.71, checked: 2026-12-24, source: "https://console.groq.com/docs/model/openai%2Fgpt-oss-120b"}
+  command-a-03-2025:     # Cohere (trial key = evaluation only, not production)
+    - {in: null, out: null, checked: 2026-12-24, source: "no per-token price on https://cohere.com/pricing on 2026-12-24"}
