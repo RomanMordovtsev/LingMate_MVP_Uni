@@ -39,6 +39,9 @@ for a new item), `hint` (form recall with the first letter of every word, as in 
 («again») one step down; the step is kept in the card's state (`stage`). A chunk counts as known
 («держится» in the weekly report) only at the `recall` step. Cards reviewed before the ladder existed
 have no `stage` and stay at `recall` (they were already typed from memory).
+Learning burden (3.11 slice 2, semantic-analysis §23): a chunk tagged `cognate` skips the choice and
+starts at `hint`; `false_friend` and `opaque` chunks are heavier — their intervals grow more slowly
+(HEAVY_FACTOR), so they come back more often; a false friend shows its note after every answer.
 Pure functions, no I/O except loading the curriculum content through its own loaders.
 """
 from __future__ import annotations
@@ -70,6 +73,9 @@ OFFLINE_DAYS_AHEAD = 3           # cards due up to 3 days ahead (a weekend trip 
 OFFLINE_MAX_AGE_DAYS = 14        # older queued answers are dropped on sync (the schedule moved on)
 STAGES = ("choose", "hint", "recall")   # 3.11: recognition → form recall with a hint → form recall
 STAGE_RU = {"choose": "шаг 1 из 3: узнай", "hint": "шаг 2 из 3: по первым буквам", "recall": "шаг 3 из 3: по памяти"}
+HEAVY = ("false_friend", "opaque")
+HEAVY_FACTOR = 0.7                       # interval growth of heavy chunks vs a regular one
+BURDEN_RU = {"cognate": "похоже на знакомое слово", "false_friend": "ложный друг"}
 SYNC_KEEP_IDS = 300              # ids of synced offline answers kept to ignore a repeated upload    # longer sentences: the card shows only the corrected fragment
 
 
@@ -91,7 +97,10 @@ def unit_cards(unit, practice_set, settings: dict, tz_offset_min: int = 0) -> Li
     base = {"unit": unit.id, "level": unit.level, "unit_title_ru": unit.title_ru}
     cards = [{**base, "id": chunk_card_id(unit.id, c.es), "kind": "chunk",
               "front_ru": c.ru, "answer": c.es, "intro": first,
-              "siblings": [o.es for o in unit.chunks if o.es != c.es]} for c in unit.chunks]
+              "siblings": [o.es for o in unit.chunks if o.es != c.es],
+              **({"burden": c.burden} if c.burden else {}),
+              **({"tag_ru": BURDEN_RU[c.burden]} if c.burden in BURDEN_RU else {}),
+              **({"explain_ru": c.burden_ru} if c.burden_ru else {})} for c in unit.chunks]
     prec = (settings.get("practice") or {}).get(unit.id) or {}
     missed = prec.get("missed") or []
     pday = _local_day(prec.get("at"), tz_offset_min)
@@ -206,7 +215,7 @@ def stage_of(card: dict, state: Optional[dict]) -> Optional[str]:
     if card.get("kind") != "chunk":
         return None
     if not state:
-        return STAGES[0]
+        return "hint" if card.get("burden") == "cognate" else STAGES[0]
     return state.get("stage") if state.get("stage") in STAGES else "recall"
 
 
@@ -256,6 +265,10 @@ def stage_note(old: Optional[str], new: Optional[str]) -> Optional[str]:
     return None
 
 
+def is_heavy(card: dict) -> bool:
+    return card.get("kind") == "chunk" and card.get("burden") in HEAVY
+
+
 def is_known(state: Optional[dict]) -> bool:
     """A card holds (weekly report): interval ≥ 7 days, not removed, and — for a chunk — at `recall`."""
     return (isinstance(state, dict) and int(state.get("interval") or 0) >= 7 and not state.get("suspended")
@@ -268,9 +281,10 @@ def due_day(card: dict, state: Optional[dict]) -> date:
     return card["intro"] + timedelta(days=1)
 
 
-def schedule(state: Optional[dict], grade: str, today: date) -> dict:
+def schedule(state: Optional[dict], grade: str, today: date, heavy: bool = False) -> dict:
     """SM-2-lite. again: relearn (due today, interval reset, ease −0.2); hard: ×1.2 (ease −0.15);
-    good: 1 → 3 days, then ×ease. Intervals in whole local days."""
+    good: 1 → 3 days, then ×ease. Intervals in whole local days. `heavy` (false friend / opaque
+    chunk): good grows 1 → 2 days, then ×ease×HEAVY_FACTOR."""
     if grade not in GRADES:
         raise ValueError(f"unknown grade {grade}")
     s = {"reps": 0, "lapses": 0, "interval": 0, "ease": START_EASE, **(state or {})}
@@ -281,7 +295,8 @@ def schedule(state: Optional[dict], grade: str, today: date) -> dict:
     elif grade == "hard":
         ease, interval = ease - 0.15, max(1, round(interval * 1.2))
     else:
-        interval = 1 if reps == 0 else 3 if reps == 1 else max(interval + 1, round(interval * ease))
+        growth = ease * (HEAVY_FACTOR if heavy else 1)
+        interval = 1 if reps == 0 else (2 if heavy else 3) if reps == 1 else max(interval + 1, round(interval * growth))
         reps += 1
     return {**s, "ease": round(max(MIN_EASE, ease), 2), "interval": interval, "reps": reps,
             "due": (today + timedelta(days=interval)).isoformat(), "last": today.isoformat(),
@@ -356,7 +371,10 @@ def check(card: dict, response: Optional[str], mode: str = "typed",
                 **({"explain_ru": card["explain_ru"]} if card.get("explain_ru") else {})}
     if any(got == _core(a) for a in accept):
         # 3.6 / 3.10: frame and near-synonym cards always show their grid (semantic-analysis §1, §3, §17).
-        extra = {"explain_ru": card["explain_ru"]} if card.get("kind") in ("frame", "synonym") else {}
+        # 3.11: a false friend's note too (semantic-analysis §23).
+        extra = ({"explain_ru": card["explain_ru"]}
+                 if card.get("kind") in ("frame", "synonym") or (card.get("kind") == "chunk" and card.get("explain_ru"))
+                 else {})
         return {**out, "result": "correct", "grade": "good", **extra}
     near = next((a for a in accept if _strip_marks(got) == _strip_marks(_core(a))), None)
     tpl = card.get("template")

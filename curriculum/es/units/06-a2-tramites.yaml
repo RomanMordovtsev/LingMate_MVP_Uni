@@ -40,13 +40,13 @@ grammar:
     examples: ["¿Me puede decir su nombre completo?", "Necesito sus apellidos y su domicilio."]
     error_categories: [register, agreement]
 chunks:
-  - {es: "¿Cuál es su dirección?", ru: "Какой у вас адрес?"}
+  - {es: "¿Cuál es su dirección?", ru: "Какой у вас адрес?", burden: false_friend, burden_ru: "dirección здесь — «адрес», не английское direction (хотя «направление» тоже значит)."}
   - {es: "Vivo en la calle Mayor, número doce, tercero izquierda.", ru: "Живу на улице Майор, дом 12, 3-й этаж, левая квартира."}
-  - {es: "¿Se lo deletreo?", ru: "Продиктовать по буквам?"}
+  - {es: "¿Se lo deletreo?", ru: "Продиктовать по буквам?", burden: opaque}
   - {es: "Mi correo es… arroba… punto com.", ru: "Моя почта — … собака … точка ком."}
-  - {es: "He cambiado de domicilio.", ru: "Я сменил адрес проживания."}
+  - {es: "He cambiado de domicilio.", ru: "Я сменил адрес проживания.", burden: cognate}
   - {es: "Quería pedir cita para empadronarme.", ru: "Я хотел бы записаться на прописку (empadronamiento)."}
-  - {es: "¿Me puede ayudar con este formulario?", ru: "Можете помочь с этой анкетой?"}
+  - {es: "¿Me puede ayudar con este formulario?", ru: "Можете помочь с этой анкетой?", burden: cognate}
 vocabulary:
   - {es: "la dirección / el domicilio", ru: "адрес / адрес проживания (в документах)"}
   - {es: "el código postal", ru: "почтовый индекс"}

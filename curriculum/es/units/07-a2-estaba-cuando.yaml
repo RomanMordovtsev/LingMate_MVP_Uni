@@ -48,8 +48,8 @@ grammar:
     error_categories: [tense_aspect]
 chunks:
   - {es: "Perdona, no te he oído, he bajado a tirar la basura.", ru: "Извини, не услышал тебя, я спускался выбросить мусор."}
-  - {es: "Estaba tirando la basura cuando me llamaste.", ru: "Я как раз выбрасывал мусор, когда ты позвонил."}
-  - {es: "He salido un momento.", ru: "Я выходил на минутку."}
+  - {es: "Estaba tirando la basura cuando me llamaste.", ru: "Я как раз выбрасывал мусор, когда ты позвонил.", burden: opaque}
+  - {es: "He salido un momento.", ru: "Я выходил на минутку.", burden: cognate}
   - {es: "¿Qué estabas haciendo?", ru: "Что ты (как раз) делал?"}
   - {es: "Voy a tirar la basura.", ru: "Пойду вынесу мусор."}
   - {es: "Antes lo hacía todos los días.", ru: "Раньше я делал это каждый день."}

@@ -37,7 +37,7 @@ chunks:
   - {es: "¿Qué has hecho hoy?", ru: "Что ты сегодня делал?"}
   - {es: "Hoy he tenido un día muy largo.", ru: "У меня сегодня был очень длинный день."}
   - {es: "Todavía no he comido.", ru: "Я ещё не ел."}
-  - {es: "Se me ha olvidado el paraguas.", ru: "Я забыл зонт."}
+  - {es: "Se me ha olvidado el paraguas.", ru: "Я забыл зонт.", burden: opaque}
   - {es: "Se me han olvidado las llaves.", ru: "Я забыл ключи."}
   - {es: "No te olvides de llamarme.", ru: "Не забудь мне позвонить."}
 vocabulary:

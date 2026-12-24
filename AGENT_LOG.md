@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (23) — 3.11 slice 2: learning-burden tags (live)
+- Branch `agent/burden-tags` **from `agent/recall-ladder` (PR #99)**. Roman (live, 24.12): meaning recall → LLM judge, quota is fine; type-B list confirmed. Grounded in semantic-analysis §23.
+- Tags are the agent's judgement for an RU + EN C1 speaker (reversible, in the unit YAML): cognate when the key word is transparent (radiador, formulario, certificado), false friend with a note (dirección ≠ direction, permanencia ≠ permanence, firmar ≠ «фирма»), opaque for frames / idioms (¿Me cobras?, Me lo llevo, Pase lo que pase).
+- No new UI: the existing card tag line and explanation show it. Tests 806 → 810.
+
+---
+
 ## 2026-12-24 (22) — 3.11 slice 1: recall ladder for lesson chunks (scheduled run)
 - Branch `agent/recall-ladder` from `agent/dev` (PRs #94–#98 merged, no open PRs, no new comments from Roman). Notion page last edited 18.12, all entries already synced. docs/feedback: nothing new.
 - Grounded in semantic-analysis §21 (Schmitt 2010, McLean 2021, Macis et al. 2021): multiple choice only as the first step, then form recall with a first-letter hint, then without. Only lesson chunks get the ladder (other card kinds already ask for output or are judgements).

@@ -38,7 +38,7 @@ chunks:
   - {es: "¿Ya está listo?", ru: "Уже готово?"}
   - {es: "Está roto / Está rota.", ru: "Сломан / сломана."}
   - {es: "La tienda ya está cerrada.", ru: "Магазин уже закрыт."}
-  - {es: "Es muy luminoso, pero está un poco sucio.", ru: "Он очень светлый, но немного грязный."}
+  - {es: "Es muy luminoso, pero está un poco sucio.", ru: "Он очень светлый, но немного грязный.", burden: cognate}
   - {es: "¿Está encendida la luz?", ru: "Свет включён?"}
 vocabulary:
   - {es: "luminoso / oscuro", ru: "светлый / тёмный"}
