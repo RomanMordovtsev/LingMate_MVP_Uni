@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (25) — 3.11 slice 4: type-B words (live)
+- Branch `agent/type-b-words` **from `agent/meaning-recall` (PR #101)**. Roman (live, 24.12) confirmed the list alta, baja, cita, recibo, cuota. Grounded in semantic-analysis §24.
+- Examples written for es-ES, B1-ish situations of the A2 units (trámites, centro de salud, piso, tienda de móviles); baja has two senses (больничный / отказ от услуги). recibo's everyday side is «yo recibo» — the clash a learner actually meets.
+- No new UI beyond a card label «особый смысл слова». Tests 814 → 817.
+
+---
+
 ## 2026-12-24 (24) — 3.11 slice 3: meaning recall judged by the LLM (live)
 - Branch `agent/meaning-recall` **from `agent/burden-tags` (PR #100)**. Roman (live, 24.12): «пусть тратит квоту». Grounded in semantic-analysis §21 (McLean 2021).
 - Decisions (reversible): the judge accepts RU or EN, free translations and typos, strict on missing parts; one call per non-exact answer, counted in the daily fair-use limit; no accepted-variant memory (Russian variants must not count as right in the Spanish steps).

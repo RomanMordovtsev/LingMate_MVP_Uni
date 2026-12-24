@@ -1,0 +1,52 @@
+# Everyday words with an administrative / medical sense ("type B", roadmap 3.11 slice 4).
+# semantic-analysis §24 (Handout 3, after Nation 2022 ch. 1): a frequency profiler puts these words
+# in the 1K–2K bands, so the everyday sense looks "known" while the special sense is new. Such items
+# get a card for the special sense. List confirmed by Roman 2026-12-24 (alta, baja, cita, recibo, cuota).
+# Senses: es-ES usage (Spain), each linked to the unit where the learner meets the situation.
+language: es
+words:
+  - word: alta
+    everyday_ru: "высокая (alto / alta)"
+    senses:
+      - unit: es-a2-tramites
+        sense_ru: "регистрация, постановка на учёт (darse de alta)"
+        example: "Tengo que darme de alta en la Seguridad Social."
+        example_ru: "Мне нужно встать на учёт в системе соцстраха."
+        situation_ru: "Первые недели в Испании: оформляешь документы."
+  - word: baja
+    everyday_ru: "низкая (bajo / baja); planta baja — первый этаж"
+    senses:
+      - unit: es-a2-centro-de-salud
+        sense_ru: "больничный (estar de baja)"
+        example: "Estoy de baja esta semana."
+        example_ru: "Я на этой неделе на больничном."
+        situation_ru: "Объясняешь на работе или в группе, почему тебя нет."
+      - unit: es-a2-tienda-movil
+        sense_ru: "отказ от услуги, расторжение (darse de baja)"
+        example: "Quiero darme de baja de esta tarifa."
+        example_ru: "Я хочу отключить этот тариф."
+        situation_ru: "Магазин или звонок оператору связи."
+  - word: cita
+    everyday_ru: "свидание (tener una cita)"
+    senses:
+      - unit: es-a2-centro-de-salud
+        sense_ru: "запись на приём (врач, офис)"
+        example: "Tengo cita a las diez."
+        example_ru: "У меня запись на десять."
+        situation_ru: "Регистратура в centro de salud."
+  - word: recibo
+    everyday_ru: "«получаю» (recibir → yo recibo)"
+    senses:
+      - unit: es-a2-busco-piso
+        sense_ru: "счёт за услуги, квитанция (свет, газ, вода)"
+        example: "Ha llegado el recibo de la luz."
+        example_ru: "Пришёл счёт за свет."
+        situation_ru: "Разговор с хозяином квартиры или соседом."
+  - word: cuota
+    everyday_ru: "доля, квота"
+    senses:
+      - unit: es-a2-tienda-movil
+        sense_ru: "регулярный платёж, взнос (за тариф, спортзал)"
+        example: "¿Cuánto es la cuota mensual?"
+        example_ru: "Сколько ежемесячный платёж?"
+        situation_ru: "Выбираешь тариф или абонемент."
