@@ -2650,7 +2650,7 @@ function renderReview() {
     + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара', synonym: ' · похожие слова', listen: ' · на слух' }[c.kind] || ' · фраза урока')
     + (c.timeline_ru ? ' · ' + c.timeline_ru : '') + (c.tag_ru && c.kind !== 'judge' ? ' · ' + c.tag_ru : '')
     + (c.stage_ru ? ' · ' + c.stage_ru : '');   // 3.11: recall ladder of a lesson chunk
-  document.getElementById('reviewFront').textContent = c.kind === 'chunk' ? 'Как сказать: «' + c.front_ru + '»' : c.front_ru;
+  document.getElementById('reviewFront').textContent = c.kind === 'chunk' && c.stage !== 'meaning' ? 'Как сказать: «' + c.front_ru + '»' : c.front_ru;
   document.getElementById('reviewPrompt').textContent = c.hint ? 'Подсказка: ' + c.hint : (c.prompt || '');
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitReview(inp.value, 'typed'); } };
   if (c.kind === 'listen') {
@@ -2679,8 +2679,9 @@ function renderReview() {
     acts.appendChild(reviewButton('Закрыть', 'ghost', closeReview));
     return;
   }
+  if (c.stage === 'meaning') inp.placeholder = 'Напиши, что это значит';   // 3.11 meaning recall
   acts.appendChild(reviewButton('Проверить', 'on', () => submitReview(inp.value, 'typed')));
-  if (SpeechRec) acts.appendChild(reviewButton('🎤 Сказать', 'ghost', listenReview));
+  if (SpeechRec && c.stage !== 'meaning') acts.appendChild(reviewButton('🎤 Сказать', 'ghost', listenReview));
   acts.appendChild(reviewButton('Не помню', 'ghost', () => submitReview('', 'typed')));
   acts.appendChild(reviewButton('Закрыть', 'ghost', closeReview));
   inp.focus();
@@ -2721,7 +2722,9 @@ async function submitReview(response, mode) {
     alternative: 'Верно!', unverified: 'Не могу проверить' }[r.result];
   fb.appendChild(el('div', head, (r.result === 'correct' || r.result === 'alternative') ? 'practice-ok' : ''));
   const ans = el('div'); ans.appendChild(el('b', r.answer));
-  const play = reviewButton('▶', 'ghost', () => { if ('speechSynthesis' in window) { speechSynthesis.cancel(); speakInput(r.answer); } });
+  const spoken = r.phrase || r.answer;   // meaning recall: the answer is Russian, ▶ says the Spanish phrase
+  if (r.phrase) fb.appendChild(el('div', r.phrase, 'muted'));
+  const play = reviewButton('▶', 'ghost', () => { if ('speechSynthesis' in window) { speechSynthesis.cancel(); speakInput(spoken); } });
   play.style.marginLeft = '8px'; play.style.padding = '2px 10px';
   if (c.kind !== 'judge') ans.appendChild(play);   // listen: ▶ replays the word
   fb.appendChild(ans);

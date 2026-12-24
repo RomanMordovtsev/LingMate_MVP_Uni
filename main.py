@@ -1210,7 +1210,14 @@ def srs_queue(user_id: str, language: str = "es", tz_offset: int = 0, limit: int
     cards, states = _srs_cards(language, settings, tz_offset, user_id), _srs_states(settings, language)
     q = srs.queue(cards, states, today)
     return {"language": language, **srs.summary(cards, states, today, _reviews_today(settings, language, today)),
-            "cards": [srs.public(srs.staged(c, states.get(c["id"]))) for c in q[:max(1, min(limit, 50))]]}
+            "cards": [srs.public(srs.staged(c, states.get(c["id"]), _meaning_ok(settings, user_id)))
+                      for c in q[:max(1, min(limit, 50))]]}
+
+
+def _meaning_ok(settings: dict, user_id) -> bool:
+    """3.11: the meaning-recall step needs a model to judge a free translation; without one (or past the
+    daily limit) the card shows the first-letters step instead, so it never gets stuck."""
+    return llm.is_configured() and fair_use.status(settings, user_id)["allowed"]
 
 
 def _srs_card(user_id: str, req: SrsReviewRequest):
@@ -1223,25 +1230,33 @@ def _srs_card(user_id: str, req: SrsReviewRequest):
 
 
 def _grade_review(settings: dict, card: dict, response, mode: str, day, language: str,
-                  user_id: str | None = None) -> dict:
+                  user_id: str | None = None, offline: bool = False) -> dict:
     """Strict check of one answer on the learner's local `day` (online: today; offline sync: the day it
     was given). Sets the next due day and counts the review toward that day's goal; an «unverified»
     answer (no model to judge a different version) is not graded."""
     mode = mode if mode in ("typed", "spoken") else "typed"
     states = settings.setdefault("srs", {}).setdefault(language, {})
-    card = srs.staged(srs.with_state(card, states.get(card["id"])), states.get(card["id"]))  # 3.11 recall ladder
+    card = srs.staged(srs.with_state(card, states.get(card["id"])), states.get(card["id"]),
+                      not offline and _meaning_ok(settings, user_id or settings.get("user_id")))  # 3.11 recall ladder
+    # offline the pack shows the first-letters step instead of meaning recall, so the sync grades it the same way
     res = srs.check(card, response, mode, _learner_level(settings, language))
     if srs.needs_judge(card, res):
         # The stored correction is one right version, not the only one (Roman 2026-12-15, option b).
         verdict = None
         if fair_use.status(settings, user_id or settings.get("user_id"))["allowed"]:  # C.8 (f) daily limit
-            verdict = llm.judge_alternative(
-                wrong=card["prompt"], corrected=card["answer"], response=res["response"], category=card["category"],
-                explanation=card.get("explain_ru", ""), target_language=settings.get("target_language") or language)
+            meaning = card.get("stage") == "meaning"   # 3.11: meaning recall (Roman 2026-12-24)
+            if meaning:
+                verdict = llm.judge_meaning(phrase=card["phrase"], meaning=card["answer"], response=res["response"],
+                                            target_language=settings.get("target_language") or language)
+            else:
+                verdict = llm.judge_alternative(
+                    wrong=card["prompt"], corrected=card["answer"], response=res["response"], category=card["category"],
+                    explanation=card.get("explain_ru", ""), target_language=settings.get("target_language") or language)
             if verdict is not None:
                 fair_use.record(settings)
-        res = srs.judged(res, verdict)
-        if res["result"] == "alternative":
+        meaning = card.get("stage") == "meaning"
+        res = srs.judged(res, verdict, meaning=meaning)
+        if res["result"] == "alternative" and not meaning:
             st = states.setdefault(card["id"], {})
             st["accepted"] = list(dict.fromkeys((st.get("accepted") or []) + [res["response"]]))[-5:]
     if res["grade"] is not None:
@@ -1305,7 +1320,7 @@ def srs_sync(user_id: str, req: SrsSyncRequest):
         elif srs.due_day(card, state) > day:
             out["status"] = "not_due"
         else:
-            res = _grade_review(settings, card, rv.response, rv.mode, day, req.language, user_id)
+            res = _grade_review(settings, card, rv.response, rv.mode, day, req.language, user_id, offline=True)
             out.update({k: res.get(k) for k in ("result", "grade", "answer", "response", "note_ru", "diff")})
             out["status"] = "unverified" if res["grade"] is None else "graded"
         seen.add(rv.id)

@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (24) — 3.11 slice 3: meaning recall judged by the LLM (live)
+- Branch `agent/meaning-recall` **from `agent/burden-tags` (PR #100)**. Roman (live, 24.12): «пусть тратит квоту». Grounded in semantic-analysis §21 (McLean 2021).
+- Decisions (reversible): the judge accepts RU or EN, free translations and typos, strict on missing parts; one call per non-exact answer, counted in the daily fair-use limit; no accepted-variant memory (Russian variants must not count as right in the Spanish steps).
+- Found while thinking it through: without a model the meaning step could never be passed → shown as the hint step then; offline pack and sync do the same.
+- Self-test (Pixel 7, no keys, before the fallback): «шаг 2 из 4: что значит», Spanish phrase shown, RU answer → «Не могу проверить» + phrase + meaning; no console errors. Tests 810 → 814.
+
+---
+
 ## 2026-12-24 (23) — 3.11 slice 2: learning-burden tags (live)
 - Branch `agent/burden-tags` **from `agent/recall-ladder` (PR #99)**. Roman (live, 24.12): meaning recall → LLM judge, quota is fine; type-B list confirmed. Grounded in semantic-analysis §23.
 - Tags are the agent's judgement for an RU + EN C1 speaker (reversible, in the unit YAML): cognate when the key word is transparent (radiador, formulario, certificado), false friend with a note (dirección ≠ direction, permanencia ≠ permanence, firmar ≠ «фирма»), opaque for frames / idioms (¿Me cobras?, Me lo llevo, Pase lo que pase).

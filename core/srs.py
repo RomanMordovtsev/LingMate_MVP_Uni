@@ -33,9 +33,13 @@ due in the next days (front + answer, shown only after the attempt); answers giv
 on the device and graded here on reconnect (`sync_day` + the same strict `check`), on the local day
 they were given, so the schedule and the daily goal count that day. The grade is never set by the client.
 Recall ladder for lesson chunks (3.11 slice 1, semantic-analysis §21): recognition is not recall, so a
-chunk card climbs three steps — `choose` (multiple choice among the unit's chunks, only the first step
+chunk card climbs the steps — `choose` (multiple choice among the unit's chunks, only the first step
 for a new item), `hint` (form recall with the first letter of every word, as in Macis et al.'s
-*a d___ silence*), `recall` (form recall, no help). A right answer moves one step up, a wrong one
+*a d___ silence*), `recall` (form recall, no help). Between the choice and the hint comes `meaning`
+(meaning recall, McLean 2021: the Spanish chunk is shown, the learner writes what it means in Russian or
+English); a free translation cannot be checked strictly by string, so an answer that is not the stored
+meaning is judged by the LLM (Roman 2026-12-24: spending quota on it is fine); without a model it is
+not graded («unverified»), as with error cards. A right answer moves one step up, a wrong one
 («again») one step down; the step is kept in the card's state (`stage`). A chunk counts as known
 («держится» in the weekly report) only at the `recall` step. Cards reviewed before the ladder existed
 have no `stage` and stay at `recall` (they were already typed from memory).
@@ -71,8 +75,10 @@ ERROR_SENTENCE_MAX_WORDS = 16
 OFFLINE_PACK_SIZE = 20           # cards kept on the device for a warm-up without internet
 OFFLINE_DAYS_AHEAD = 3           # cards due up to 3 days ahead (a weekend trip without data)
 OFFLINE_MAX_AGE_DAYS = 14        # older queued answers are dropped on sync (the schedule moved on)
-STAGES = ("choose", "hint", "recall")   # 3.11: recognition → form recall with a hint → form recall
-STAGE_RU = {"choose": "шаг 1 из 3: узнай", "hint": "шаг 2 из 3: по первым буквам", "recall": "шаг 3 из 3: по памяти"}
+STAGES = ("choose", "meaning", "hint", "recall")   # 3.11: recognition → meaning recall → form recall (hint) → form recall
+STAGE_RU = {"choose": "шаг 1 из 4: узнай", "meaning": "шаг 2 из 4: что значит", "hint": "шаг 3 из 4: по первым буквам",
+            "recall": "шаг 4 из 4: по памяти"}
+MEANING_FRONT_RU = "Что значит эта фраза? Напиши по-русски (можно и по-английски)."
 HEAVY = ("false_friend", "opaque")
 HEAVY_FACTOR = 0.7                       # interval growth of heavy chunks vs a regular one
 BURDEN_RU = {"cognate": "похоже на знакомое слово", "false_friend": "ложный друг"}
@@ -192,12 +198,22 @@ def with_state(card: dict, state: Optional[dict]) -> dict:
 
 
 def needs_judge(card: dict, res: dict) -> bool:
-    """A typed / spoken answer to an error card that is neither right nor an accent slip."""
-    return card.get("kind") == "error" and res.get("result") == "wrong"
+    """A typed / spoken answer to an error card that is neither right nor an accent slip,
+    or a meaning (3.11 `meaning` step) that is not the stored one word for word."""
+    return (card.get("kind") == "error" or card.get("stage") == "meaning") and res.get("result") == "wrong"
 
 
-def judged(res: dict, verdict: Optional[dict]) -> dict:
+def judged(res: dict, verdict: Optional[dict], meaning: bool = False) -> dict:
     """Merge the LLM verdict into a check result. None (no model) → `unverified`, not graded."""
+    if meaning:
+        if verdict is None:
+            return {**res, "result": "unverified", "grade": None,
+                    "note_ru": "Не совпало с переводом, который у меня записан, а проверить твой вариант сейчас "
+                               "не могу: модель недоступна. Карточка не засчитана — вернётся позже."}
+        if verdict["acceptable"]:
+            return {**res, "result": "alternative", "grade": "good", "note_ru": "Смысл верный!",
+                    "reason_ru": verdict.get("reason_ru", "")}
+        return {**res, "reason_ru": verdict.get("reason_ru", "")}
     if verdict is None:
         return {**res, "result": "unverified", "grade": None, "diff": None,
                 "note_ru": "Не совпало с исправлением, которое я сохранил, а проверить другой вариант сейчас не "
@@ -224,18 +240,23 @@ def first_letters(text: str) -> str:
     return re.sub(r"(\w)\w*", lambda m: m.group(1) + "…", text)
 
 
-def staged(card: dict, state: Optional[dict]) -> dict:
+def staged(card: dict, state: Optional[dict], meaning_ok: bool = True) -> dict:
     """The card as shown at its ladder step: `choose` adds up to 3 options (the answer + 2 other chunks
     of the same unit, fixed order per card), `hint` adds the first letters, `recall` adds nothing."""
     stage = stage_of(card, state)
     if stage is None:
         return card
+    if stage == "meaning" and not meaning_ok:   # no model / daily limit: a free translation cannot be judged
+        stage = "hint"
     out = {**card, "stage": stage, "stage_ru": STAGE_RU[stage]}
     if stage == "choose":
         others = sorted(card.get("siblings") or [], key=lambda o: _sha(card["id"] + o))[:2]
         if not others:            # nothing to choose from: start with the hint
-            return staged(card, {**(state or {}), "stage": "hint"})
+            return staged(card, {**(state or {}), "stage": "hint"}, meaning_ok)
         out["options"] = sorted([card["answer"]] + others, key=lambda o: _sha(card["id"] + "·" + o))
+    elif stage == "meaning":
+        out.update({"front_ru": MEANING_FRONT_RU, "prompt": card["answer"], "phrase": card["answer"],
+                    "answer": card["front_ru"], "accept": [card["front_ru"]]})
     elif stage == "hint":
         out["hint"] = first_letters(card["answer"])
     return out
@@ -257,10 +278,12 @@ def stage_note(old: Optional[str], new: Optional[str]) -> Optional[str]:
     if new == "recall" and old == "recall":
         return None
     if STAGES.index(new) > STAGES.index(old):
-        return {"hint": "В следующий раз напишешь сам(а) — с первыми буквами как подсказкой.",
+        return {"meaning": "В следующий раз покажу испанскую фразу — напишешь, что она значит.",
+                "hint": "В следующий раз напишешь сам(а) — с первыми буквами как подсказкой.",
                 "recall": "В следующий раз — по памяти, без подсказки. Тогда фраза будет считаться выученной."}[new]
     if STAGES.index(new) < STAGES.index(old):
         return {"choose": "Вернёмся к выбору из вариантов — сначала узнать, потом вспомнить.",
+                "meaning": "В следующий раз — снова: что значит эта фраза.",
                 "hint": "В следующий раз дам первые буквы как подсказку."}[new]
     return None
 
@@ -318,7 +341,7 @@ def queue(cards: Iterable[dict], states: Dict[str, dict], today: date) -> List[d
 def public(card: dict) -> dict:
     """What the client shows before the attempt: the front only (the answer comes with the check)."""
     out = {k: card[k] for k in ("id", "kind", "unit", "level", "front_ru", "category_ru", "timeline_ru", "tag_ru",
-                                "say", "options", "stage", "stage_ru", "hint") if k in card}
+                                "say", "options", "stage", "stage_ru", "hint", "phrase") if k in card}
     if card.get("prompt"):
         out["prompt"] = card["prompt"]
     return out
@@ -364,6 +387,10 @@ def check(card: dict, response: Optional[str], mode: str = "typed",
     if not response:
         return {**out, "result": "unknown", "grade": "again", **stage_feedback(card, learner_level)}
     got = _core(response)
+    if card.get("stage") == "meaning":   # 3.11: a translation — exact match, else the LLM judges (main)
+        ok = any(got == _core(a) for a in accept)
+        return {**out, "result": "correct" if ok else "wrong", "grade": "good" if ok else "again",
+                "phrase": card["phrase"], **({"explain_ru": card["explain_ru"]} if card.get("explain_ru") else {})}
     if card.get("kind") in ("judge", "listen") or card.get("stage") == "choose":
         # 3.7 да / нет, 6.1 which word, 3.11 first step of a chunk — a choice, no diff
         ok = any(got == _core(a) for a in accept)
@@ -419,7 +446,7 @@ def offline_pack(cards: List[dict], states: Dict[str, dict], today: date,
     horizon = today + timedelta(days=days_ahead)
     out = []
     for c in queue(cards, states, horizon)[:size]:
-        c = staged(c, states.get(c["id"]))
+        c = staged(c, states.get(c["id"]), meaning_ok=False)   # meaning recall needs the model (3.11)
         out.append({**public(c), "answer": c["answer"], "due": due_day(c, states.get(c["id"])).isoformat()})
     return out
 

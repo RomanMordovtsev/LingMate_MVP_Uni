@@ -60,13 +60,15 @@ def test_a_unit_chunk_with_no_siblings_starts_with_the_hint():
 
 
 def test_advance_up_and_down_and_notes():
-    assert srs.advance({}, "choose", "good")["stage"] == "hint"
+    assert srs.advance({}, "choose", "good")["stage"] == "meaning"
+    assert srs.advance({}, "meaning", "good")["stage"] == "hint"
     assert srs.advance({}, "hint", "hard")["stage"] == "recall"
     assert srs.advance({}, "recall", "good")["stage"] == "recall"
     assert srs.advance({}, "recall", "again")["stage"] == "hint"
     assert srs.advance({}, "choose", "again")["stage"] == "choose"
     assert srs.advance({"x": 1}, None, "good") == {"x": 1}
-    assert "первыми буквами" in srs.stage_note("choose", "hint")
+    assert "что она значит" in srs.stage_note("choose", "meaning")
+    assert "первыми буквами" in srs.stage_note("meaning", "hint")
     assert "выученной" in srs.stage_note("hint", "recall")
     assert srs.stage_note("recall", "recall") is None and srs.stage_note(None, None) is None
 
@@ -97,7 +99,8 @@ def test_api_climbs_the_ladder(client):
     assert card["stage"] == "choose" and len(card["options"]) == 3 and "answer" not in card
     answer = next(x.es for x in UNIT.chunks if srs.chunk_card_id(UNIT.id, x.es) == card["id"])
     r = c.post("/api/srs/u1/review", json={"card_id": card["id"], "response": answer}).json()
-    assert r["grade"] == "good" and r["state"]["stage"] == "hint" and "первыми буквами" in r["stage_next_ru"]
+    assert r["grade"] == "good" and r["state"]["stage"] == "meaning"
+    s = main.store.get_settings("u1"); s["srs"]["es"][card["id"]]["stage"] = "hint"; main.store.save_settings("u1", s)
     # wrong typed answer at the hint step → back to the choice, due again today
     states = main.store.get_settings("u1")["srs"]["es"]
     states[card["id"]]["due"] = "2026-01-01"
@@ -106,7 +109,7 @@ def test_api_climbs_the_ladder(client):
     again = next(x for x in q["cards"] if x["id"] == card["id"])
     assert again["stage"] == "hint" and again["hint"] == srs.first_letters(answer)
     r = c.post("/api/srs/u1/review", json={"card_id": card["id"], "response": "nada que ver"}).json()
-    assert r["grade"] == "again" and r["state"]["stage"] == "choose"
+    assert r["grade"] == "again" and r["state"]["stage"] == "meaning"
     pack = c.get("/api/srs/u1/offline-pack?language=es").json()["cards"]
     chunks = [x for x in pack if x["kind"] == "chunk"]
     assert chunks and all(x["stage"] in srs.STAGES and x["answer"] for x in chunks)

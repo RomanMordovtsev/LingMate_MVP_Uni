@@ -313,6 +313,27 @@ class LLMService:
             return None
         return {"acceptable": result["acceptable"], "reason_ru": str(result.get("reason_ru") or "")[:300]}
 
+    def judge_meaning(self, *, phrase: str, meaning: str, response: str,
+                      target_language: str = "es-ES") -> Optional[Dict[str, Any]]:
+        """Warm-up meaning recall (3.11, Roman 2026-12-24: quota is fine): the learner wrote what a
+        target-language chunk means, in Russian or English, in other words than the stored meaning.
+        None = no model reachable (not graded). Returns {"acceptable": bool, "reason_ru": str}."""
+        if not self.is_configured():
+            return None
+        system_prompt = (
+            "You check a vocabulary meaning-recall answer. Target language: " + target_language + ".\n"
+            "The learner saw PHRASE and wrote what it means (RESPONSE, in Russian or English). REFERENCE is one "
+            "right meaning. RESPONSE is acceptable if it gives the same meaning in this situation: free "
+            "translation, other words, a looser or more literal rendering and typos are fine. It is not "
+            "acceptable if a key part is missing or wrong (who does what, negation, time, the object), or if it "
+            "is only a vague guess. Be strict when unsure.\n"
+            'Answer JSON only: {"acceptable": true|false, "reason_ru": "<one short sentence in Russian>"}')
+        user_prompt = json.dumps({"PHRASE": phrase, "REFERENCE": meaning, "RESPONSE": response}, ensure_ascii=False)
+        result, _ = self._try_chain(system_prompt, user_prompt)
+        if not isinstance(result, dict) or not isinstance(result.get("acceptable"), bool):
+            return None
+        return {"acceptable": result["acceptable"], "reason_ru": str(result.get("reason_ru") or "")[:300]}
+
     def lesson_turn(
         self,
         *,
