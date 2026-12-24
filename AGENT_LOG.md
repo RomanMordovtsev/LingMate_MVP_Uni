@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 — 3.2 slice 1: feedback policy engine (live)
+- Branch `agent/feedback-policy` from `agent/dev` (no open PRs, no comments from Roman on #73–#77). Notion page last edited 18.12, all entries already synced. docs/feedback: nothing new.
+- `core/feedback_policy.py` (pure) + `apply_feedback_policy` in `/api/chat` and `/api/lesson/message` before the turn is logged; UI: prompt block with hints / «Показать ответ», «Почему?» folded on recasts, «позже в курсе» note. Grounded in morphosyntax §2, §10; sla §4–6; syllabus-design §5–6; Roman 2026-12-02 (strict check, stage-appropriate feedback).
+- Decisions (reversible): "beyond the stage" = above the learner's next level (as everywhere else in the app); errors beyond it are shown, not ignored (Roman's strict-check rule beats the roadmap's "ignore"); category levels for es: mood B1, tense_aspect / clitic A2, rest A1, raised by subjunctive / si-clause markers in the corrected text.
+- Self-test (Pixel 7, fresh DB, no keys): a message from es_roman.jsonl → fallback reply, no console errors; four mocked corrections (prompt / recast / later / persistent) render as intended; prompt hints first showed the whole sentence and repeated the label → now only the wrong fragment («la»), reason line shortened; buttons were full-width → inline. Tests 713 → 720.
+
+---
+
 ## 2026-12-24 (night) — 5.8: one-shot comparison script for the free models (live)
 - Branch `agent/compare-free-now` from `agent/dev` (#67–#76 merged). Roman wants to register keys now and compare as many models as possible before the 25.12 limit reset.
 - This cloud session has no browser and no link to his computer, so he signs up himself (links in the doc); `scripts/compare_free_models.ps1` runs every `.env` endpoint × several models (Groq 5, Cloudflare 6 cheap first, OpenRouter 2), skips duplicates, then `eval.compare`. OpenRouter lines added to the doc.

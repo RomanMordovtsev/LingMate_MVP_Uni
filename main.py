@@ -27,6 +27,7 @@ from core import pretask, roleplay
 from core import lesson_flow
 from core import srs
 from core import mastery
+from core import feedback_policy
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -122,6 +123,31 @@ def _count_model_use(user_id: str, result: dict, quota: dict) -> None:
             if fair_use.note_once(settings):  # said once a day, not under every simple-mode reply
                 store.save_settings(user_id, settings)
                 result["quota_note_ru"] = fair_use.QUOTA_NOTE_RU.format(limit=quota["limit"])
+
+
+_POLICY_CF = {"later": "recast", "prompt": "elicitation", "metalinguistic": "metalinguistic",
+              "explicit": "explicit", "recast": "recast"}
+
+
+def apply_feedback_policy(user_id: str, result: dict, settings: dict) -> None:
+    """Roadmap 3.2: decide how to show the turn's correction from the learner's data (stage, error
+    log, free-production evidence). Runs before the turn is logged, so `seen` = earlier turns only.
+    The CF type actually shown is recorded in the error log; the model's choice stays `cf_type_model`."""
+    corr = result.get("correction")
+    if result.get("source") == "fallback" or not isinstance(corr, dict):
+        return
+    language = settings.get("target_language") or "es"
+    entries = store.get_errors(user_id)
+    known = feedback_policy.known_categories((settings.get("free_use") or {}).get(language) or {},
+                                             curriculum(language))
+    persistent = [p["category"] for p in summarize(entries)["persistent"]]
+    policy = feedback_policy.decide(corr, learner_level=settings.get("level"), language=language,
+                                    persistent=persistent, known=known,
+                                    seen=feedback_policy.seen_categories(entries, language))
+    if policy:
+        corr["cf_type_model"] = corr.get("cf_type")
+        corr["cf_type"] = _POLICY_CF[policy["mode"]]
+        corr["policy"] = policy
 
 
 def log_error(user_id: str, result: dict, *, mode: str, message: str,
@@ -415,6 +441,7 @@ def chat(req: ChatRequest):
         "vocabulary": clean_vocab(result.get("vocab", []))
     }
     store.save_progress_note(req.user_id, progress_note)
+    apply_feedback_policy(req.user_id, result, settings)
     log_error(req.user_id, result, mode="free_talk", message=req.message, settings=settings)
     _record_free_use(req.user_id, req.message, result, mode="free_talk")
     result["mastered_new"] = _update_mastery(req.user_id)
@@ -480,6 +507,7 @@ def lesson_message(req: LessonMessageRequest):
         "completed_scenarios": [lesson["scenario_id"]] if result.get("should_finish") else []
     }
     store.save_progress_note(req.user_id, progress_note)
+    apply_feedback_policy(req.user_id, result, settings)
     log_error(req.user_id, result, mode="lesson", message=req.message, settings=settings,
               scenario_id=lesson.get("scenario_id"))
 
