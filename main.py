@@ -28,6 +28,7 @@ from core import lesson_flow
 from core import srs
 from core import mastery
 from core import feedback_policy
+from core import scenario_repeat
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -463,6 +464,8 @@ def lesson_start(req: LessonStartRequest):
     tip = pretask.scenario_tip(store.get_errors(req.user_id), lesson.get("target_language"))
     lesson["form_tip"] = tip
     lesson["teacher_notes"] = lesson.get("teacher_notes", "") + pretask.focus_note(tip)
+    # 3.4: a repeat of a finished scenario comes with new details (morphosyntax §5).
+    repeat = scenario_repeat.apply(lesson, req.scenario_id, settings.get("scenario_reps") or {})
     store.save_active_lesson(req.user_id, {"scenario_id": req.scenario_id, **lesson})
 
     intro = {
@@ -472,6 +475,7 @@ def lesson_start(req: LessonStartRequest):
         "example_dialogue": lesson["example_dialogue"],
         "key_phrases": lesson["key_phrases"],
         "form_tip": tip,
+        "repeat": repeat,
         # 4.9: intercultural note + one reflection question (multilingual-education §2)
         "culture_ru": lesson.get("culture_ru", ""),
         "reflection_ru": lesson.get("reflection_ru", ""),
@@ -521,6 +525,11 @@ def lesson_message(req: LessonMessageRequest):
         store.save_active_lesson(req.user_id, lesson)
         if result.get("should_finish"):
             result["roleplay_summary"] = _finish_roleplay(req.user_id, lesson, finished=True)
+    elif result.get("should_finish") and lesson.get("scenario_id") in SCENARIOS:
+        fresh = store.get_settings(req.user_id) or {}
+        result["repeat_next"] = scenario_repeat.record(fresh.setdefault("scenario_reps", {}),
+                                                       lesson["scenario_id"], datetime.now().date())
+        store.save_settings(req.user_id, fresh)
     result["mastered_new"] = _update_mastery(req.user_id)
 
     return result
@@ -769,6 +778,10 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
     # C.4: mastery on evidence (not steps) + one earlier unit for spiral review.
     result["mastery"] = _mastery_overview(user_id, settings, language, units)
     result["review_unit"] = mastery.review_suggestion(units, result["mastery"])
+    # 3.4: one finished scenario due for a repeat with new details.
+    due = scenario_repeat.due(settings.get("scenario_reps") or {}, SCENARIOS, language, today)
+    result["scenario_repeat"] = ({**due[0], "title": scenario_templates.render(due[0]["scenario_id"], settings)["title"]}
+                                 if due else None)
     # C.5: Yuji remembers the last session and proposes the week's plan (derived, nothing new stored
     # except the week's first plan snapshot for the weekly report, 5.2).
     titles = {u.id: u.title_ru for u in units}

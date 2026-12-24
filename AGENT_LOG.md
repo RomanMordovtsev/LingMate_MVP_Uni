@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (2) — 3.4 slice 1: scenario repeats with new details (live)
+- Branch `agent/scenario-repeat` **from `agent/feedback-policy` (PR #78)** to avoid ROADMAP / AGENT_LOG conflicts. One open PR (#78) before this one, so rule 2a allowed a feature. docs/feedback: all of 2026-12-05 already handled on 06.12 (L1 attribution, vocab JSON, voice choice), nothing new; Notion unchanged since 18.12.
+- Decisions (reversible): spacing 3 / 7 / 14 / 30 days (as the SRS, multilingual-education §4); a repeat starts only from a finished run (`should_finish`); state in settings, not a new table.
+- Self-test (Pixel 7, settings with a run due): «Сегодня» → «Пора повторить сценарий «Cafetería en Vitoria-Gasteiz»» → button → intro with the repeat note and the new situation line; a message from Roman's notes sent, no console errors. Found and fixed: «в этот раз в этот раз» (detail text), the button did nothing when the dropdown had not been filled yet. Tests 720 → 725.
+
+---
+
 ## 2026-12-24 — 3.2 slice 1: feedback policy engine (live)
 - Branch `agent/feedback-policy` from `agent/dev` (no open PRs, no comments from Roman on #73–#77). Notion page last edited 18.12, all entries already synced. docs/feedback: nothing new.
 - `core/feedback_policy.py` (pure) + `apply_feedback_policy` in `/api/chat` and `/api/lesson/message` before the turn is logged; UI: prompt block with hints / «Показать ответ», «Почему?» folded on recasts, «позже в курсе» note. Grounded in morphosyntax §2, §10; sla §4–6; syllabus-design §5–6; Roman 2026-12-02 (strict check, stage-appropriate feedback).

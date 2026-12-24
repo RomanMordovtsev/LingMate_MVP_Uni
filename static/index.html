@@ -337,6 +337,7 @@
     .correction-transfer { margin-top: 6px; font-size: 0.92em; }
     .correction-transfer .tn-title { font-weight: 600; }
     .correction-reason { margin-top: 4px; font-size: 0.9em; }
+    .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
     .correction-why { margin-top: 4px; font-size: 0.95em; }
     .correction-why summary { cursor: pointer; color: #475467; }
     .correction-prompt mark { background: #fef0c7; color: inherit; border-radius: 3px; padding: 0 1px; }
@@ -1446,8 +1447,35 @@ async function startLesson() {
     </ul>
   `;
   if (data.form_tip) intro.insertBefore(formTipBox(data.form_tip), intro.children[4] || null);  // after goal + situation
+  if (data.repeat) {
+    const r = el('div', '🔁 Повтор сценария (ты уже проходил(а) его ' + data.repeat.count + ' ' + timesRu(data.repeat.count) + ')'
+      + (data.repeat.detail_ru ? ': ' + data.repeat.detail_ru + '.' : '. Попробуй сказать всё увереннее и точнее.'), 'scenario-repeat');
+    intro.insertBefore(r, intro.children[1] || null);
+  }
   const cul = cultureBox(data.culture_ru, data.reflection_ru);
   if (cul) intro.appendChild(cul);
+}
+
+function timesRu(n) {
+  const m10 = n % 10, m100 = n % 100;
+  return (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? 'раза' : 'раз';
+}
+
+function repeatDayRu(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  const days = Math.round((d - new Date()) / 86400000);
+  if (days <= 1) return 'завтра';
+  return 'через ' + days + ' ' + (days % 10 === 1 && days % 100 !== 11 ? 'день' : (days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14)) ? 'дня' : 'дней');
+}
+
+// Roadmap 3.4: start a finished scenario again from «Сегодня» (new details come from the server).
+function startScenarioRepeat(scenarioId) {
+  const sel = document.getElementById('scenarioSelect');
+  if (sel && ![...sel.options].some(o => o.value === scenarioId)) refreshScenarioDropdown();
+  if (!sel || ![...sel.options].some(o => o.value === scenarioId)) return;
+  sel.value = scenarioId;
+  closePractice(); closeInput();
+  startLesson().then(() => { const i = document.getElementById('lessonIntro'); if (i && i.scrollIntoView) i.scrollIntoView({ behavior: 'smooth' }); });
 }
 
 // Roadmap 4.9: intercultural note + one reflection question (multilingual-education §2).
@@ -1508,6 +1536,10 @@ async function sendLesson() {
       completionDiv.style.background = '#d1fadf';
       completionDiv.style.fontWeight = '600';
       completionDiv.textContent = uiLabel('lesson_complete');
+      if (data.repeat_next && data.repeat_next.due) {
+        // Roadmap 3.4: the same scenario comes back days later with other details.
+        completionDiv.appendChild(el('div', '🔁 Повторим этот сценарий ' + repeatDayRu(data.repeat_next.due) + ', с другими деталями.', 'muted'));
+      }
       document.getElementById('lessonBox').appendChild(completionDiv);
       document.getElementById('lessonBox').scrollTop = document.getElementById('lessonBox').scrollHeight;
       document.getElementById('lessonInput').disabled = true;
@@ -1714,6 +1746,14 @@ function renderLessonToday(f, titles) {
   if (rest.length) {
     box.appendChild(el('div', 'Остальное в уроке: ' + rest.map(st => stepLabel(f, st)).join(' → ')
       + '. Цель — это минимум на день: можно пройти всё сразу или разложить по дням.', 'muted'));
+  }
+  const sr = f.scenario_repeat;
+  if (sr) {
+    box.appendChild(el('div', '🔁 Пора повторить сценарий «' + sr.title + '»' + (sr.detail_ru ? ' — в этот раз ' + sr.detail_ru : '') + '.'));
+    const b = el('button', 'Повторить сценарий', 'ghost');
+    b.type = 'button';
+    b.onclick = () => startScenarioRepeat(sr.scenario_id);
+    box.appendChild(b);
   }
   renderWeekPlan(box, f.week, titles);
   renderWeekly(box);
