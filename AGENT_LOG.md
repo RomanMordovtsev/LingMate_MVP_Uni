@@ -4,6 +4,12 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (15) — 3.2 slice 2: the policy in the prompt (live)
+- Branch `agent/policy-prompt` **from `agent/calques-from-speech` (PR #91)**. Roman (live): continue with more PRs; agreed to a batch of ~10–15 in the same chain, one report.
+- No UI change → API-level check only: the note reaches the model once the learner has a known form. Tests 780 → 783.
+
+---
+
 ## 2026-12-24 (14) — Roman's answers: calques from his own speech (3.7 slice 2), Basque signs checked
 - Branch `agent/calques-from-speech` **from `agent/basque-layer` (PR #90)**, so the chain #78 → #90 merges unchanged.
 - Roman (live, 24.12): (1) #82 — he does not speak enough to notice calques himself → the app tracks them: listed calques found in his messages + calques the model finds (transfer corrections) decide the deck; (2) check Basque against real signs → the Basque Government sign dictionary «Errotuluen Hiztegia» (2009, entry numbers in the YAML): Udala is the council on logos, the building sign is Udaletxea; «Geltokia» alone is not a sign (Tren-geltokia / Autobus-geltokia); added Bultza / Tira (doors, like his note TIRAR / EMPUJAR 03.12), Informazioa, Igogailua, Ez erre, Kontuz!; (3) deck growth is fine (his Anki limit is 20 new cards a day); (4) «later, not hidden» in 3.2 confirmed.

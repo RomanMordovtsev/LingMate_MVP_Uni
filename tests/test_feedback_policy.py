@@ -117,3 +117,56 @@ def test_chat_applies_policy_records_cf_type_and_escalates(tmp_path, monkeypatch
                            created_at=(now - timedelta(days=d)).isoformat(timespec="seconds"))
     fourth = client.post("/api/chat", json={"user_id": "u", "message": "Tengo la problema."}).json()
     assert fourth["correction"]["policy"]["reason"] == "persistent"
+
+
+# --- slice 2: the policy goes into the prompt before the turn ----------------
+def test_prompt_note():
+    assert fp.prompt_note() == ""
+    note = fp.prompt_note(known=["gender", "spelling_accent"], persistent=["preposition"])
+    assert "noun gender" in note and "spelling" not in note and "elicitation" in note
+    assert "do NOT say the corrected form" in note and "prepositions" in note and "metalinguistic" in note
+
+
+def test_chat_passes_policy_note_to_the_model(tmp_path, monkeypatch):
+    monkeypatch.setenv("LINGMATE_DB_PATH", str(tmp_path / "api.db"))
+    import main
+    importlib.reload(main)
+    from fastapi.testclient import TestClient
+    seen = {}
+
+    class Svc:
+        def free_talk(self, **kw):
+            seen["note"] = kw.get("policy_note")
+            return {"reply": "Vale.", "source": "gemini", "vocab": [], "correction": None}
+
+    client = TestClient(main.app)
+    client.post("/api/setup", json={"user_id": "u", "target_language": "es", "level": "A2"})
+    main.llm = Svc()
+    client.post("/api/chat", json={"user_id": "u", "message": "Hola"})
+    assert seen["note"] == ""
+    s = main.store.get_settings("u")
+    s["free_use"] = {"es": {"es-a2-en-casa": {"genero_no_o_a": {"clean": 1}}}}
+    main.store.save_settings("u", s)
+    client.post("/api/chat", json={"user_id": "u", "message": "Hola"})
+    assert "noun gender" in seen["note"]
+
+
+def test_free_talk_prompt_includes_the_note():
+    from core.llm.base import LLMProvider
+    from core.llm_service import LLMService
+
+    class P(LLMProvider):
+        name = "fake"
+
+        def is_configured(self):
+            return True
+
+        def generate_json(self, system_prompt, user_prompt):
+            self.system = system_prompt
+            return {"reply": "Vale.", "correction": None, "vocab": [], "encouragement": ""}
+
+    prov = P()
+    LLMService(provider=prov).free_talk(settings={"target_language": "es", "native_language": "ru", "level": "A2"},
+                                        progress={}, history=[], message="Hola",
+                                        policy_note=fp.prompt_note(known=["gender"]))
+    assert "FEEDBACK POLICY" in prov.system

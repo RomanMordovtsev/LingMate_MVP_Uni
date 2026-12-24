@@ -136,6 +136,15 @@ _POLICY_CF = {"later": "recast", "prompt": "elicitation", "metalinguistic": "met
               "explicit": "explicit", "recast": "recast"}
 
 
+def policy_note(user_id: str, settings: dict) -> str:
+    """3.2 slice 2: the learner's known / persistent categories for the prompt (before the turn)."""
+    language = settings.get("target_language") or "es"
+    known = feedback_policy.known_categories((settings.get("free_use") or {}).get(language) or {},
+                                             curriculum(language))
+    persistent = [p["category"] for p in summarize(store.get_errors(user_id))["persistent"]]
+    return feedback_policy.prompt_note(known=known, persistent=persistent)
+
+
 def apply_feedback_policy(user_id: str, result: dict, settings: dict, message: str = "") -> None:
     """Roadmap 3.2: decide how to show the turn's correction from the learner's data (stage, error
     log, free-production evidence). Runs before the turn is logged, so `seen` = earlier turns only.
@@ -455,6 +464,7 @@ def chat(req: ChatRequest):
         history=history,
         message=req.message,
         use_model=quota["allowed"],
+        policy_note=policy_note(req.user_id, settings) if quota["allowed"] else "",
     )
     _count_model_use(req.user_id, result, quota)
 
@@ -534,6 +544,7 @@ def lesson_message(req: LessonMessageRequest):
         history=history,
         message=req.message,
         use_model=quota["allowed"],
+        policy_note=policy_note(req.user_id, settings) if quota["allowed"] else "",
     )
     _count_model_use(req.user_id, result, quota)
 
