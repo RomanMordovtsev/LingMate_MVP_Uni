@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (13) — 4.11 slice 1: Basque layer (live)
+- Branch `agent/basque-layer` **from `agent/caf-trends` (PR #89)**. Grounded in multilingual-education §11 (Cenoz 2008; street use ≈ 4% in Vitoria → «see more than hear»).
+- Decisions (reversible): recognition only (Spanish stays the target, no SRS pressure); shown only for Basque Country cities in the profile; the Basque forms are common signage/greeting words, flagged for a Basque speaker to confirm.
+- Self-test (Pixel 7, city Vitoria-Gasteiz): section renders all groups + school models; no console errors. Tests 775 → 778.
+
+---
+
 ## 2026-12-24 (12) — 5.9 slice 1: written CAF trends + feature log (live)
 - Branch `agent/caf-trends` **from `agent/can-do-tracker` (PR #88)**.
 - Decisions (reversible): errors per 100 words only over model-checked words (offline turns have no corrections, they would fake accuracy); MATTR instead of raw TTR (length-independent); the feature log starts with the features of this run (older ones have no honest first day).
