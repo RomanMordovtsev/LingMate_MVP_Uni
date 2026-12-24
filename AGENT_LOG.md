@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (26) — 3.11 slice 5: key chunks made noticeable in the input step (live)
+- Branch `agent/massed-chunks` **from `agent/type-b-words` (PR #102)**. Roman (live, 24.12): «продолжай, делай как можно больше, чтобы не страдало качество»; agreed with the burden tags (#100).
+- Found: most dialogues use each key chunk once and 1–5 chunks of a unit not at all, so §22's massed encounter is not there yet; this slice makes the encounter noticeable and shows the gap; rewriting dialogues for 2–3 uses per chunk is the next slice (content work).
+- Self-test (Pixel 7): «Busco piso» → «Фразы урока» block, ¿Hay ascensor? «В диалоге: 2 раза» with both lines marked; first wording «встретится в упражнениях» was not guaranteed → «запомни фразу целиком». No console errors. Tests 817 → 819.
+
+---
+
 ## 2026-12-24 (25) — 3.11 slice 4: type-B words (live)
 - Branch `agent/type-b-words` **from `agent/meaning-recall` (PR #101)**. Roman (live, 24.12) confirmed the list alta, baja, cita, recibo, cuota. Grounded in semantic-analysis §24.
 - Examples written for es-ES, B1-ish situations of the A2 units (trámites, centro de salud, piso, tienda de móviles); baja has two senses (больничный / отказ от услуги). recibo's everyday side is «yo recibo» — the clash a learner actually meets.
