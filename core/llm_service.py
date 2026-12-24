@@ -261,6 +261,7 @@ class LLMService:
         history: List[Dict[str, Any]],
         message: str,
         use_model: bool = True,
+        policy_note: str = "",
     ) -> Dict[str, Any]:
         # use_model=False: the learner's daily model limit is reached (core/fair_use.py, C.8 f).
         if not use_model or not self.is_configured():
@@ -271,7 +272,8 @@ class LLMService:
         ask = detect_ask(message, settings.get("target_language"))  # 3.5: «¿cómo se dice…?»
         system_prompt = (SYSTEM_FREE_TALK.format(**settings) + persona_prompt(settings)
                          + correction_contract(settings)
-                         + profile_context(settings) + prompt_hints(settings) + ask_note(ask, settings))
+                         + profile_context(settings) + prompt_hints(settings) + ask_note(ask, settings)
+                         + policy_note)
         user_prompt = json.dumps(
             {
                 "history": history[-8:],
@@ -319,6 +321,7 @@ class LLMService:
         history: List[Dict[str, Any]],
         message: str,
         use_model: bool = True,
+        policy_note: str = "",
     ) -> Dict[str, Any]:
         if not use_model or not self.is_configured():
             result = self._fallback_lesson_turn(message, lesson, history)
@@ -331,7 +334,7 @@ class LLMService:
             **settings,
         ) + persona_prompt(settings, mode="lesson") + correction_contract(settings) \
             + profile_context(settings) + prompt_hints(settings) \
-            + ask_note(detect_ask(message, target_language), settings)
+            + ask_note(detect_ask(message, target_language), settings) + policy_note
         user_prompt = json.dumps(
             {
                 "lesson": {k: v for k, v in lesson.items() if k not in ("said", "started_at")},

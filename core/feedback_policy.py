@@ -150,3 +150,29 @@ def decide(correction: Optional[Dict[str, Any]], *, learner_level: Optional[str]
     if cat not in set(seen):
         return out("explicit", "new")
     return out("recast", "repeat")
+
+
+CAT_EN = {"article": "articles", "gender": "noun gender", "agreement": "agreement", "ser_estar": "ser / estar",
+          "tense_aspect": "past tenses / aspect", "mood": "subjunctive / mood", "preposition": "prepositions",
+          "clitic": "object pronouns", "word_order": "word order", "lexical": "word choice",
+          "spelling_accent": "spelling / accents", "register": "tú / usted register"}
+
+
+def prompt_note(*, known: Iterable[str] = (), persistent: Iterable[str] = ()) -> str:
+    """Slice 2: tell the model the policy *before* it answers, so its reply does not recast a form the
+    UI will ask the learner to fix themselves (morphosyntax §2: prompts for known forms)."""
+    known = [c for c in CAT_EN if c in set(known) and c != "spelling_accent"]
+    persistent = [c for c in CAT_EN if c in set(persistent)]
+    if not known and not persistent:
+        return ""
+    lines = ["", "FEEDBACK POLICY (roadmap 3.2):"]
+    if known:
+        lines.append("- The learner has already used these correctly in free speech: "
+                     + ", ".join(CAT_EN[c] for c in known) + ". If the error is in one of them, set cf_type"
+                     " \"elicitation\" and do NOT say the corrected form in the reply text (the app asks the"
+                     " learner to fix it themselves); the correction object still has the corrected form.")
+    if persistent:
+        lines.append("- Persistent errors (several weeks): " + ", ".join(CAT_EN[c] for c in persistent)
+                     + ". For these, set cf_type \"metalinguistic\" and give the rule in one short sentence"
+                     " in explanation.")
+    return "\n".join(lines) + "\n"
