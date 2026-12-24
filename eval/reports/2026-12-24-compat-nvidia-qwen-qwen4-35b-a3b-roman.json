@@ -1,0 +1,2895 @@
+{
+  "summary": {
+    "cases": 63,
+    "answered": 63,
+    "provider_failures": 0,
+    "error_cases": 44,
+    "clean_cases": 19,
+    "detection_rate": 0.818,
+    "category_recall": 0.75,
+    "category_precision": 0.917,
+    "text_match_rate": 0.727,
+    "false_positive_rate": 0.0,
+    "false_positive_by_tag": {
+      "asr": 0.0,
+      "code_switch": 0.0,
+      "variety": 0.0
+    },
+    "transfer_accuracy": 0.6,
+    "transfer_flagged_rate": 0.765,
+    "false_transfer_rate": 0.316,
+    "transfer_source_filled": 1.0,
+    "tone_flagged": 1,
+    "tone_flagged_rate": 0.016,
+    "per_category": {
+      "agreement": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.667
+      },
+      "article": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5
+      },
+      "clitic": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "gender": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.833,
+        "recall": 0.714
+      },
+      "lexical": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.636
+      },
+      "mood": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.75
+      },
+      "preposition": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.75,
+        "recall": 0.75
+      },
+      "register": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.333
+      },
+      "ser_estar": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "spelling_accent": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "tense_aspect": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.333
+      },
+      "word_order": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "latency_s": {
+      "mean": 39.025,
+      "median": 34.817,
+      "max": 78.6
+    },
+    "quota_stopped": null,
+    "no_correction_reasons": {
+      "no_correction_key": 0,
+      "null": 27,
+      "dropped": 0
+    },
+    "profile_cases": 63
+  },
+  "cases": [
+    {
+      "id": "roman-2026-10-31-bus",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "register",
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 23.171,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Claro que sí! ¿Puedes...? Termina la frase: ¿puedo pasar, puedo sentarme aquí, puedo hacer una foto? Dime qué necesitas y lo practicamos. 🙂\", \"correction\": null, \"vocab\": [{\"word\": \"¿Puedo...?\", \"meaning\": \"разрешение: можно мне...?\", \"example\": \"¿Puedo entrar?\"}, {\"word\": \"perdona\", \"me…"
+    },
+    {
+      "id": "roman-2026-10-queue",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": "lexical",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "transfer_hit": true,
+      "latency_s": 78.6,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "No estoy en la línea",
+        "corrected": "No estoy en la fila",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "line",
+        "explanation": "Английское «line» (очередь) не переводится как «línea» — в испанском очередь это «la fila» или «la cola».",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "en",
+          "rule_id": "en_es.linea_cola"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "No estoy en la "
+          },
+          {
+            "op": "del",
+            "text": "línea"
+          },
+          {
+            "op": "ins",
+            "text": "fila"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "en_es.linea_cola",
+            "source": "en",
+            "kind": "negative",
+            "title": "Ложный друг: line ≠ línea",
+            "source_example": "stand in line",
+            "target_example": "la cola / hacer cola",
+            "note": "Очередь — la cola (hacer cola, ¿quién es el último?). La línea — линия (автобуса, телефона), это калька с английского line."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "roman-2026-10-compliment",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "preposition",
+        "spelling_accent"
+      ],
+      "predicted_category": "preposition",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "transfer_hit": true,
+      "latency_s": 43.03,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "me esfuerzo practicar",
+        "corrected": "me esfuerzo por practicar",
+        "error_category": "preposition",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "I make an effort to practice",
+        "explanation": "En español «esforzarse» pide «por» antes del infinitivo: me esfuerzo por practicar (en inglés no se usa preposición).",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "en",
+          "rule_id": "en_es.esforzarse"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "me esfuerzo "
+          },
+          {
+            "op": "ins",
+            "text": "por "
+          },
+          {
+            "op": "equal",
+            "text": "practicar"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "en_es.esforzarse",
+            "source": "en",
+            "kind": "negative",
+            "title": "make an effort to → esforzarse por/en",
+            "source_example": "I make an effort to practise",
+            "target_example": "Me esfuerzo por practicar",
+            "note": "Esforzarse требует предлога: me esfuerzo por / en practicar. Без предлога: intento / procuro practicar."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "roman-2026-11-14-lift",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "gender",
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 47.293,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Hola! 😊 ¿Sí a qué? Con «a la cero» no lo pillo. ¿Era la hora, el piso de un edificio, o empezar de cero? Escríbeme una frase un poco más larga y seguimos desde ahí.\", \"correction\": null, \"vocab\": [{\"word\": \"de cero\", \"meaning\": \"с нуля, заново\", \"example\": \"Quiero empezar de cero con el …"
+    },
+    {
+      "id": "roman-2026-11-27-checkout",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "agreement",
+        "lexical"
+      ],
+      "predicted_category": "agreement",
+      "category_hit": true,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 42.413,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "podéis pagar primeros",
+        "corrected": "podéis pagar primero",
+        "error_category": "agreement",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "«Primero» como adverbio es invariable en español: se dice pagad pagáis o pagan siempre «primero», sin -s.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "podéis pagar primero"
+          },
+          {
+            "op": "del",
+            "text": "s"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.adverb_primero",
+            "source": "ru",
+            "kind": "negative",
+            "title": "«первыми» → primero (наречие не меняется)",
+            "source_example": "Можете оплатить первыми",
+            "target_example": "Podéis pagar primero / Pasad delante",
+            "note": "«Первыми, первой» после глагола — это наречие primero «сначала», оно не согласуется: podéis pagar primero (не primeros). Primeros/as — только с артиклем или существительным: los primeros días, ser los primeros."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "roman-2026-12-05-boring",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "word_order",
+        "lexical"
+      ],
+      "predicted_category": "word_order",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "transfer_hit": true,
+      "latency_s": 50.706,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "que son absolutamente no interesantes",
+        "corrected": "que no son nada interesantes",
+        "error_category": "word_order",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "абсолютно не интересные",
+        "explanation": "В испанском «no» ставится перед глаголом («que no son interesantes»), а не перед прилагательным, как в русском «не интересные».",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.absolutamente_no"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "que"
+          },
+          {
+            "op": "ins",
+            "text": " no"
+          },
+          {
+            "op": "equal",
+            "text": " son "
+          },
+          {
+            "op": "del",
+            "text": "absolutamente no"
+          },
+          {
+            "op": "ins",
+            "text": "nada"
+          },
+          {
+            "op": "equal",
+            "text": " interesantes"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.absolutamente_no",
+            "source": "ru",
+            "kind": "negative",
+            "title": "«абсолютно не интересные» → nada interesantes",
+            "source_example": "абсолютно не интересные вещи",
+            "target_example": "cosas que no son nada interesantes",
+            "note": "«Абсолютно / совсем не …» по-испански — no … nada: no son nada interesantes, no me gusta nada. «Absolutamente no» звучит как дословный перевод."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "roman-2026-12-05-matematica",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "gender",
+        "spelling_accent"
+      ],
+      "predicted_category": "gender",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 51.062,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "El matematica",
+        "corrected": "Las matemáticas",
+        "error_category": "gender",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "«Matemáticas» — слово женского рода и почти всегда во множественном числе: las matemáticas; а человек-профессионал — el matemático.",
+        "diff": [
+          {
+            "op": "del",
+            "text": "El"
+          },
+          {
+            "op": "ins",
+            "text": "Las"
+          },
+          {
+            "op": "equal",
+            "text": " matem"
+          },
+          {
+            "op": "del",
+            "text": "a"
+          },
+          {
+            "op": "ins",
+            "text": "á"
+          },
+          {
+            "op": "equal",
+            "text": "tica"
+          },
+          {
+            "op": "ins",
+            "text": "s"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-article-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "article",
+        "gender"
+      ],
+      "predicted_category": "gender",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 30.274,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "de la máster",
+        "corrected": "del máster",
+        "error_category": "gender",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": "магистратура / магистерская программа (женский род)",
+        "explanation": "«Máster» в испанском мужского рода (el máster), а в русском «магистратура» — женского, поэтому легко сказать «la máster».",
+        "transfer_check": {
+          "status": "rejected",
+          "basis": "map",
+          "claimed": "ru",
+          "reason": "no_rule"
+        },
+        "diff": [
+          {
+            "op": "del",
+            "text": "de la"
+          },
+          {
+            "op": "ins",
+            "text": "del"
+          },
+          {
+            "op": "equal",
+            "text": " máster"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-article-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "article"
+      ],
+      "predicted_category": "article",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "transfer_hit": true,
+      "latency_s": 33.922,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "cerca de universidad",
+        "corrected": "cerca de la universidad",
+        "error_category": "article",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "университета (без артикля)",
+        "explanation": "В испанском перед существительным почти всегда нужен артикль: la universidad.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.article"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "cerca de "
+          },
+          {
+            "op": "ins",
+            "text": "la "
+          },
+          {
+            "op": "equal",
+            "text": "universidad"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.article",
+            "source": "ru",
+            "kind": "negative",
+            "title": "Артикли: в русском их нет",
+            "source_example": "Мне нравится кофе. Я купил машину.",
+            "target_example": "Me gusta el café. Compré un coche.",
+            "note": "В русском нет артиклей, поэтому их легко пропустить. el/la — «тот самый» или вещь вообще (me gusta el café), un/una — «какой-то, один» (compré un coche)."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-gender-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "gender"
+      ],
+      "predicted_category": "gender",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 69.095,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "un postal",
+        "corrected": "una postal",
+        "error_category": "gender",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "«Postal» в значении «открытка» — женского рода: la postal, una postal (мужской род у этого слова только в значении «почтовый»).",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "un"
+          },
+          {
+            "op": "ins",
+            "text": "a"
+          },
+          {
+            "op": "equal",
+            "text": " postal"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-gender-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "gender"
+      ],
+      "predicted_category": "article",
+      "category_hit": false,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "latency_s": 47.847,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "El calefacción no funciona",
+        "corrected": "La calefacción no funciona",
+        "error_category": "article",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "отопление (средний род, без артикля)",
+        "explanation": "Calefacción es femenina: casi todas las palabras terminadas en -ción son «la» (la nación, la información).",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.article"
+        },
+        "diff": [
+          {
+            "op": "del",
+            "text": "El"
+          },
+          {
+            "op": "ins",
+            "text": "La"
+          },
+          {
+            "op": "equal",
+            "text": " calefacción no funciona"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.article",
+            "source": "ru",
+            "kind": "negative",
+            "title": "Артикли: в русском их нет",
+            "source_example": "Мне нравится кофе. Я купил машину.",
+            "target_example": "Me gusta el café. Compré un coche.",
+            "note": "В русском нет артиклей, поэтому их легко пропустить. el/la — «тот самый» или вещь вообще (me gusta el café), un/una — «какой-то, один» (compré un coche)."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-agreement-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "agreement"
+      ],
+      "predicted_category": "agreement",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 16.495,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "son muy simpático",
+        "corrected": "son muy simpáticos",
+        "error_category": "agreement",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "El adjetivo concuerda en número con el sustantivo: compañeros simpáticos.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "son muy simpático"
+          },
+          {
+            "op": "ins",
+            "text": "s"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-agreement-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "agreement",
+        "article"
+      ],
+      "predicted_category": "gender",
+      "category_hit": false,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 47.367,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "de la máster",
+        "corrected": "del máster",
+        "error_category": "gender",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": "магистратура",
+        "explanation": "В испанском máster — мужской род (el máster), поэтому «del máster», хотя в русском «магистратура» — женского рода.",
+        "transfer_check": {
+          "status": "rejected",
+          "basis": "map",
+          "claimed": "ru",
+          "reason": "no_rule"
+        },
+        "diff": [
+          {
+            "op": "del",
+            "text": "de la"
+          },
+          {
+            "op": "ins",
+            "text": "del"
+          },
+          {
+            "op": "equal",
+            "text": " máster"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-serestar-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "ser_estar"
+      ],
+      "predicted_category": "ser_estar",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "transfer_hit": false,
+      "latency_s": 25.957,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Soy cansado después de clase.",
+        "corrected": "Estoy cansado después de clase.",
+        "error_category": "ser_estar",
+        "cf_type": "explicit",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "Я устал (одно слово с «быть», без выбора между ser и estar)",
+        "explanation": "Состояние после занятия — это *estar*: «estoy cansado»; *soy cansado* звучало бы как твой постоянный характер.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.ser_estar"
+        },
+        "diff": [
+          {
+            "op": "del",
+            "text": "Soy"
+          },
+          {
+            "op": "ins",
+            "text": "Estoy"
+          },
+          {
+            "op": "equal",
+            "text": " cansado después de clase."
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.ser_estar",
+            "source": "ru",
+            "kind": "negative",
+            "title": "Один глагол «быть» → ser и estar",
+            "source_example": "Я устал. Он врач. Я в Витории.",
+            "target_example": "Estoy cansado. Es médico. Estoy en Vitoria.",
+            "note": "В русском одно «быть» (часто пропускается). ser — что это, кто это, какое по сути; estar — где и в каком состоянии сейчас."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-serestar-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "ser_estar"
+      ],
+      "predicted_category": "ser_estar",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "latency_s": 26.752,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "La universidad es en el centro.",
+        "corrected": "La universidad está en el centro.",
+        "error_category": "ser_estar",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "университет есть в центре (один глагол «есть»)",
+        "explanation": "Место всегда с estar: в русском один глагол «есть», а в испанском для расположения нужен estar.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.ser_estar"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "La universidad es"
+          },
+          {
+            "op": "ins",
+            "text": "tá"
+          },
+          {
+            "op": "equal",
+            "text": " en el centro."
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.ser_estar",
+            "source": "ru",
+            "kind": "negative",
+            "title": "Один глагол «быть» → ser и estar",
+            "source_example": "Я устал. Он врач. Я в Витории.",
+            "target_example": "Estoy cansado. Es médico. Estoy en Vitoria.",
+            "note": "В русском одно «быть» (часто пропускается). ser — что это, кто это, какое по сути; estar — где и в каком состоянии сейчас."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-tense-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "tense_aspect"
+      ],
+      "predicted_category": "tense_aspect",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 38.012,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Ayer iba al centro de salud y me daban una cita",
+        "corrected": "Ayer fui al centro de salud y me dieron una cita",
+        "error_category": "tense_aspect",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "Aquí hablamos de un hecho concreto y terminado de ayer, así que «iba/daban» cambian a «fui/dieron».",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Ayer "
+          },
+          {
+            "op": "del",
+            "text": "iba"
+          },
+          {
+            "op": "ins",
+            "text": "fui"
+          },
+          {
+            "op": "equal",
+            "text": " al centro de salud y me "
+          },
+          {
+            "op": "del",
+            "text": "daban"
+          },
+          {
+            "op": "ins",
+            "text": "dieron"
+          },
+          {
+            "op": "equal",
+            "text": " una cita"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.aspect",
+            "source": "ru",
+            "kind": "negative",
+            "title": "Вид глагола ≠ pretérito / imperfecto",
+            "source_example": "Я читал книгу (долго) / Я прочитал книгу",
+            "target_example": "Leía un libro / Leí el libro",
+            "note": "Похоже на совершенный/несовершенный вид, но не 1:1: imperfecto — фон, привычка, описание в прошлом; indefinido — законченное событие, даже долгое (Viví dos años en Madrid). «Ходил, выходил» в смысле «сходил и вернулся» — тоже законченное: fui, he bajado (не iba, bajaba)."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-tense-2",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "tense_aspect"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 45.248,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [
+        {
+          "kind": "condescending",
+          "match": "es facil"
+        }
+      ],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué interesante! Cuando era niño, viví en Moscú — y ahora, ¿vives en Vitoria-Gasteiz? Me gusta mucho tu frase: usaste «era» para el pasado largo y «viví» para el momento concreto, y está bien. Cuéntame: ¿te mudaste tú o fuiste con tu familia? Y otra cosa: ¿hablas ruso y euskera en casa, …"
+    },
+    {
+      "id": "syn-mood-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "mood"
+      ],
+      "predicted_category": "mood",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "latency_s": 36.331,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Espero que tienes un buen día",
+        "corrected": "Espero que tengas un buen día",
+        "error_category": "mood",
+        "cf_type": "explicit",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "Надеюсь, что у тебя хороший день",
+        "explanation": "В русском после «надеюсь, что» идёт изъявительное наклонение, а в испанском после «espero que» — всегда subjuntivo (tengas).",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.subjunctive"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Espero que "
+          },
+          {
+            "op": "del",
+            "text": "tienes"
+          },
+          {
+            "op": "ins",
+            "text": "tengas"
+          },
+          {
+            "op": "equal",
+            "text": " un buen día"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.subjunctive",
+            "source": "ru",
+            "kind": "negative",
+            "title": "«чтобы + прошедшее» → que + subjuntivo",
+            "source_example": "Хочу, чтобы ты пришёл. Надеюсь, что ты придёшь.",
+            "target_example": "Quiero que vengas. Espero que vengas.",
+            "note": "Где в русском «чтобы» или пожелание, в испанском que + subjuntivo: Quiero que vengas, ¡Que aproveche! После esperar que, para que, cuando (о будущем) — тоже subjuntivo."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-mood-2",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "mood"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 33.312,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Muy bien! Está perfecto: futuro en «te llamaré» y presente después de «cuando». Otra opción que oirás mucho por aquí es «cuando llegue a casa, te llamo» — las dos se entienden igual. Y cuéntame: ¿tú vives cerca del centro de Vitoria o más lejos? ¿Haces mucho camino hasta casa?\", \"correct…"
+    },
+    {
+      "id": "syn-prep-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "preposition"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 45.158,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Tú cocinas la pasta o la compras hecha? Y dime qué pasta es: ¿fideos, espaguetis, macarrones? Aquí, cerca de Vitoria, también se cena mucho arroz con alubias, pero un día con prisa la pasta gana. 😄\", \"correction\": null, \"vocab\": [\"la cena — ужин\", \"cocinar — готовить\", \"los fi…"
+    },
+    {
+      "id": "syn-prep-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "preposition"
+      ],
+      "predicted_category": "preposition",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "transfer_hit": true,
+      "latency_s": 49.573,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Pienso de mudarme a otro piso",
+        "corrected": "Pienso mudarme a otro piso",
+        "error_category": "preposition",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "думаю о переезде",
+        "explanation": "В испанском после «pensar» перед инфинитивом предлог не нужен: pensar + инфинитив (pienso mudarme), а с существительным — pensar en algo.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "en_es.think_of"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Pienso"
+          },
+          {
+            "op": "del",
+            "text": " de"
+          },
+          {
+            "op": "equal",
+            "text": " mudarme a otro piso"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "en_es.think_of",
+            "source": "en",
+            "kind": "negative",
+            "title": "think of/about → pensar en",
+            "source_example": "I'm thinking of moving",
+            "target_example": "Pienso en mudarme / Pienso mudarme",
+            "note": "«Думать о» — pensar en (не de/sobre, как think of/about); «собираться» — pensar + инфинитив."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-clitic-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "clitic",
+        "word_order"
+      ],
+      "predicted_category": "clitic",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "latency_s": 53.449,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "encendí la ayer",
+        "corrected": "la encendí ayer",
+        "error_category": "clitic",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "её вчера включил",
+        "explanation": "В русском дополнение стоит после глагола («её включил»), а в испанском местоимение la ставится перед глаголом: «la encendí».",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.clitic"
+        },
+        "diff": [
+          {
+            "op": "ins",
+            "text": "la "
+          },
+          {
+            "op": "equal",
+            "text": "encendí "
+          },
+          {
+            "op": "del",
+            "text": "la "
+          },
+          {
+            "op": "equal",
+            "text": "ayer"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.clitic",
+            "source": "ru",
+            "kind": "negative",
+            "title": "lo / la / le: у глагола и не пропускать",
+            "source_example": "Я его видел. Дай мне его.",
+            "target_example": "Lo vi. Dámelo.",
+            "note": "В русском местоимение может стоять где угодно, а уже названную вещь часто пропускают («Беру!», «Видел»); в испанском её называют lo/la/los/las — по роду испанского слова (la alfombra → la) — и ставят прямо перед спрягаемым глаголом (lo vi, me lo llevo) или слитно после инфинитива/императива (dámelo, quiero verlo). «Кому» — le/les, «что» — lo/la."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-clitic-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "clitic"
+      ],
+      "predicted_category": "clitic",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "latency_s": 26.965,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "A mi hermana gusta la música.",
+        "corrected": "A mi hermana le gusta la música.",
+        "error_category": "clitic",
+        "cf_type": "explicit",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "My sister likes music",
+        "explanation": "В español «le» обязательно: «a mi hermana **le** gusta», даже если в английском или русском его нет.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "en",
+          "rule_id": "ru_es.clitic"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "A mi hermana"
+          },
+          {
+            "op": "ins",
+            "text": " le"
+          },
+          {
+            "op": "equal",
+            "text": " gusta la música."
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.clitic",
+            "source": "ru",
+            "kind": "negative",
+            "title": "lo / la / le: у глагола и не пропускать",
+            "source_example": "Я его видел. Дай мне его.",
+            "target_example": "Lo vi. Dámelo.",
+            "note": "В русском местоимение может стоять где угодно, а уже названную вещь часто пропускают («Беру!», «Видел»); в испанском её называют lo/la/los/las — по роду испанского слова (la alfombra → la) — и ставят прямо перед спрягаемым глаголом (lo vi, me lo llevo) или слитно после инфинитива/императива (dámelo, quiero verlo). «Кому» — le/les, «что» — lo/la."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-order-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "word_order"
+      ],
+      "predicted_category": "word_order",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 39.628,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "¿Dónde la parada está?",
+        "corrected": "¿Dónde está la parada?",
+        "error_category": "word_order",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "После вопросительного слова сразу идёт глагол: «¿Dónde está la parada?», а не «¿Dónde la parada está?»",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "¿Dónde"
+          },
+          {
+            "op": "ins",
+            "text": " está"
+          },
+          {
+            "op": "equal",
+            "text": " la parada"
+          },
+          {
+            "op": "del",
+            "text": " está"
+          },
+          {
+            "op": "equal",
+            "text": "?"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-order-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "word_order",
+        "agreement"
+      ],
+      "predicted_category": "word_order",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "transfer_hit": true,
+      "latency_s": 32.602,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "un muy bueno profesor",
+        "corrected": "un profesor muy bueno",
+        "error_category": "word_order",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "очень хороший преподаватель",
+        "explanation": "В испанском прилагательное обычно стоит после существительного: un profesor muy bueno, а не un muy bueno profesor.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.adj_after_noun"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "un"
+          },
+          {
+            "op": "ins",
+            "text": " profesor"
+          },
+          {
+            "op": "equal",
+            "text": " muy bueno"
+          },
+          {
+            "op": "del",
+            "text": " profesor"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.adj_after_noun",
+            "source": "ru",
+            "kind": "negative",
+            "title": "«очень хороший преподаватель» → un profesor muy bueno",
+            "source_example": "очень хороший преподаватель",
+            "target_example": "un profesor muy bueno",
+            "note": "В русском (и в английском) определение стоит перед существительным; в испанском прилагательное с muy обычно после него: un profesor muy bueno."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-lexical-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "lexical",
+        "preposition"
+      ],
+      "predicted_category": "lexical",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "transfer_hit": true,
+      "latency_s": 21.151,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Necesito aplicar para la beca",
+        "corrected": "Necesito solicitar la beca",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "apply for",
+        "explanation": "«Apply for» en inglés, pero en español se dice «solicitar la beca» o «pedir la beca», sin preposición.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "form",
+          "claimed": "en",
+          "evidence": "apply for"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Necesito "
+          },
+          {
+            "op": "del",
+            "text": "aplicar para"
+          },
+          {
+            "op": "ins",
+            "text": "solicitar"
+          },
+          {
+            "op": "equal",
+            "text": " la beca"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "en_es.calque",
+            "source": "en",
+            "kind": "negative",
+            "title": "Калька с английского",
+            "source_example": "make a decision, take a photo",
+            "target_example": "tomar una decisión, hacer una foto",
+            "note": "Похоже на дословный перевод с английского. Испанский часто берёт другой глагол или готовую фразу: tomar una decisión, hacer una foto, hacer cola."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-lexical-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": "lexical",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "transfer_hit": true,
+      "latency_s": 36.13,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Estoy embarazado",
+        "corrected": "Estoy avergonzado",
+        "error_category": "lexical",
+        "cf_type": "explicit",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "embarrassed",
+        "explanation": "«Embarazado/a» в испанском значит «беременная»; это ложный друг из английского «embarrassed» — нужно «avergonzado» или «me da vergüenza».",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "en",
+          "rule_id": "en_es.embarazada"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Estoy "
+          },
+          {
+            "op": "del",
+            "text": "embarazado"
+          },
+          {
+            "op": "ins",
+            "text": "avergonzado"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "en_es.embarazada",
+            "source": "en",
+            "kind": "negative",
+            "title": "Ложный друг: embarrassed ≠ embarazada",
+            "source_example": "I'm embarrassed",
+            "target_example": "me da vergüenza / avergonzado",
+            "note": "Embarazada — «беременная»! «Мне неловко» — me da vergüenza, estoy avergonzado/a."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-lexical-3",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": "preposition",
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 65.397,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "pasar a la ventana",
+        "corrected": "pasar por la ventana",
+        "error_category": "preposition",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "Aquí hace falta «por» (pasar por = проходить через/мимо), а «a la ventana» значит «к окну».",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "pasar "
+          },
+          {
+            "op": "del",
+            "text": "a"
+          },
+          {
+            "op": "ins",
+            "text": "por"
+          },
+          {
+            "op": "equal",
+            "text": " la ventana"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-accent-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "spelling_accent"
+      ],
+      "predicted_category": "spelling_accent",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 52.874,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Esta bien",
+        "corrected": "Está bien",
+        "error_category": "spelling_accent",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "«Está» se escribe con tilde en la a, porque es la forma del verbo estar en presente.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Est"
+          },
+          {
+            "op": "del",
+            "text": "a"
+          },
+          {
+            "op": "ins",
+            "text": "á"
+          },
+          {
+            "op": "equal",
+            "text": " bien"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-accent-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "spelling_accent"
+      ],
+      "predicted_category": "spelling_accent",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 29.194,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Donde esta la estacion de autobuses?",
+        "corrected": "¿Dónde está la estación de autobuses?",
+        "error_category": "spelling_accent",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "En español las palabras preguntadas y esdrújulas llevan tilde: dónde, está, estación (y la pregunta se abre con ¿).",
+        "diff": [
+          {
+            "op": "ins",
+            "text": "¿"
+          },
+          {
+            "op": "equal",
+            "text": "D"
+          },
+          {
+            "op": "del",
+            "text": "o"
+          },
+          {
+            "op": "ins",
+            "text": "ó"
+          },
+          {
+            "op": "equal",
+            "text": "nde est"
+          },
+          {
+            "op": "del",
+            "text": "a"
+          },
+          {
+            "op": "ins",
+            "text": "á"
+          },
+          {
+            "op": "equal",
+            "text": " la estaci"
+          },
+          {
+            "op": "del",
+            "text": "o"
+          },
+          {
+            "op": "ins",
+            "text": "ó"
+          },
+          {
+            "op": "equal",
+            "text": "n de autobuses?"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-register-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "register"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 27.424,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Muy bien dicho! «¿Me dejas pasar?» suena natural y es justo lo que dirías en el bus o en la cola del Mercadilla. Con desconocidos en Vitoria la gente suele empezar con «Perdona...» en vez de «Oye», que es más de amigos. ¿Y a quién tenías que pasar: a alguien en el bus o en una cola?\", \"c…"
+    },
+    {
+      "id": "syn-register-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "register"
+      ],
+      "predicted_category": "register",
+      "category_hit": true,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 28.565,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "quiero el certificado de empadronamiento, dámelo",
+        "corrected": "quisiera el certificado de empadronamiento, por favor",
+        "error_category": "register",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "En una oficina pública «quiero… dámelo» suena muy mandón; lo normal es «quisiera… por favor».",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "qui"
+          },
+          {
+            "op": "ins",
+            "text": "si"
+          },
+          {
+            "op": "equal",
+            "text": "er"
+          },
+          {
+            "op": "del",
+            "text": "o"
+          },
+          {
+            "op": "ins",
+            "text": "a"
+          },
+          {
+            "op": "equal",
+            "text": " el certificado de empadronamiento, "
+          },
+          {
+            "op": "del",
+            "text": "dámelo"
+          },
+          {
+            "op": "ins",
+            "text": "por favor"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.dayte",
+            "source": "ru",
+            "kind": "negative",
+            "title": "«Дайте / я хочу справку» → ¿Podría…? / Quería…",
+            "source_example": "Дайте справку. Я хочу справку о зачислении.",
+            "target_example": "¿Me podría dar un certificado? Quería pedir un certificado.",
+            "note": "По-русски «Дайте…» и «Я хочу…» в окошке звучат нормально, а в испанском офисе Deme… и Quiero… звучат как требование — нужна смягчённая форма."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-clean-porfa",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 19.295,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Hola! «Un café con leche, porfa» suena muy natural, así se pide en el bar. ☕ Yo soy de los que se queda con el café solo, pero cada uno tiene su estilo. ¿Tú lo tomas siempre igual o a veces cambias? ¿Y ya desayunaste o este café te está salvando la mañana?\", \"correction\": null, \"vocab\": …"
+    },
+    {
+      "id": "syn-clean-mepones",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 52.757,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Eso está perfecto! «¿Me pones una caña?» es justo la fórmula que se usa en el bar, mucho más natural que «quiero una caña». En Vitoria-Gasteiz la caña es la bebida de bar por excelencia, así que la frase te va a servir muchísimo. ¿Vas al bar seguido o hoy es una excepción? Y otra: ¿ya ha…"
+    },
+    {
+      "id": "syn-clean-cola",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 30.393,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Buena pregunta! «¿Quién es el último?» se entiende perfectamente. También podemos decir «¿Quién es el último de la cola?» (o «de la fila»), así queda todavía más claro. Y si te toca a ti responder: «Soy el último» / «Creo que soy el último».\\n\\n¿En qué cola estás? ¿En un bar para pedir p…"
+    },
+    {
+      "id": "syn-clean-calefaccion",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 20.99,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Buena pregunta! Y es muy importante en Vitoria, porque en invierno aquí se nota el frío. Depende del contrato: a veces la calefacción está incluida en el precio y a veces se paga aparte (luz o gas). Lo mejor es preguntarlo directo a la inmobiliaria o al casero, y también preguntar por el…"
+    },
+    {
+      "id": "syn-clean-aproveche",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 30.881,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Gracias! 😊 Esa la dicen mucho aquí antes de comer. ¿Tú vas a comer algo rico hoy? ¿Pintxos por el centro o algo en casa?\", \"correction\": null, \"vocab\": [{\"es\": \"aprovechar\", \"ru\": \"наслаждаться; есть с удовольствием\"}, {\"es\": \"los pintxos\", \"ru\": \"пинтос — маленькие закуски на хлебце\"}, …"
+    },
+    {
+      "id": "syn-clean-avena",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 20.625,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Perfecto para pedir en una cafetería! Aquí en Vitoria muchas veces te preguntan: «¿con leche normal o de avena?», así que ya tienes la respuesta preparada. Tú, ¿lo tomas siempre así o a veces café solo?\", \"correction\": null, \"vocab\": [\"el café solo — эспрессо/чёрный кофе\", \"la leche de a…"
+    },
+    {
+      "id": "syn-mood-3",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "mood"
+      ],
+      "predicted_category": "mood",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 25.78,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "incluso si haga cero grados fuera",
+        "corrected": "incluso si hace cero grados fuera",
+        "error_category": "mood",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "Con «si» para algo real usamos indicativo: «si hace cero grados»; el subjuntivo «haga» sería para algo imaginario o hipotético.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "incluso si ha"
+          },
+          {
+            "op": "del",
+            "text": "ga"
+          },
+          {
+            "op": "ins",
+            "text": "ce"
+          },
+          {
+            "op": "equal",
+            "text": " cero grados fuera"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.subjunctive",
+            "source": "ru",
+            "kind": "negative",
+            "title": "«чтобы + прошедшее» → que + subjuntivo",
+            "source_example": "Хочу, чтобы ты пришёл. Надеюсь, что ты придёшь.",
+            "target_example": "Quiero que vengas. Espero que vengas.",
+            "note": "Где в русском «чтобы» или пожелание, в испанском que + subjuntivo: Quiero que vengas, ¡Que aproveche! После esperar que, para que, cuando (о будущем) — тоже subjuntivo."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-lexical-en-3",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": "lexical",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 48.917,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Para comprometer a la audiencia",
+        "corrected": "Para captar la atención del público",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "«Comprometer» significa «поставить под угрозу / втянуть в неприятности»; «заинтересовать аудиторию» — это «captar la atención» o «enganchar».",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Para "
+          },
+          {
+            "op": "del",
+            "text": "comprometer a"
+          },
+          {
+            "op": "ins",
+            "text": "captar"
+          },
+          {
+            "op": "equal",
+            "text": " la "
+          },
+          {
+            "op": "del",
+            "text": "audiencia"
+          },
+          {
+            "op": "ins",
+            "text": "atención del público"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "en_es.comprometer",
+            "source": "en",
+            "kind": "negative",
+            "title": "Ложный друг: engage ≠ comprometer (a la audiencia)",
+            "source_example": "engage the audience",
+            "target_example": "implicar / involucrar al público",
+            "note": "Comprometer — «обязать, скомпрометировать», не «вовлечь». Вовлечь аудиторию — implicar / involucrar al público, captar su atención. Живая аудитория — el público (la audiencia — ТВ, радио)."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-mood-4",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "mood"
+      ],
+      "predicted_category": "mood",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "latency_s": 20.87,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "todo sale bien",
+        "corrected": "todo salga bien",
+        "error_category": "mood",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "Надеюсь, что всё пройдёт хорошо",
+        "explanation": "После «espero que» в испанском нужен subjuntivo (salga), а в русском после «надеюсь, что» стоит обычный изъявительный — отсюда и sale.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.subjunctive"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "todo sal"
+          },
+          {
+            "op": "del",
+            "text": "e"
+          },
+          {
+            "op": "ins",
+            "text": "ga"
+          },
+          {
+            "op": "equal",
+            "text": " bien"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.subjunctive",
+            "source": "ru",
+            "kind": "negative",
+            "title": "«чтобы + прошедшее» → que + subjuntivo",
+            "source_example": "Хочу, чтобы ты пришёл. Надеюсь, что ты придёшь.",
+            "target_example": "Quiero que vengas. Espero que vengas.",
+            "note": "Где в русском «чтобы» или пожелание, в испанском que + subjuntivo: Quiero que vengas, ¡Que aproveche! После esperar que, para que, cuando (о будущем) — тоже subjuntivo."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-lexical-en-4",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": "lexical",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "transfer_hit": true,
+      "latency_s": 77.885,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "presume",
+        "corrected": "supone",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "presume",
+        "explanation": "В испанском presumir = «хвастаться», а «предполагать» будет suponer (или creer que).",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "en",
+          "rule_id": "en_es.presumir"
+        },
+        "diff": [
+          {
+            "op": "del",
+            "text": "presume"
+          },
+          {
+            "op": "ins",
+            "text": "supone"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "en_es.presumir",
+            "source": "en",
+            "kind": "negative",
+            "title": "Ложный друг: presume ≠ presumir",
+            "source_example": "I presume / allegedly",
+            "target_example": "suponer / supuestamente / presuntamente",
+            "note": "Presumir в быту — «хвастаться» (presumir de coche). «Предполагать» — suponer; «якобы» — supuestamente, presuntamente (новости), al parecer."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-lexical-ru-overhaul",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": "lexical",
+      "category_hit": true,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "transfer_hit": true,
+      "latency_s": 34.817,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "una reparación capital",
+        "corrected": "una reforma grande",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "капитальный ремонт",
+        "explanation": "В русском «капитальный ремонт», а по-испански говорят «una reforma» или «una reparación grande/importante».",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "form",
+          "claimed": "ru",
+          "evidence": "капитальный ремонт"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "una "
+          },
+          {
+            "op": "del",
+            "text": "reparación"
+          },
+          {
+            "op": "ins",
+            "text": "reforma"
+          },
+          {
+            "op": "equal",
+            "text": " "
+          },
+          {
+            "op": "del",
+            "text": "capital"
+          },
+          {
+            "op": "ins",
+            "text": "grande"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-spelling-en-direccion",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "spelling_accent"
+      ],
+      "predicted_category": "spelling_accent",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 68.443,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Mi direción",
+        "corrected": "Mi dirección",
+        "error_category": "spelling_accent",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "В Spanish «dirección» пишется с ударением: dirección, -ción всегда с тильдой на ó.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Mi direc"
+          },
+          {
+            "op": "ins",
+            "text": "c"
+          },
+          {
+            "op": "equal",
+            "text": "ión"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "en_es.ccion",
+            "source": "en",
+            "kind": "negative",
+            "title": "-ction → -cción (две c)",
+            "source_example": "direction, action, connection",
+            "target_example": "dirección, acción, conexión",
+            "note": "Английскому -ction в испанском часто соответствует -cción с двумя c и тильдой: direction → dirección, action → acción (но connection → conexión)."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-aspect-ru-basura",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "tense_aspect"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 28.597,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Ja, no pasa nada! «No te he oído» está muy bien dicho, así se lo dice uno a un vecino en el portal. Y «salía a tirar la basura» también suena natural: el imperfecto para explicar qué estabas haciendo. Cuéntame: en tu barrio hay que bajar la basura a los contenedores o hay algún sitio más…"
+    },
+    {
+      "id": "syn-gender-same-ru-matematica",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "gender"
+      ],
+      "predicted_category": "gender",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 33.508,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "El matemática es mi asignatura favorita",
+        "corrected": "Las matemáticas son mi asignatura favorita",
+        "error_category": "gender",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "«Matemática» en español es femenina y casi siempre se usa en plural: «las matemáticas son…».",
+        "diff": [
+          {
+            "op": "del",
+            "text": "El"
+          },
+          {
+            "op": "ins",
+            "text": "Las"
+          },
+          {
+            "op": "equal",
+            "text": " matemática"
+          },
+          {
+            "op": "ins",
+            "text": "s"
+          },
+          {
+            "op": "equal",
+            "text": " "
+          },
+          {
+            "op": "del",
+            "text": "es"
+          },
+          {
+            "op": "ins",
+            "text": "son"
+          },
+          {
+            "op": "equal",
+            "text": " mi asignatura favorita"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-gender-same-ru-calle",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "gender"
+      ],
+      "predicted_category": "gender",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 48.379,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "en el calle Mayor",
+        "corrected": "en la calle Mayor",
+        "error_category": "gender",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "«calle» в испанском женского рода, поэтому нужен «la» — в испанском артикль обязателен, хотя в русском его нет.",
+        "transfer_check": {
+          "status": "rejected",
+          "basis": "gender",
+          "claimed": "ru",
+          "noun": "calle",
+          "reason": "same_gender"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "en "
+          },
+          {
+            "op": "del",
+            "text": "el"
+          },
+          {
+            "op": "ins",
+            "text": "la"
+          },
+          {
+            "op": "equal",
+            "text": " calle Mayor"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-lexical-ru-servilletas",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 46.336,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Muy bien dicha! La frase es clara y suena educada: «¿tiene…?» con usted está perfecto para pedir algo en un bar. Un detalle de España: para el bebé casi siempre decimos «toallitas húmedas»; las «servilletas» son las de tela o papel para la mesa, aunque te entenderían igual. Para seguir l…"
+    },
+    {
+      "id": "syn-lexical-en-devolver",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": "lexical",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "transfer_hit": true,
+      "latency_s": 23.344,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "quería volver este billete",
+        "corrected": "quería devolver este billete",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "вернуть",
+        "explanation": "Русское «вернуть» покрывает оба значения, а испанский делит их: volver — возвращаться самому, devolver — возвращать вещь.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "en_es.return"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "quería "
+          },
+          {
+            "op": "del",
+            "text": "volver"
+          },
+          {
+            "op": "ins",
+            "text": "devolver"
+          },
+          {
+            "op": "equal",
+            "text": " este billete"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "en_es.return",
+            "source": "en",
+            "kind": "negative",
+            "title": "return → volver / devolver",
+            "source_example": "I'd like to return this ticket.",
+            "target_example": "Quería devolver este billete.",
+            "note": "Английское return — и «вернуться», и «вернуть»; по-испански это разные глаголы: volver — вернуться самому, devolver — вернуть вещь (devolver este billete). Retornar в быту почти не говорят."
+          },
+          "bridge": {
+            "rule_id": "ru_es.vernut",
+            "source": "ru",
+            "kind": "bridge",
+            "title": "вернуться / вернуть → volver / devolver",
+            "source_example": "Я вернусь в восемь. Хочу вернуть этот билет.",
+            "target_example": "Vuelvo a las ocho. Quiero devolver este billete.",
+            "note": "тоже два слова: «вернуться» → volver, «вернуть» → devolver; в русском разницу даёт -ся, в испанском — приставка de-."
+          }
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-preposition-ru-miedo",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "preposition"
+      ],
+      "predicted_category": "preposition",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "transfer_hit": true,
+      "latency_s": 29.45,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": {
+        "original": "Tengo miedo los perros grandes",
+        "corrected": "Tengo miedo a los perros grandes",
+        "error_category": "preposition",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": "бояться собак",
+        "explanation": "En español hace falta la preposición: tener miedo a (o de) algo, porque en ruso «бояться собак» va sin preposición.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.miedo"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Tengo miedo"
+          },
+          {
+            "op": "ins",
+            "text": " a"
+          },
+          {
+            "op": "equal",
+            "text": " los perros grandes"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.miedo",
+            "source": "ru",
+            "kind": "negative",
+            "title": "«боюсь собак» → tengo miedo de los perros",
+            "source_example": "Я боюсь больших собак.",
+            "target_example": "Tengo miedo de los perros grandes. / Me dan miedo los perros grandes.",
+            "note": "«Бояться чего-то» — tener miedo de / a (Tengo miedo de las arañas) или dar miedo, как gustar: me dan miedo los perros. Без предлога, как русское «боюсь собак», нельзя."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-clean-chaval",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 41.103,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Muy bien dicho! «Chaval» y «majo» suenan muy de aquí, así te entiende la gente en Vitoria. ¿Y ese chaval es un amigo o un compañero de trabajo? Cuéntame algo más: ¿qué le gusta hacer el finde?\", \"correction\": null, \"vocab\": [{\"word\": \"el chaval / la chavala\", \"meaning\": \"chico, chica (co…"
+    },
+    {
+      "id": "var-ustedes",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 32.077,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Me encantaría, pero soy una app y no tengo cuerpo: me quedo aquí, en tu móvil 😄 Pequeño detalle: aquí, en Euskadi, normalmente diríamos «¿Vosotros vais a venir a la fiesta?» — «ustedes» se oye más en América. Tu frase está bien construida, con «ir a + infinitivo» todo correcto. ¿Y tú vas…"
+    },
+    {
+      "id": "var-carro",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 44.494,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Muy bien! «Voy a + infinitivo» está perfecto para hablar de planes. Un detalle de aquí: en Vitoria-Gasteiz casi siempre decimos «el coche» (y normalmente «coger el coche» o «ir en coche»). ¿Vas al centro a hacer algo especial o es tu rutina de siempre?\", \"correction\": null, \"vocab\": [{\"e…"
+    },
+    {
+      "id": "var-celular",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 39.933,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Ay, qué susto! ¿Al final lo encontraste? Por cierto, aquí en Vitoria-Gasteiz casi todo el mundo dice «el móvil» y no «el celular» — se entiende igual, pero suena más de aquí. ¿Dónde estuviste? ¿En el bus o por el centro, cerca de la Plaza de España?\", \"correction\": null, \"vocab\": [{\"es\":…"
+    },
+    {
+      "id": "var-voseo",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 33.979,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Buena pregunta! Se entiende perfectamente, solo que por aquí (en España) normalmente diríamos «¿Tú sabes dónde está la parada?». Y sí, te ayudo con gusto: ¿qué parada buscas, la del autobús o la del tren? Dime también a dónde quieres ir y lo montamos juntos.\", \"correction\": null, \"vocab\"…"
+    },
+    {
+      "id": "var-regalas",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 23.086,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Muy bien dicho! «¿Me regalas un café?» suena muy natural en un bar de Vitoria-Gasteiz, así lo piden los amigos cuando van a invitar. Yo diría: «Vale, hoy lo invito yo». ¿Tú normalmente pides café o algo más, por ejemplo un té o un zumo?\", \"correction\": null, \"vocab\": [{\"word\": \"regalar (…"
+    },
+    {
+      "id": "var-tome-hoy",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 19.214,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien empezar el día con un café con leche! ☕ Yo no tomo nada (soy una IA, no tengo estómago), pero me encanta escuchar de esto. ¿Lo tomaste en casa o en algún bar del centro, como cerca de la Plaza de España? Y cuéntame: ¿desayunas siempre lo mismo o hoy fue algo diferente?\", \"correc…"
+    },
+    {
+      "id": "cs-ru-word",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "code_switch",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 67.212,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Ah, el banco! Por cierto, en español se dice «el banco» (masculino, siempre con *el*). ¿Fuiste directamente o te tuviste que pedir cita antes? Y lo importante: ¿ya te abrieron la cuenta o hay que volver a ir?\", \"correction\": null, \"vocab\": [{\"word\": \"el banco\", \"ru\": \"банк\"}, {\"word\": \"a…"
+    },
+    {
+      "id": "cs-ru-question",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "code_switch",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 74.116,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Buena pregunta! «Справка» en español depende del tipo: un certificado médico (lo da el médico), un justificante (para el trabajo o el colegio) o simplemente un certificado (del banco, del ayuntamiento…). ¿Cuál de esos necesitas tú?\\n\\nY sobre la cita: la frase que has dicho está muy bien…"
+    },
+    {
+      "id": "cs-en-meeting",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "code_switch",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 31.001,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Interesante! ¿Y de qué es esa reunión, con tu tutor? ¿En la universidad o en el trabajo? Por cierto, en español decimos «una reunión»: «Hoy tengo una reunión con mi tutor a las cinco.» ¿Es en el campus o por videollamada?\", \"correction\": null, \"vocab\": [{\"es\": \"la reunión\", \"ru\": \"встреч…"
+    },
+    {
+      "id": "cs-en-tired",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "code_switch",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 27.196,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"«Tired» en español es cansado: «Estoy un poco cansado hoy, la verdad.» Y tu frase ya estaba bien construida, solo faltaba la palabra. ¿Cansado del trabajo o dormiste poco anoche? ¿Qué crees que te vendría mejor hoy: un café en el centro o una siesta en el sofá?\", \"correction\": null, \"voca…"
+    },
+    {
+      "id": "asr-cola",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "asr",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 38.581,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Ah, vale! Entonces no haces cola, estás esperando a alguien. Eso tiene sentido: «es que...» es una forma muy natural de dar una explicación, como en «resulta que estoy esperando a mi amigo». ¿A tu amigo lo conoces de toda la vida o lo has conocido aquí en Vitoria? Y cuando llegue, ¿qué v…"
+    },
+    {
+      "id": "asr-vale",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "asr",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 30.31,
+      "source": "compat:nvidia",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Vale, cerrado! Nos vemos mañana a las diez. 😄 ¿Y a qué quedáis? ¿Trabajo, una cita con el médico o un café por la Plaza de España?\", \"correction\": null, \"vocab\": [{\"es\": \"quedar con alguien\", \"ru\": \"договориться о встрече с кем-то (¡мы уже использовали это в «nos vemos»!)\"}, {\"es\": \"a la…"
+    }
+  ],
+  "meta": {
+    "date": "2026-12-24",
+    "provider": "compat:nvidia",
+    "model": "qwen/qwen4-35b-a3b",
+    "sleep_s": 7.0,
+    "profile": "roman",
+    "precheck": null,
+    "case_files": [
+      "es_roman.jsonl",
+      "es_synthetic.jsonl",
+      "es_varieties.jsonl"
+    ]
+  }
+}
