@@ -35,6 +35,7 @@ from core import missions
 from core import cando
 from core import caf
 from core import basque
+from core import speech_acts
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -599,6 +600,38 @@ def caf_get(user_id: str, weeks: int = 4, tz_offset: int = 0):
     return caf.weekly(history, store.get_errors(user_id), settings.get("checked_words") or {}, today,
                       weeks=weeks, language=(settings.get("target_language") or "es").split("-")[0],
                       feature_log=settings.get("feature_log") or {})
+
+
+@app.get("/api/speech-acts/{user_id}")
+def speech_acts_list(user_id: str, language: str | None = None):
+    """4.10: speech-act lessons with the learner's progress."""
+    settings = store.get_settings(user_id) or {}
+    language = language or settings.get("target_language") or "es"
+    return {"lessons": speech_acts.overview(language, settings)}
+
+
+@app.get("/api/speech-acts/{user_id}/{lesson_id}")
+def speech_act_get(user_id: str, lesson_id: str, language: str | None = None):
+    settings = store.get_settings(user_id) or {}
+    les = speech_acts.lessons_for(language or settings.get("target_language") or "es").get(lesson_id)
+    if les is None:
+        raise HTTPException(status_code=404, detail="Нет такого урока.")
+    return speech_acts.public(les)
+
+
+@app.post("/api/speech-acts/{user_id}/{lesson_id}/check")
+def speech_act_check(user_id: str, lesson_id: str, body: dict):
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    les = speech_acts.lessons_for(body.get("language") or settings.get("target_language") or "es").get(lesson_id)
+    if les is None:
+        raise HTTPException(status_code=404, detail="Нет такого урока.")
+    try:
+        result = speech_acts.check(les, str(body.get("ranking") or ""), [str(k) for k in body.get("order") or []])
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail="Неверный порядок.") from e
+    speech_acts.record(settings, lesson_id, result, datetime.now())
+    store.save_settings(user_id, settings)
+    return result
 
 
 @app.get("/api/basque/{user_id}")

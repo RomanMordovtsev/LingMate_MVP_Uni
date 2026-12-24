@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (16) — 4.10 slice 1: speech-act lessons (live)
+- Branch `agent/speech-acts` **from `agent/policy-prompt` (PR #92)**. Grounded in pragmatics §3–6; the RU→ES notes are hypotheses (§6).
+- Ranking options get opaque keys (an index would give the order away) and a fixed shuffled display order (same conditions each time).
+- Self-test (Pixel 7): «Отказать вежливо» → dialogues, ranking moved one option down → «Совпадение порядка: 50%», per-option parts + effect; the effect line read as a stereotype («испанец почти всегда…») → reworded as «обычно… если ты этого не хочешь» (pragmatics §7). No console errors. Tests 783 → 787.
+
+---
+
 ## 2026-12-24 (15) — 3.2 slice 2: the policy in the prompt (live)
 - Branch `agent/policy-prompt` **from `agent/calques-from-speech` (PR #91)**. Roman (live): continue with more PRs; agreed to a batch of ~10–15 in the same chain, one report.
 - No UI change → API-level check only: the note reaches the model once the learner has a known form. Tests 780 → 783.

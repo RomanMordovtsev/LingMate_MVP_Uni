@@ -1,0 +1,50 @@
+# Speech-act lesson: refusing (roadmap 4.10, slice 1). pragmatics §4 (Beebe et al. 1990): refusals =
+# pre-refusal → head act (often indirect: regret, excuse, alternative) → post-refusal, with adjuncts
+# (positive opinion, thanks); «a major cross-cultural sticking point». pragmatics §5 sequence:
+# L1 question → two Spanish dialogues with different distance / power / imposition → ranking task
+# (auto-checked) → role-play → feedback. pragmatics §6: options and their likely effect, never «who to be».
+# Spain Spanish (es-ES), A2. RU→ES notes are hypotheses (pragmatics §6) until Roman confirms.
+id: rechazar
+act_ru: "Отказать вежливо"
+level: A2
+l1_question_ru: "Как ты откажешь по-русски другу, который зовёт на ужин, когда ты не можешь? А преподавателю, который просит остаться после занятия?"
+strategies:
+  - {id: pre, label_ru: "смягчение в начале", examples: ["¡Uf, qué pena!", "¡Uy!", "Me encantaría, pero…"]}
+  - {id: thanks, label_ru: "благодарность", examples: ["Muchas gracias por invitarme.", "Gracias por pensar en mí."]}
+  - {id: reason, label_ru: "причина", examples: ["Es que mañana tengo examen.", "Es que trabajo todo el día."]}
+  - {id: regret, label_ru: "сожаление", examples: ["Lo siento mucho.", "De verdad que lo siento."]}
+  - {id: alternative, label_ru: "другой вариант", examples: ["¿Lo dejamos para el sábado?", "Si quiere, otro día le ayudo."]}
+dialogues:
+  - setting_ru: "Друг зовёт на ужин (близко, на равных, просьба небольшая)"
+    distance: low
+    power: equal
+    imposition: low
+    lines:
+      - {speaker: "Amigo", text: "¿Te vienes a cenar esta noche?"}
+      - {speaker: "Tú", text: "¡Uf, qué pena! Es que mañana tengo examen. ¿Lo dejamos para el sábado?"}
+    uses: [pre, reason, alternative]
+  - setting_ru: "Преподаватель просит остаться на собрание (далеко, выше по статусу)"
+    distance: high
+    power: high
+    imposition: medium
+    lines:
+      - {speaker: "Profesora", text: "¿Podría quedarse a la reunión de las seis?"}
+      - {speaker: "Tú", text: "Lo siento mucho, de verdad, pero a esa hora tengo otra clase. Si quiere, mañana me paso por su despacho."}
+    uses: [regret, reason, alternative]
+rankings:
+  - id: vecino-mudanza
+    situation_ru: "Сосед, которого ты едва знаешь, просит помочь завтра с переездом. Ты не можешь. Расставь ответы от самого подходящего к наименее подходящему."
+    options:
+      - {text: "¡Uy, lo siento! Es que mañana trabajo todo el día. Si necesita algo otro día, dígame.", uses: [pre, regret, reason, alternative]}
+      - {text: "Lo siento, mañana no puedo.", uses: [regret]}
+      - {text: "No puedo.", uses: []}
+      - {text: "No, no voy a ayudarle.", uses: []}
+    effect_ru: "С малознакомым соседом отказ обычно смягчают, называют причину и предлагают что-то взамен. Короткое «No puedo.» может прозвучать холодно — если ты этого не хочешь."
+  - id: fiesta-amiga
+    situation_ru: "Подруга зовёт на вечеринку в субботу, а ты устал(а) и хочешь остаться дома."
+    options:
+      - {text: "¡Qué pena! Muchas gracias, pero este finde necesito descansar. ¡Pasadlo genial!", uses: [pre, thanks, reason]}
+      - {text: "Gracias, pero no me apetece mucho.", uses: [thanks, reason]}
+      - {text: "Bueno… a lo mejor voy.", uses: []}
+      - {text: "No quiero ir.", uses: []}
+    effect_ru: "Между друзьями честная причина + благодарность — нормально. «A lo mejor voy», когда не пойдёшь, многие поймут как «нет», но подруга может и ждать тебя."

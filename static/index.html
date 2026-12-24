@@ -353,6 +353,10 @@
     .caf { margin-top: 10px; }
     .caf-table { border-collapse: collapse; width: 100%; font-size: 0.85em; margin: 4px 0; }
     .caf-table th, .caf-table td { border-bottom: 1px solid #e4e7ec; padding: 3px 4px; text-align: left; }
+    .speech-act { margin-top: 8px; }
+    .sa-dialogue, .sa-ranking { margin: 8px 0; padding: 6px 10px; border-radius: 8px; background: #f9fafb; }
+    .sa-row { margin: 4px 0; }
+    .sa-row button { width: auto; padding: 0 8px; margin-right: 4px; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -1894,6 +1898,7 @@ function renderLessonToday(f, titles) {
   renderVocabCheck(box);
   renderCanDo(box);
   if (f.basque) renderBasque(box);
+  renderSpeechActs(box);
 }
 
 // --- Tutor memory + week plan (roadmap C.5): Yuji recalls the last session and proposes the week.
@@ -2051,6 +2056,96 @@ function renderBasque(box) {
     l.schools_ru.forEach(t => body.appendChild(el('div', t)));
   });
   box.appendChild(d);
+}
+
+// Roadmap 4.10: speech-act lessons — L1 question → two dialogues (distance / power / imposition)
+// → ranking task checked on the server → feedback on strategy parts (pragmatics §3–6).
+const DPR_RU = { low: 'низкая', medium: 'средняя', high: 'высокая', equal: 'на равных' };
+function renderSpeechActs(box) {
+  const d = document.createElement('details');
+  d.className = 'week-plan';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Как сказать вежливо';
+  d.appendChild(sum);
+  const body = el('div');
+  d.appendChild(body);
+  const user = () => encodeURIComponent(document.getElementById('userId').value);
+  d.addEventListener('toggle', async () => {
+    if (!d.open || body.dataset.loaded) return;
+    body.dataset.loaded = '1';
+    let r;
+    try { r = await api('/api/speech-acts/' + user() + '?language=' + placementLang()); } catch (e) { return; }
+    if (!r.lessons.length) { body.appendChild(el('div', 'Для этого языка пока нет.', 'muted')); return; }
+    r.lessons.forEach(l => {
+      const b = el('button', l.act_ru + (l.done ? ' ✓' : ''), 'ghost');
+      b.type = 'button'; b.style.width = 'auto'; b.style.marginRight = '6px';
+      b.onclick = async () => {
+        let les;
+        try { les = await api('/api/speech-acts/' + user() + '/' + l.id + '?language=' + placementLang()); } catch (e) { return; }
+        openSpeechAct(body, les);
+      };
+      body.appendChild(b);
+    });
+  });
+  box.appendChild(d);
+}
+
+function openSpeechAct(body, les) {
+  body.querySelectorAll('.speech-act').forEach(x => x.remove());
+  const w = el('div', null, 'speech-act');
+  w.appendChild(el('b', les.act_ru));
+  w.appendChild(el('div', '1. ' + les.l1_question_ru, 'muted'));
+  w.appendChild(el('div', '2. Как это звучит по-испански:'));
+  les.dialogues.forEach(dl => {
+    const c = el('div', null, 'sa-dialogue');
+    c.appendChild(el('div', dl.setting_ru + ' · дистанция: ' + DPR_RU[dl.distance] + ', статус: ' + DPR_RU[dl.power] + ', просьба: ' + DPR_RU[dl.imposition], 'muted'));
+    dl.lines.forEach(ln => c.appendChild(el('div', ln.speaker + ': ' + ln.text)));
+    w.appendChild(c);
+  });
+  const st = el('div', null, 'muted');
+  st.textContent = 'Из чего строится: ' + les.strategies.map(s => s.label_ru + ' (' + s.examples[0] + ')').join('; ') + '.';
+  w.appendChild(st);
+  les.rankings.forEach((rk, n) => w.appendChild(rankingTask(les, rk, n + 3)));
+  body.appendChild(w);
+}
+
+function rankingTask(les, rk, num) {
+  const box = el('div', null, 'sa-ranking');
+  box.appendChild(el('div', num + '. ' + rk.situation_ru));
+  const list = el('div');
+  let items = rk.options.slice();
+  const draw = () => {
+    list.innerHTML = '';
+    items.forEach((o, i) => {
+      const row = el('div', null, 'sa-row');
+      const up = el('button', '↑', 'ghost'); up.type = 'button'; up.disabled = i === 0;
+      up.onclick = () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; draw(); };
+      const dn = el('button', '↓', 'ghost'); dn.type = 'button'; dn.disabled = i === items.length - 1;
+      dn.onclick = () => { [items[i + 1], items[i]] = [items[i], items[i + 1]]; draw(); };
+      row.appendChild(up); row.appendChild(dn);
+      row.appendChild(el('span', (i + 1) + '. ' + o.text));
+      list.appendChild(row);
+    });
+  };
+  draw();
+  box.appendChild(list);
+  const b = el('button', 'Проверить', 'primary'); b.type = 'button'; b.style.width = 'auto';
+  b.onclick = async () => {
+    let r;
+    try { r = await api('/api/speech-acts/' + encodeURIComponent(document.getElementById('userId').value) + '/' + les.id + '/check', 'POST',
+      { language: placementLang(), ranking: rk.id, order: items.map(o => o.key) }); } catch (e) { console.error(e); return; }
+    b.remove(); list.innerHTML = '';
+    box.appendChild(el('div', r.exact ? 'Точно как у носителей!' : 'Совпадение порядка: ' + Math.round(r.score * 100) + '%.', r.exact ? 'practice-ok' : ''));
+    r.options.forEach(o => {
+      const row = el('div', null, 'sa-row');
+      row.appendChild(el('div', o.rank + '. ' + o.text + (o.your_rank !== o.rank ? '  (у тебя: ' + o.your_rank + ')' : '')));
+      row.appendChild(el('div', (o.uses_ru.length ? 'есть: ' + o.uses_ru.join(', ') : 'без смягчений') + (o.missing_ru.length ? ' · нет: ' + o.missing_ru.join(', ') : ''), 'muted'));
+      box.appendChild(row);
+    });
+    box.appendChild(el('div', r.effect_ru, 'rp-tip'));
+  };
+  box.appendChild(b);
+  return box;
 }
 
 function vocabBar(r) {
