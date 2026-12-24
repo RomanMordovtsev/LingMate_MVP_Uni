@@ -1893,6 +1893,7 @@ function renderLessonToday(f, titles) {
   renderWeekly(box);
   renderVocabCheck(box);
   renderCanDo(box);
+  if (f.basque) renderBasque(box);
 }
 
 // --- Tutor memory + week plan (roadmap C.5): Yuji recalls the last session and proposes the week.
@@ -2018,6 +2019,36 @@ function renderCanDo(box) {
       body.appendChild(row);
     });
     if (t.open.length) body.appendChild(el('div', 'Дальше: ' + t.open.slice(0, 2).map(o => o.ru).join(' / '), 'muted'));
+  });
+  box.appendChild(d);
+}
+
+// Roadmap 4.11: Basque around you — recognition only, Spanish stays the target (multilingual-education §11).
+function renderBasque(box) {
+  const d = document.createElement('details');
+  d.className = 'week-plan';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Баскский вокруг тебя';
+  d.appendChild(sum);
+  const body = el('div');
+  d.appendChild(body);
+  d.addEventListener('toggle', async () => {
+    if (!d.open || body.dataset.loaded) return;
+    body.dataset.loaded = '1';
+    let r;
+    try { r = await api('/api/basque/' + encodeURIComponent(document.getElementById('userId').value)); }
+    catch (e) { body.appendChild(el('div', 'Не получилось загрузить.', 'muted')); return; }
+    const l = r.layer;
+    if (!l) return;
+    body.appendChild(el('div', l.intro_ru, 'muted'));
+    l.groups.forEach(g => {
+      body.appendChild(el('b', g.title_ru));
+      const ul = document.createElement('ul');
+      g.items.forEach(it => { const li = document.createElement('li'); li.appendChild(el('b', it.eu)); li.appendChild(document.createTextNode(' — ' + it.es + ' (' + it.ru + ')')); ul.appendChild(li); });
+      body.appendChild(ul);
+    });
+    body.appendChild(el('b', 'Школы: модели A / B / D'));
+    l.schools_ru.forEach(t => body.appendChild(el('div', t)));
   });
   box.appendChild(d);
 }

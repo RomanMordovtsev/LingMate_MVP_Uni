@@ -34,6 +34,7 @@ from core import info_gap
 from core import missions
 from core import cando
 from core import caf
+from core import basque
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -582,6 +583,12 @@ def caf_get(user_id: str, weeks: int = 4, tz_offset: int = 0):
                       feature_log=settings.get("feature_log") or {})
 
 
+@app.get("/api/basque/{user_id}")
+def basque_get(user_id: str):
+    """4.11: signage, greetings and school models in Basque (recognition only)."""
+    return {"layer": basque.for_learner(store.get_settings(user_id) or {})}
+
+
 @app.get("/api/can-do/{user_id}")
 def can_do_get(user_id: str, language: str | None = None):
     """5.1: CEFR can-do statements with evidence from completed tasks (read-only)."""
@@ -860,6 +867,8 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
     # C.4: mastery on evidence (not steps) + one earlier unit for spiral review.
     result["mastery"] = _mastery_overview(user_id, settings, language, units)
     result["review_unit"] = mastery.review_suggestion(units, result["mastery"])
+    # 4.11: the Basque layer exists for this learner (loaded only when opened).
+    result["basque"] = basque.applies(settings)
     # 4.8: the open real-life mission + real-life wins.
     result["missions"] = missions.today_view(settings.get("missions") or {})
     # 3.4: one finished scenario due for a repeat with new details.

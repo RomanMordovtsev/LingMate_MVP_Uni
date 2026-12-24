@@ -1,0 +1,39 @@
+# Basque layer for learners living in the Basque Country (roadmap 4.11, slice 1).
+# multilingual-education §11 (Cenoz 2008; Soziolinguistika Klusterra 2021): Spanish stays the target;
+# Basque is shown as a respected local language the learner will *see* more than hear (street use
+# ≈ 4% in Vitoria-Gasteiz): signage and forms, greetings and thanks, school models.
+# Recognition only — no cards, no checks. Common signage / greeting forms; a Basque speaker should confirm them (asked in the PR).
+cities: [vitoria-gasteiz, vitoria, gasteiz, bilbao, bilbo, donostia, san sebastián, san sebastian,
+         donostia-san sebastián, getxo, barakaldo, irun, eibar, durango, arrasate, mondragón, zarautz]
+intro_ru: "В Стране Басков два официальных языка: испанский и баскский (euskera). Учим испанский, а баскский будешь видеть на вывесках и в документах — вот что полезно узнавать."
+groups:
+  - title_ru: "На вывесках и в документах"
+    items:
+      - {eu: "Udala", es: "el Ayuntamiento", ru: "мэрия, городской совет"}
+      - {eu: "Sarrera / Irteera", es: "Entrada / Salida", ru: "вход / выход"}
+      - {eu: "Irekita / Itxita", es: "Abierto / Cerrado", ru: "открыто / закрыто"}
+      - {eu: "Ordutegia", es: "Horario", ru: "часы работы, расписание"}
+      - {eu: "Komunak", es: "Aseos", ru: "туалеты"}
+      - {eu: "Geltokia", es: "Estación", ru: "станция, вокзал (tren geltokia — ж/д вокзал)"}
+      - {eu: "Liburutegia", es: "Biblioteca", ru: "библиотека"}
+      - {eu: "Ongi etorri", es: "Bienvenido/a", ru: "добро пожаловать"}
+  - title_ru: "Приветствия и вежливость"
+    items:
+      - {eu: "Kaixo", es: "Hola", ru: "привет"}
+      - {eu: "Egun on", es: "Buenos días", ru: "доброе утро / добрый день"}
+      - {eu: "Arratsalde on", es: "Buenas tardes", ru: "добрый вечер (после обеда)"}
+      - {eu: "Gabon", es: "Buenas noches", ru: "доброй ночи / добрый вечер"}
+      - {eu: "Eskerrik asko", es: "Muchas gracias", ru: "большое спасибо"}
+      - {eu: "Mesedez", es: "Por favor", ru: "пожалуйста"}
+      - {eu: "Agur", es: "Adiós", ru: "пока, до свидания (часто и в испанской речи)"}
+      - {eu: "On egin", es: "¡Que aproveche!", ru: "приятного аппетита (оценят, из твоих заметок 02.11)"}
+  - title_ru: "Учреждения"
+    items:
+      - {eu: "Osakidetza", es: "el Servicio Vasco de Salud", ru: "баскская система здравоохранения (centro de salud)"}
+      - {eu: "Lanbide", es: "el Servicio Vasco de Empleo", ru: "служба занятости"}
+      - {eu: "Gasteiz", es: "Vitoria", ru: "баскское название города; официально — Vitoria-Gasteiz"}
+schools_ru:
+  - "Модель A — обучение на испанском, баскский как предмет."
+  - "Модель B — примерно поровну на испанском и баскском."
+  - "Модель D — всё на баскском, испанский как предмет. По исследованиям (Cenoz 2008) даёт лучший баскский без потерь в испанском."
+  - "Ikastola — школа, где учат на баскском (исторически кооперативные школы модели D)."
