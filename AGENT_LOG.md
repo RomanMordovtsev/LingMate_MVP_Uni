@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (3) — 3.5 slice 1: «¿Cómo se dice…?» answered inline (live)
+- Branch `agent/como-se-dice` **from `agent/scenario-repeat` (PR #79)**. Roman (live, 24.12): rule 2a off for this run, chain PRs, one report at the end.
+- Detection in code, not left to the model, so the prompt asks for the answer only when there is a question (smaller prompt, testable). «¿Cómo se llama…?» is NOT a word question (¿Cómo se llama tu hermano? — dropped after writing the test). Grounded in morphosyntax §8–9, multilingual-education §1.
+- Self-test (Pixel 7): mocked answer → card «💬 «салфетки» — las servilletas» + example + note above the reply, vocab line has the pair; real call without keys → `say: null`, no console errors. Tests 725 → 744.
+
+---
+
 ## 2026-12-24 (2) — 3.4 slice 1: scenario repeats with new details (live)
 - Branch `agent/scenario-repeat` **from `agent/feedback-policy` (PR #78)** to avoid ROADMAP / AGENT_LOG conflicts. One open PR (#78) before this one, so rule 2a allowed a feature. docs/feedback: all of 2026-12-05 already handled on 06.12 (L1 attribution, vocab JSON, voice choice), nothing new; Notion unchanged since 18.12.
 - Decisions (reversible): spacing 3 / 7 / 14 / 30 days (as the SRS, multilingual-education §4); a repeat starts only from a finished run (`should_finish`); state in settings, not a new table.

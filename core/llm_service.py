@@ -15,6 +15,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 from .llm import LLMProvider, make_provider, make_provider_chain
+from .repertoire import detect as detect_ask, normalize_say, prompt_note as ask_note
 from .feedback import (correction_contract, correction_diff, is_phantom_correction, normalize_correction,
                        normalize_vocab)
 from .pedagogy.l1_maps import prompt_hints, transfer_note
@@ -267,9 +268,10 @@ class LLMService:
             result["source"], result["model"] = "fallback", None
             return result
 
+        ask = detect_ask(message, settings.get("target_language"))  # 3.5: «¿cómo se dice…?»
         system_prompt = (SYSTEM_FREE_TALK.format(**settings) + persona_prompt(settings)
                          + correction_contract(settings)
-                         + profile_context(settings) + prompt_hints(settings))
+                         + profile_context(settings) + prompt_hints(settings) + ask_note(ask, settings))
         user_prompt = json.dumps(
             {
                 "history": history[-8:],
@@ -328,7 +330,8 @@ class LLMService:
             completion_phrases=_completion_phrases_for(target_language),
             **settings,
         ) + persona_prompt(settings, mode="lesson") + correction_contract(settings) \
-            + profile_context(settings) + prompt_hints(settings)
+            + profile_context(settings) + prompt_hints(settings) \
+            + ask_note(detect_ask(message, target_language), settings)
         user_prompt = json.dumps(
             {
                 "lesson": lesson,
@@ -379,6 +382,13 @@ class LLMService:
         result["correction"] = correction
         if "vocab" in result:  # JSON-string items showed up raw in the UI (docs/feedback/2026-12-05 §2)
             result["vocab"] = normalize_vocab(result.get("vocab"))
+        # 3.5: the answer to a word question, shown inline and kept with the vocabulary.
+        ask = detect_ask(message, (settings or {}).get("target_language"))
+        say = normalize_say(result.get("say"), ask) if ask else None
+        result["say"] = say
+        if say and say["kind"] != "meaning":
+            item = say["answer"] + (f" — {say['term']}" if say["term"] and say["term"] != say["answer"] else "")
+            result["vocab"] = [item] + [v for v in (result.get("vocab") or []) if v != item]
         result["source"] = used_name
         result["model"] = self.last_model
         return result

@@ -337,6 +337,8 @@
     .correction-transfer { margin-top: 6px; font-size: 0.92em; }
     .correction-transfer .tn-title { font-weight: 600; }
     .correction-reason { margin-top: 4px; font-size: 0.9em; }
+    .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
+    .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
     .correction-why { margin-top: 4px; font-size: 0.95em; }
     .correction-why summary { cursor: pointer; color: #475467; }
@@ -936,6 +938,23 @@ function appendMessage(boxId, sender, text, extra) {
   return div;
 }
 
+// Roadmap 3.5: the answer to «¿Cómo se dice…?» / a Russian word inside a Spanish sentence,
+// shown first in the bot message (morphosyntax §8–9: learner-initiated, answered inline).
+function addSay(msgDiv, say) {
+  if (!msgDiv || !say || !say.answer) return;
+  const card = document.createElement('div');
+  card.className = 'say-card';
+  const head = document.createElement('div');
+  head.appendChild(document.createTextNode(say.kind === 'meaning' ? '💬 «' + say.term + '» значит: ' : '💬 «' + say.term + '» — '));
+  const b = document.createElement('b');
+  b.textContent = say.answer;
+  head.appendChild(b);
+  card.appendChild(head);
+  if (say.example) card.appendChild(Object.assign(document.createElement('div'), { className: 'say-example', textContent: say.example }));
+  if (say.note) card.appendChild(Object.assign(document.createElement('div'), { className: 'muted', textContent: say.note }));
+  msgDiv.insertBefore(card, msgDiv.firstChild);
+}
+
 function toText(value) {
   if (value == null) return '';
   if (typeof value === 'string') return value;
@@ -1385,7 +1404,7 @@ async function sendFreeTalk() {
     }
 
     botText += quotaLabel(data) + modelLabel(data);
-    appendMessage('freeTalkBox', 'bot', botText, correctionEl);
+    addSay(appendMessage('freeTalkBox', 'bot', botText, correctionEl), data.say);
     showMastered('freeTalkBox', data.mastered_new);
 
     if (data.reply) {
@@ -1517,7 +1536,7 @@ async function sendLesson() {
     }
 
     botText += quotaLabel(data) + modelLabel(data);
-    appendMessage('lessonBox', 'bot', botText, correctionEl);
+    addSay(appendMessage('lessonBox', 'bot', botText, correctionEl), data.say);
 
     if (data.roleplay_reply) {
       speak(toText(data.roleplay_reply));
