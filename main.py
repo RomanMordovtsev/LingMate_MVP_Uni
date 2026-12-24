@@ -32,6 +32,7 @@ from core import scenario_repeat
 from core import task_cycle
 from core import info_gap
 from core import missions
+from core import cando
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -552,6 +553,15 @@ def lesson_message(req: LessonMessageRequest):
     result["mastered_new"] = _update_mastery(req.user_id)
 
     return result
+
+
+@app.get("/api/can-do/{user_id}")
+def can_do_get(user_id: str, language: str | None = None):
+    """5.1: CEFR can-do statements with evidence from completed tasks (read-only)."""
+    settings = store.get_settings(user_id) or {}
+    language = language or settings.get("target_language") or "es"
+    units = curriculum(language)
+    return cando.tracker(units, settings, _mastery_overview(user_id, settings, language, units))
 
 
 @app.post("/api/missions/{user_id}")

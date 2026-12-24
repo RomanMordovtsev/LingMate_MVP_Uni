@@ -349,6 +349,7 @@
     .gap-row { display: block; margin: 6px 0; }
     .mission { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #f0f9ff; }
     .mission-offer { margin-top: 6px; font-weight: 400; }
+    .cando-row { margin: 6px 0; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -1888,6 +1889,7 @@ function renderLessonToday(f, titles) {
   renderWeekPlan(box, f.week, titles);
   renderWeekly(box);
   renderVocabCheck(box);
+  renderCanDo(box);
 }
 
 // --- Tutor memory + week plan (roadmap C.5): Yuji recalls the last session and proposes the week.
@@ -1983,6 +1985,34 @@ function renderVocabCheck(box) {
     try { v = await api('/api/vocab-check/' + user + '?language=' + placementLang() + '&tz_offset=' + new Date().getTimezoneOffset()); }
     catch (e) { body.appendChild(el('div', 'Не получилось загрузить. Попробуй позже.', 'muted')); return; }
     fillVocabCheck(body, v);
+  });
+  box.appendChild(d);
+}
+
+// Roadmap 5.1: what I can do, with evidence (syllabus-design §8, sla §3: can-do, not deficit).
+function renderCanDo(box) {
+  const d = document.createElement('details');
+  d.className = 'week-plan';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Что я уже могу';
+  d.appendChild(sum);
+  const body = el('div');
+  d.appendChild(body);
+  d.addEventListener('toggle', async () => {
+    if (!d.open || body.dataset.loaded) return;
+    body.dataset.loaded = '1';
+    let t;
+    try { t = await api('/api/can-do/' + encodeURIComponent(document.getElementById('userId').value) + '?language=' + placementLang()); }
+    catch (e) { body.appendChild(el('div', 'Не получилось загрузить. Попробуй позже.', 'muted')); return; }
+    body.appendChild(el('div', t.levels.map(l => l.level + ': ' + l.achieved + ' из ' + l.total).join(' · '), 'muted'));
+    if (!t.achieved.length) body.appendChild(el('div', 'Пока пусто: выполни задачу в ролевой игре урока — и здесь появится первое «Могу…».'));
+    t.achieved.forEach(a => {
+      const row = el('div', null, 'cando-row');
+      row.appendChild(el('div', '✓ ' + a.ru));
+      row.appendChild(el('div', a.level + ' · ' + a.scale + ' · ' + a.evidence_ru + (a.at ? ', ' + a.at.split('-').reverse().join('.') : '') + ' · «' + a.unit_title_ru + '»', 'muted'));
+      body.appendChild(row);
+    });
+    if (t.open.length) body.appendChild(el('div', 'Дальше: ' + t.open.slice(0, 2).map(o => o.ru).join(' / '), 'muted'));
   });
   box.appendChild(d);
 }

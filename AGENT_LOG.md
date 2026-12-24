@@ -4,6 +4,12 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (11) — 5.1 slice 1: can-do tracker (live)
+- Branch `agent/can-do-tracker` **from `agent/real-life-missions` (PR #87)**. Derived from stored data only (nothing new stored).
+- Self-test (Pixel 7, bar unit role-play done + mission done): «A2: 2 из 32 · B1: 0 из 6», both bar can-dos «сделал(а) в жизни, 22.12.2026», next two shown; no console errors. Tests 769 → 772.
+
+---
+
 ## 2026-12-24 (10) — 4.8 slice 1: real-life missions (live)
 - Branch `agent/real-life-missions` **from `agent/info-gap` (PR #86)**. Grounded in multilingual-education §3 + engagement rule 5 (real-life wins, not points).
 - Decisions (reversible): self-report (the learner says they did it; nothing to check automatically); one offer per task, a done mission is not offered again; the debrief goes through the normal free chat, so corrections and the error log work as usual.
