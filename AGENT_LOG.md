@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (4) — 3.6 slice 1: verbs through their main frames (live)
+- Branch `agent/chunk-cards` **from `agent/como-se-dice` (PR #80)**.
+- Content: verbs from semantic-analysis §3 (dar, quedar, llevar, echar) + poner, pasar (Roman's notes: ¿me pones…?, pasad, que solo lleváis…); PCIC A1–A2 functions / Aula Internacional 1–2 for which frames come first (prototypical first). B1 form removed from an example (no me había → no me he dado cuenta).
+- Two existing API tests counted only chunk cards for a met unit → now chunks + that unit's frame cards (the frames enter the deck by design).
+- Self-test (Pixel 7, unit «En el bar» met): warm-up reached the frame card «Карточка 2 из 6 · частый глагол», «He quedado con unos amigos.» → «Верно!» + the quedar grid + situation; no console errors. Tests 744 → 747.
+
+---
+
 ## 2026-12-24 (3) — 3.5 slice 1: «¿Cómo se dice…?» answered inline (live)
 - Branch `agent/como-se-dice` **from `agent/scenario-repeat` (PR #79)**. Roman (live, 24.12): rule 2a off for this run, chain PRs, one report at the end.
 - Detection in code, not left to the model, so the prompt asks for the answer only when there is a question (smaller prompt, testable). «¿Cómo se llama…?» is NOT a word question (¿Cómo se llama tu hermano? — dropped after writing the test). Grounded in morphosyntax §8–9, multilingual-education §1.

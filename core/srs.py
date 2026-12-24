@@ -277,7 +277,9 @@ def check(card: dict, response: Optional[str], mode: str = "typed",
         return {**out, "result": "unknown", "grade": "again", **stage_feedback(card, learner_level)}
     got = _core(response)
     if any(got == _core(a) for a in accept):
-        return {**out, "result": "correct", "grade": "good"}
+        # 3.6: a verb-frame card always shows the verb's other frames (semantic-analysis §1, §3).
+        extra = {"explain_ru": card["explain_ru"]} if card.get("kind") == "frame" else {}
+        return {**out, "result": "correct", "grade": "good", **extra}
     near = next((a for a in accept if _strip_marks(got) == _strip_marks(_core(a))), None)
     tpl = card.get("template")
     fixed = normalize(tpl.replace(GAP, " ")).split() if tpl else []
