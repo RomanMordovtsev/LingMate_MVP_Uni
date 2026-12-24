@@ -15,7 +15,7 @@ def test_applies_only_in_the_basque_country_for_spanish():
 def test_content():
     l = basque.for_learner({"target_language": "es", "city": "vitoria-gasteiz"})
     eus = [it["eu"] for g in l["groups"] for it in g["items"]]
-    assert "Udala" in eus and "Sarrera / Irteera" in eus and "Eskerrik asko" in eus   # §11 design rule
+    assert "Udaletxea / Udala" in eus and "Bultza / Tira" in eus and "Sarrera / Irteera" in eus and "Eskerrik asko" in eus   # §11 design rule
     assert any("Модель D" in t for t in l["schools_ru"]) and any("Ikastola" in t for t in l["schools_ru"])
     for g in l["groups"]:
         for it in g["items"]:

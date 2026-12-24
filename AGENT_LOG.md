@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (14) — Roman's answers: calques from his own speech (3.7 slice 2), Basque signs checked
+- Branch `agent/calques-from-speech` **from `agent/basque-layer` (PR #90)**, so the chain #78 → #90 merges unchanged.
+- Roman (live, 24.12): (1) #82 — he does not speak enough to notice calques himself → the app tracks them: listed calques found in his messages + calques the model finds (transfer corrections) decide the deck; (2) check Basque against real signs → the Basque Government sign dictionary «Errotuluen Hiztegia» (2009, entry numbers in the YAML): Udala is the council on logos, the building sign is Udaletxea; «Geltokia» alone is not a sign (Tren-geltokia / Autobus-geltokia); added Bultza / Tira (doors, like his note TIRAR / EMPUJAR 03.12), Informazioa, Igogailua, Ez erre, Kontuz!; (3) deck growth is fine (his Anki limit is 20 new cards a day); (4) «later, not hidden» in 3.2 confirmed.
+- Unseen listed calques no longer get production cards (only a slow judgement), so the deck grows less than in #82.
+- Tests 778 → 780.
+
+---
+
 ## 2026-12-24 (13) — 4.11 slice 1: Basque layer (live)
 - Branch `agent/basque-layer` **from `agent/caf-trends` (PR #89)**. Grounded in multilingual-education §11 (Cenoz 2008; street use ≈ 4% in Vitoria → «see more than hear»).
 - Decisions (reversible): recognition only (Spanish stays the target, no SRS pressure); shown only for Basque Country cities in the profile; the Basque forms are common signage/greeting words, flagged for a Basque speaker to confirm.
