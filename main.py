@@ -37,6 +37,7 @@ from core import caf
 from core import basque
 from core import speech_acts
 from core import pronunciation
+from core import dictogloss
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -664,6 +665,40 @@ def pronunciation_result(user_id: str, sound_id: str, body: dict):
         raise HTTPException(status_code=400, detail="Неверный результат.") from e
     store.save_settings(user_id, settings)
     return rec
+
+
+@app.get("/api/dictogloss/{user_id}")
+def dictogloss_list(user_id: str, language: str | None = None):
+    """4.7: units whose dialogue the learner has met — their passages can be rebuilt."""
+    settings = store.get_settings(user_id) or {}
+    language = language or settings.get("target_language") or "es"
+    met = settings.get("input") or {}
+    done = settings.get("dictogloss") or {}
+    return {"units": [{"unit": u.id, "title_ru": u.title_ru, "done": u.id in done}
+                      for u in curriculum(language) if u.id in met and lesson_input.input_for(language, u.id)]}
+
+
+@app.get("/api/dictogloss/{user_id}/{unit_id}")
+def dictogloss_get(user_id: str, unit_id: str, language: str | None = None):
+    settings = store.get_settings(user_id) or {}
+    ps = dictogloss.passage(lesson_input.input_for(language or settings.get("target_language") or "es", unit_id))
+    if ps is None:
+        raise HTTPException(status_code=404, detail="Нет текста для этого урока.")
+    return {"unit": unit_id, "text": ps["text"], "lines": len(ps["lines"])}
+
+
+@app.post("/api/dictogloss/{user_id}/{unit_id}")
+def dictogloss_check(user_id: str, unit_id: str, body: dict):
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    ps = dictogloss.passage(lesson_input.input_for(body.get("language") or settings.get("target_language") or "es",
+                                                   unit_id))
+    if ps is None:
+        raise HTTPException(status_code=404, detail="Нет текста для этого урока.")
+    result = dictogloss.compare(ps, str(body.get("text") or "")[:3000])
+    settings.setdefault("dictogloss", {})[unit_id] = {"got": result["got"], "total": result["total"],
+                                                      "at": datetime.now().isoformat(timespec="seconds")}
+    store.save_settings(user_id, settings)
+    return result
 
 
 @app.get("/api/basque/{user_id}")

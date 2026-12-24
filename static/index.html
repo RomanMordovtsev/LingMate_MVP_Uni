@@ -1906,6 +1906,7 @@ function renderLessonToday(f, titles) {
   if (f.basque) renderBasque(box);
   renderSpeechActs(box);
   renderPronunciation(box);
+  renderDictogloss(box);
 }
 
 // --- Tutor memory + week plan (roadmap C.5): Yuji recalls the last session and proposes the week.
@@ -2270,6 +2271,72 @@ function listeningQuiz(snd) {
   };
   next();
   return box;
+}
+
+// Roadmap 4.7: dictogloss — listen twice to a dialogue already met, rebuild it, compare:
+// meaning first (lines got across), then the unit's forms (morphosyntax §1, §6).
+function renderDictogloss(box) {
+  const d = document.createElement('details');
+  d.className = 'week-plan';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Диктоглосс: послушай и восстанови';
+  d.appendChild(sum);
+  const body = el('div');
+  d.appendChild(body);
+  const user = () => encodeURIComponent(document.getElementById('userId').value);
+  d.addEventListener('toggle', async () => {
+    if (!d.open || body.dataset.loaded) return;
+    body.dataset.loaded = '1';
+    let r;
+    try { r = await api('/api/dictogloss/' + user() + '?language=' + placementLang()); } catch (e) { return; }
+    if (!r.units.length) { body.appendChild(el('div', 'Появится, когда пройдёшь диалог хотя бы одного урока.', 'muted')); return; }
+    r.units.forEach(u => {
+      const b = el('button', u.title_ru + (u.done ? ' ✓' : ''), 'ghost'); b.type = 'button'; b.style.width = 'auto'; b.style.margin = '3px';
+      b.onclick = async () => {
+        let g;
+        try { g = await api('/api/dictogloss/' + user() + '/' + u.unit + '?language=' + placementLang()); } catch (e) { return; }
+        openDictogloss(body, g);
+      };
+      body.appendChild(b);
+    });
+  });
+  box.appendChild(d);
+}
+
+function openDictogloss(body, g) {
+  body.querySelectorAll('.dictogloss').forEach(x => x.remove());
+  const w = el('div', null, 'dictogloss sa-ranking');
+  w.appendChild(el('div', '1. Послушай два раза (' + g.lines + ' реплик). Можно записать ключевые слова. 2. Восстанови разговор своими словами — смысл важнее точности.', 'muted'));
+  let left = 2;
+  const play = el('button', '▶ Послушать (осталось 2)', 'primary'); play.type = 'button'; play.style.width = 'auto';
+  play.onclick = () => { sayEs(g.text); left -= 1; play.textContent = '▶ Послушать (осталось ' + left + ')'; if (!left) play.disabled = true; };
+  w.appendChild(play);
+  const notes = document.createElement('textarea'); notes.placeholder = 'Ключевые слова (для себя)'; notes.rows = 2;
+  const text = document.createElement('textarea'); text.placeholder = 'Восстанови текст по-испански'; text.rows = 5;
+  w.appendChild(notes); w.appendChild(text);
+  const out = el('div');
+  const b = el('button', 'Сравнить', 'primary'); b.type = 'button'; b.style.width = 'auto';
+  b.onclick = async () => {
+    if (!text.value.trim()) return;
+    let r;
+    try { r = await api('/api/dictogloss/' + encodeURIComponent(document.getElementById('userId').value) + '/' + g.unit, 'POST',
+      { language: placementLang(), text: text.value }); } catch (e) { console.error(e); return; }
+    b.remove(); out.innerHTML = '';
+    out.appendChild(el('div', 'Смысл передан: ' + r.got + ' из ' + r.total + ' реплик.' + (r.forms_used.length ? ' Формы урока: ' + r.forms_used.join(', ') + ' ✓' : '') + (r.forms_missed.length ? ' · не прозвучали: ' + r.forms_missed.join(', ') : ''), r.got === r.total ? 'practice-ok' : ''));
+    r.lines.forEach(ln => {
+      const row = el('div', null, 'sa-row');
+      row.appendChild(el('div', (ln.got ? '✓ ' : '○ ') + ln.who + ': ' + ln.es));
+      if (ln.yours && ln.diff && ln.diff.some(seg => seg.op !== 'equal')) {
+        const line = el('div', null, 'diff muted');
+        line.appendChild(document.createTextNode('у тебя: '));
+        ln.diff.forEach(seg => { const e = document.createElement(seg.op === 'del' ? 'del' : seg.op === 'ins' ? 'ins' : 'span'); e.textContent = seg.text; line.appendChild(e); });
+        row.appendChild(line);
+      }
+      out.appendChild(row);
+    });
+  };
+  w.appendChild(b); w.appendChild(out);
+  body.appendChild(w);
 }
 
 function vocabBar(r) {
