@@ -3,7 +3,7 @@ unit: es-a2-busco-piso
 setting_ru: "Ты ищешь квартиру и звонишь по объявлению. Отвечает хозяйка, Begoña. Вчера ты уже смотрел другую квартиру — дешевле, но дальше от центра."
 lines:
   - who: Tú
-    es: "Hola, buenas tardes. Llamo por el anuncio del piso. ¿Todavía está disponible?"
+    es: "Hola, llamo por el anuncio del piso. ¿Todavía está disponible?"
     ru: "Здравствуйте. Я звоню по объявлению о квартире. Она ещё свободна?"
   - who: Begoña
     es: "Sí, todavía está libre. Tiene dos habitaciones y está reformado."
@@ -31,9 +31,9 @@ lines:
     ru: "Нужно заплатить залог за месяц и первый месяц вперёд. Агентства нет."
     notice: [{text: "Hay que pagar", grammar: hay_que_tener_que}]
   - who: Tú
-    es: "Vale. Ayer vi otro piso: era más barato que este, pero está más lejos del centro."
-    ru: "Понятно. Вчера я смотрел другую квартиру: она дешевле этой, но дальше от центра."
-    notice: [{text: "más barato que", grammar: comparar}, {text: "más lejos", grammar: comparar}]
+    es: "Vale. Ayer vi otro piso: era más barato que este, pero está más lejos del centro. Eso sí, este piso es más grande que el otro."
+    ru: "Понятно. Вчера я смотрел другую квартиру: она дешевле этой, но дальше от центра. Зато эта квартира больше той."
+    notice: [{text: "más barato que", grammar: comparar}, {text: "más lejos", grammar: comparar}, {text: "más grande que", grammar: comparar}]
   - who: Begoña
     es: "Este es un poco más caro, sí, pero está mucho mejor. Y no vas a pagar más de cincuenta euros de luz."
     ru: "Эта немного дороже, да, но гораздо лучше. И за свет будешь платить не больше пятидесяти евро."

@@ -6,9 +6,9 @@ lines:
     es: "¡Por fin! Te he llamado al timbre tres veces."
     ru: "Наконец-то! Я звонила в дверь три раза."
   - who: Tú
-    es: "Perdona, no te he oído, he bajado a tirar la basura."
-    ru: "Извини, не услышал тебя, я спускался выбросить мусор."
-    notice: [{text: "he bajado", grammar: ida_y_vuelta}]
+    es: "Perdona, no te he oído, he bajado a tirar la basura. He salido un momento."
+    ru: "Извини, не услышал тебя, я спускался выбросить мусор. Выходил на минутку."
+    notice: [{text: "He salido", grammar: ida_y_vuelta}, {text: "he bajado", grammar: ida_y_vuelta}]
   - who: Lucía
     es: "¿Otra vez? Anoche tampoco cogiste el móvil. ¿Qué estabas haciendo?"
     ru: "Опять? Вчера вечером ты тоже не взял трубку. Что ты делал?"
@@ -43,6 +43,9 @@ lines:
   - who: Lucía
     es: "Bueno, la próxima vez llevo las llaves. ¡Y mañana te toca a ti la basura!"
     ru: "Ну, в следующий раз возьму ключи. И завтра мусор выносишь ты!"
+  - who: Tú
+    es: "Vale, vale. Mañana por la mañana voy a tirar la basura."
+    ru: "Ладно, ладно. Завтра утром вынесу мусор."
 questions:
   - id: estaba-in-meaning
     focus: meaning

@@ -35,6 +35,12 @@ lines:
   - who: Lucía
     es: "¡Qué día! Venga, te invito a un café."
     ru: "Ну и денёк! Давай, угощаю тебя кофе."
+  - who: Tú
+    es: "¡Gracias! Y esta noche no te olvides de llamarme para lo del cine."
+    ru: "Спасибо! И вечером не забудь мне позвонить насчёт кино."
+  - who: Lucía
+    es: "Vale. ¡Y tú no te olvides del paraguas!"
+    ru: "Хорошо. А ты не забудь зонт!"
 questions:
   - id: hoy-in-meaning
     focus: meaning
