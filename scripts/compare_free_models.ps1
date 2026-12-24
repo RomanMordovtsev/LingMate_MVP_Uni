@@ -29,14 +29,19 @@ function Log($msg) { $line = "$(Get-Date -Format 'HH:mm:ss') $msg"; Write-Host $
 # Models per endpoint NAME (the <NAME> in OPENAI_COMPAT_<NAME>_BASE_URL, lower case).
 # The endpoint's own _MODEL is always run first; these are extra models on the same key.
 $extra = @{
-    "groq"       = @("llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b",
-                     "meta-llama/llama-4-scout-17b-16e-instruct")
-    # Cloudflare: one daily budget (10 000 neurons) for ALL models — cheap ones first, so the
-    # 70B / 120B runs at the end may stop early on «quota» (that shows in their report).
-    "cf"         = @("@cf/qwen/qwen3-30b-a3b-fp8", "@cf/google/gemma-3-12b-it",
-                     "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-4-scout-17b-16e-instruct",
-                     "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/openai/gpt-oss-120b")
-    "openrouter" = @("meta-llama/llama-3.3-70b-instruct:free", "z-ai/glm-5.3:free")
+    # Model ids from the providers' own /models lists on Roman's keys, 2026-12-24
+    # (scripts\list_compat_models.py). Groq no longer serves Llama chat models on the free plan.
+    "groq"       = @("openai/gpt-oss-20b", "qwen/qwen3.8-27b")
+    # Cloudflare: one daily budget (10 000 neurons) for ALL models - small ones first, so the
+    # big runs at the end may stop early on quota (that shows in their report).
+    "cf"         = @("@cf/zai-org/glm-4.7-flash", "@cf/utter-project/eurollm-9b-it",
+                     "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/qwen/qwen3.8-27b",
+                     "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "@cf/zai-org/glm-5.3", "@cf/openai/gpt-oss-120b")
+    # OpenRouter free models: ~50 requests a day without credits -> one model per day is realistic.
+    "openrouter" = @("z-ai/glm-5.3:free")
+    # NVIDIA build.nvidia.com: rate limit per minute, no daily cap.
+    "nvidia"     = @("z-ai/glm-5.3-flash", "minimaxai/minimax-m3.1-flash", "moonshotai/kimi-k3.1-pro",
+                     "nvidia/nemotron-3-ultra-550b-a55b", "stepfun-ai/step-5-preview")
 }
 
 $endpoints = @(& $py -m eval.run --list-compat 2>$null | Where-Object { $_ -like "compat:*" } | ForEach-Object { $_.Substring(7) })
