@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (19) — 4.7 slice 1: dictogloss (live)
+- Branch `agent/dictogloss` **from `agent/perception-cards` (PR #95)**.
+- Found while testing: one dialogue line often has two sentences → match against windows of 1–3 learner sentences; a diff for lines not got across matched unrelated sentences → diff only for lines got across; the diff showed the «Исправление» block with a duplicate ✓ line → a compact «у тебя: …» line.
+- Self-test (Pixel 7, taller dialogue met): rebuilt 5-line passage → «3 из 5», forms dejé / vino ✓, rompió / cambié missed, diffs; no console errors. Tests 791 → 793.
+
+---
+
 ## 2026-12-24 (18) — 6.1 slice 1: listening cards in the warm-up (live)
 - Branch `agent/perception-cards` **from `agent/pron-intro` (PR #94)**. The card has to expose the word to say (the browser speaks it) — a perception card cannot hide its answer from a determined user; noted.
 - Self-test (Pixel 7, r / rr quiz done 20.12): warm-up «Карточка 1 из 5 · на слух», buttons ▶ / pero / perro, answer → «Верно!» + explanation; no console errors. Tests 790 → 791.
