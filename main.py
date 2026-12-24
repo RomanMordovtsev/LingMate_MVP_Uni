@@ -16,7 +16,7 @@ from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core import scenarios as scenario_templates
 from core.llm_service import LLMService
-from core import aspect_drills, calques, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
+from core import aspect_drills, calques, vocab_check, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -855,6 +855,35 @@ def weekly_reflection(user_id: str, body: dict):
         raise HTTPException(status_code=400, detail="Неделя указана неверно.") from e
     store.save_settings(user_id, settings)
     return {"ok": True, "reflection": rec}
+
+
+# --- 3.9: receptive vocabulary coverage check -----------------------------------
+@app.get("/api/vocab-check/{user_id}")
+def vocab_check_get(user_id: str, language: str | None = None, tz_offset: int = 0):
+    settings = store.get_settings(user_id) or {}
+    language = language or settings.get("target_language") or "es"
+    cs = vocab_check.check_for(language)
+    if cs is None:
+        return {"available": False}
+    _, today = _local_today(tz_offset)
+    results = ((settings.get("vocab_checks") or {}).get(language)) or []
+    return {"available": True, "items": cs.items(), **vocab_check.status(results, today)}
+
+
+@app.post("/api/vocab-check/{user_id}")
+def vocab_check_finish(user_id: str, body: dict):
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    language = body.get("language") or settings.get("target_language") or "es"
+    cs = vocab_check.check_for(language)
+    known = body.get("known")
+    if cs is None or not isinstance(known, list):
+        raise HTTPException(status_code=400, detail="Проверка словаря недоступна для этого языка.")
+    result = vocab_check.score(cs, [str(w) for w in known])
+    results = settings.setdefault("vocab_checks", {}).setdefault(language, [])
+    results.append(result)
+    store.save_settings(user_id, settings)
+    _, today = _local_today(int(body.get("tz_offset") or 0))
+    return {"result": result, **vocab_check.status(results, today)}
 
 
 def _local_today(tz_offset: int):

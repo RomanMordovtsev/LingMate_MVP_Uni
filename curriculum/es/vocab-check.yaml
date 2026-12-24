@@ -1,0 +1,24 @@
+# Receptive vocabulary coverage check (roadmap 3.9, slice 1): a yes/no checklist.
+# research-methods §14 (Agustín Llach & Terrazas Gallego 2009): vocabulary size is a cheap, informative
+# measure but not a level → shown as coverage, taken under the same conditions each time (same items,
+# same order, no time limit); its threats (guessing, low stakes) → pseudowords to correct for guessing.
+# semantic-analysis §12 (Donzelli 2026): the top 2,000 word families cover ~80% of running text;
+# everyday speech needs ~2,000–3,000.
+# Bands: word-form ranks in wordfreq 3.x (Speer et al., `wordfreq.top_n_list("es", 3000)`; a mix of
+# subtitles, Wikipedia, web and social media): 1K = ranks 1–1000, 2K = 1001–2000, 3K = 2001–3000.
+# 20 content words per band, picked by hand from each band: lemma forms (infinitive, singular),
+# no names, no slang, few transparent cognates. Ranks of the words are noted per band. Limitation:
+# word forms, not lemma families, so a band is approximate (the 1K items sit at ranks 300–700 because
+# the top 300 are function words).
+# Pseudowords: Spanish-looking non-words, all with wordfreq zipf 0.0 (checked 2026-12-24).
+language: es
+version: 1
+band_size: 1000
+bands:
+  - id: "1K"   # ranks 302–701
+    words: [cambio, muerte, tarde, mano, llegar, cerca, cabeza, dejar, largo, calle, vivir, suerte, miedo, fuerza, volver, palabra, precio, comida, leer, ayer]
+  - id: "2K"   # ranks 1046–1563
+    words: [suelo, mesa, cuidado, sueño, hambre, pedir, cama, sacar, dormir, barrio, triste, carne, lleno, peligro, pelo, baño, piso, abrir, calor, basura]
+  - id: "3K"   # ranks 2010–2546
+    words: [bajar, mentira, cerrar, cuello, gato, carretera, cola, lluvia, marido, tocar, caliente, cariño, pecho, ruido, vestido, caballo, ventana, risa, brazo, cerveza]
+pseudowords: [candeña, fraspo, molenca, tirdar, plosuna, berdija, chantoso, esmurar, gortel, velbrar, pustilo, rangueta]
