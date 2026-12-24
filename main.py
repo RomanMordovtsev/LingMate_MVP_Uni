@@ -31,6 +31,7 @@ from core import feedback_policy
 from core import scenario_repeat
 from core import task_cycle
 from core import info_gap
+from core import missions
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -546,10 +547,24 @@ def lesson_message(req: LessonMessageRequest):
         fresh = store.get_settings(req.user_id) or {}
         result["repeat_next"] = scenario_repeat.record(fresh.setdefault("scenario_reps", {}),
                                                        lesson["scenario_id"], datetime.now().date())
+        result["mission"] = missions.offer(fresh.setdefault("missions", {}), lesson["scenario_id"], datetime.now())
         store.save_settings(req.user_id, fresh)
     result["mastered_new"] = _update_mastery(req.user_id)
 
     return result
+
+
+@app.post("/api/missions/{user_id}")
+def mission_mark(user_id: str, body: dict):
+    """4.8: the learner did the real-life mission (or not yet)."""
+    settings = store.get_settings(user_id) or {"user_id": user_id}
+    try:
+        out = missions.mark(settings.setdefault("missions", {}), str(body.get("key") or ""),
+                            str(body.get("outcome") or ""), datetime.now())
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail="Нет такого задания.") from e
+    store.save_settings(user_id, settings)
+    return {**out, "wins": missions.today_view(settings["missions"])["wins"]}
 
 
 @app.post("/api/lesson/gap-check")
@@ -615,6 +630,9 @@ def _finish_roleplay(user_id: str, lesson: dict, *, finished: bool) -> dict:
     prev = settings.get("roleplay", {}).get(lesson["unit_id"])
     if finished or not (prev and prev.get("outcome_reached")):
         settings.setdefault("roleplay", {})[lesson["unit_id"]] = roleplay.record(summary)
+        if finished:   # 4.8: a real-life mission for a finished task
+            summary["mission"] = missions.offer(settings.setdefault("missions", {}), "unit:" + lesson["unit_id"],
+                                                datetime.now())
         store.save_settings(user_id, settings)
     return summary
 
@@ -805,6 +823,8 @@ def lesson_flow_get(user_id: str, language: str | None = None, tz_offset: int = 
     # C.4: mastery on evidence (not steps) + one earlier unit for spiral review.
     result["mastery"] = _mastery_overview(user_id, settings, language, units)
     result["review_unit"] = mastery.review_suggestion(units, result["mastery"])
+    # 4.8: the open real-life mission + real-life wins.
+    result["missions"] = missions.today_view(settings.get("missions") or {})
     # 3.4: one finished scenario due for a repeat with new details.
     due = scenario_repeat.due(settings.get("scenario_reps") or {}, SCENARIOS, language, today)
     result["scenario_repeat"] = ({**due[0], "title": scenario_templates.render(due[0]["scenario_id"], settings)["title"]}

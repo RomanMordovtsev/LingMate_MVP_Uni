@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (10) — 4.8 slice 1: real-life missions (live)
+- Branch `agent/real-life-missions` **from `agent/info-gap` (PR #86)**. Grounded in multilingual-education §3 + engagement rule 5 (real-life wins, not points).
+- Decisions (reversible): self-report (the learner says they did it; nothing to check automatically); one offer per task, a done mission is not offered again; the debrief goes through the normal free chat, so corrections and the error log work as usual.
+- Self-test (Pixel 7, open café mission): «Сегодня» shows it, «Сделал(а)» → 🎉 + 2 questions, «Рассказать Юдзи» fills the chat input with «Hoy en el bar he pedido»; no console errors. Tests 766 → 769.
+
+---
+
 ## 2026-12-24 (9) — 4.4 slice 1: information gap in the free scenarios (live)
 - Branch `agent/info-gap` **from `agent/task-cycle` (PR #85)**. Grounded in morphosyntax §3.
 - Decisions (reversible): the check is by short typed answers, not by the model (cheap, testable, a non-linguistic outcome); facts change with the run number; no questions when the finishing turn was offline (the fallback cannot give facts — found after the self-test showed questions on an offline run).

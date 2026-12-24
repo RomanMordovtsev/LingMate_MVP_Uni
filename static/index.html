@@ -347,6 +347,8 @@
     .gap-task { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #fef6ee; }
     .gap-check { margin-top: 8px; font-weight: 400; }
     .gap-row { display: block; margin: 6px 0; }
+    .mission { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #f0f9ff; }
+    .mission-offer { margin-top: 6px; font-weight: 400; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -1543,6 +1545,43 @@ function renderGapQuestions(div, qs) {
   div.appendChild(box);
 }
 
+// Roadmap 4.8: «do it in real life» (multilingual-education §3, engagement.md rule 5).
+function missionOfferLine(m) {
+  return el('div', '🌍 Задание в жизни: ' + m.task_ru + ' Фраза: «' + m.phrase + '». Отметь в «Сегодня», когда сделаешь.', 'mission-offer');
+}
+
+function renderMission(box, ms) {
+  if (!ms || (!ms.open && !ms.wins)) return;
+  const wrap = el('div', null, 'mission');
+  if (ms.open) {
+    wrap.appendChild(el('div', '🌍 Задание в жизни: ' + ms.open.task_ru));
+    wrap.appendChild(el('div', '«' + ms.open.phrase + '»', 'muted'));
+    const acts = el('div', null, 'correction-actions');
+    const send = async outcome => {
+      let r;
+      try { r = await api('/api/missions/' + encodeURIComponent(document.getElementById('userId').value), 'POST', { key: ms.open.key, outcome }); }
+      catch (e) { console.error(e); return; }
+      wrap.innerHTML = '';
+      if (outcome === 'done') {
+        wrap.appendChild(el('div', '🎉 Ты сделал(а) это по-испански в жизни! Сделано в жизни: ' + r.wins + '.'));
+        (r.debrief_ru || []).forEach(q => wrap.appendChild(el('div', '💭 ' + q, 'muted')));
+        const tell = el('button', 'Рассказать Юдзи', 'ghost');
+        tell.type = 'button'; tell.style.width = 'auto';
+        tell.onclick = () => { const i = document.getElementById('freeTalkInput'); if (!i) return; i.value = r.starter || ''; i.scrollIntoView({ behavior: 'smooth', block: 'center' }); i.focus(); };
+        wrap.appendChild(tell);
+      } else {
+        wrap.appendChild(el('div', 'Ничего, попробуешь в другой раз — задание вернётся после следующего сценария.', 'muted'));
+      }
+    };
+    const done = el('button', 'Сделал(а)', 'primary'); done.type = 'button'; done.onclick = () => send('done');
+    const later = el('button', 'Пока не вышло', 'ghost'); later.type = 'button'; later.onclick = () => send('not_yet');
+    acts.appendChild(done); acts.appendChild(later);
+    wrap.appendChild(acts);
+  }
+  if (ms.wins && !ms.open) wrap.appendChild(el('div', '🌍 Сделано в жизни: ' + ms.wins + '.', 'muted'));
+  box.appendChild(wrap);
+}
+
 function timesRu(n) {
   const m10 = n % 10, m100 = n % 100;
   return (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? 'раза' : 'раз';
@@ -1625,6 +1664,7 @@ async function sendLesson() {
       completionDiv.textContent = uiLabel('lesson_complete');
       if (data.task_summary) renderTaskSummary(completionDiv, data.task_summary);
       if (data.gap_questions && data.gap_questions.length) renderGapQuestions(completionDiv, data.gap_questions);
+      if (data.mission) completionDiv.appendChild(missionOfferLine(data.mission));
       if (data.repeat_next && data.repeat_next.due) {
         // Roadmap 3.4: the same scenario comes back days later with other details.
         completionDiv.appendChild(el('div', '🔁 Повторим этот сценарий ' + repeatDayRu(data.repeat_next.due) + ', с другими деталями.', 'muted'));
@@ -1836,6 +1876,7 @@ function renderLessonToday(f, titles) {
     box.appendChild(el('div', 'Остальное в уроке: ' + rest.map(st => stepLabel(f, st)).join(' → ')
       + '. Цель — это минимум на день: можно пройти всё сразу или разложить по дням.', 'muted'));
   }
+  renderMission(box, f.missions);
   const sr = f.scenario_repeat;
   if (sr) {
     box.appendChild(el('div', '🔁 Пора повторить сценарий «' + sr.title + '»' + (sr.detail_ru ? ' — в этот раз ' + sr.detail_ru : '') + '.'));
@@ -2545,6 +2586,7 @@ function renderRoleplaySummary(s) {
   if (s.used.length) d.appendChild(el('div', 'Использовал сам: ' + s.used.map(t => t.label).join('; ')));
   if (s.not_yet.length) d.appendChild(el('div', 'Пока не прозвучало: ' + s.not_yet.map(t => t.label).join('; ')));
   d.appendChild(el('div', s.next_ru, 'muted'));
+  if (s.mission) d.appendChild(missionOfferLine(s.mission));
   box.appendChild(d);
   box.scrollTop = box.scrollHeight;
   const fin = document.getElementById('rpFinishBtn');
