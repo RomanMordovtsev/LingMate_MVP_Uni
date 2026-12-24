@@ -1210,7 +1210,7 @@ def srs_queue(user_id: str, language: str = "es", tz_offset: int = 0, limit: int
     cards, states = _srs_cards(language, settings, tz_offset, user_id), _srs_states(settings, language)
     q = srs.queue(cards, states, today)
     return {"language": language, **srs.summary(cards, states, today, _reviews_today(settings, language, today)),
-            "cards": [srs.public(c) for c in q[:max(1, min(limit, 50))]]}
+            "cards": [srs.public(srs.staged(c, states.get(c["id"]))) for c in q[:max(1, min(limit, 50))]]}
 
 
 def _srs_card(user_id: str, req: SrsReviewRequest):
@@ -1229,7 +1229,7 @@ def _grade_review(settings: dict, card: dict, response, mode: str, day, language
     answer (no model to judge a different version) is not graded."""
     mode = mode if mode in ("typed", "spoken") else "typed"
     states = settings.setdefault("srs", {}).setdefault(language, {})
-    card = srs.with_state(card, states.get(card["id"]))
+    card = srs.staged(srs.with_state(card, states.get(card["id"])), states.get(card["id"]))  # 3.11 recall ladder
     res = srs.check(card, response, mode, _learner_level(settings, language))
     if srs.needs_judge(card, res):
         # The stored correction is one right version, not the only one (Roman 2026-12-15, option b).
@@ -1245,7 +1245,11 @@ def _grade_review(settings: dict, card: dict, response, mode: str, day, language
             st = states.setdefault(card["id"], {})
             st["accepted"] = list(dict.fromkeys((st.get("accepted") or []) + [res["response"]]))[-5:]
     if res["grade"] is not None:
-        states[card["id"]] = srs.schedule(states.get(card["id"]), res["grade"], day)
+        stage = card.get("stage")
+        states[card["id"]] = srs.advance(srs.schedule(states.get(card["id"]), res["grade"], day), stage, res["grade"])
+        note = srs.stage_note(stage, states[card["id"]].get("stage"))
+        if note:
+            res["stage_next_ru"] = note
         log = settings.setdefault("srs_log", {}).setdefault(language, {})
         log[day.isoformat()] = int(log.get(day.isoformat(), 0)) + 1
     return res
