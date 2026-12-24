@@ -337,6 +337,11 @@
     .correction-transfer { margin-top: 6px; font-size: 0.92em; }
     .correction-transfer .tn-title { font-weight: 600; }
     .correction-reason { margin-top: 4px; font-size: 0.9em; }
+    .vocab-bar { height: 10px; border-radius: 5px; background: #e4e7ec; margin: 6px 0; overflow: hidden; }
+    .vocab-bar-fill { height: 100%; background: #12b76a; }
+    .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px 10px; margin: 8px 0; }
+    .vocab-item { display: flex; align-items: center; gap: 4px; }
+    .vocab-item input { width: auto; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
@@ -1776,6 +1781,7 @@ function renderLessonToday(f, titles) {
   }
   renderWeekPlan(box, f.week, titles);
   renderWeekly(box);
+  renderVocabCheck(box);
 }
 
 // --- Tutor memory + week plan (roadmap C.5): Yuji recalls the last session and proposes the week.
@@ -1851,6 +1857,73 @@ function renderWeekly(box) {
     fillWeekly(body, w);
   });
   box.appendChild(d);
+}
+
+// Roadmap 3.9: receptive vocabulary coverage (yes/no checklist with pseudowords), shown as coverage,
+// never as a level (research-methods §14, semantic-analysis §12). Loaded when opened.
+function renderVocabCheck(box) {
+  const d = document.createElement('details');
+  d.className = 'week-plan';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Сколько частых слов я знаю';
+  d.appendChild(sum);
+  const body = el('div');
+  d.appendChild(body);
+  d.addEventListener('toggle', async () => {
+    if (!d.open || body.dataset.loaded) return;
+    body.dataset.loaded = '1';
+    const user = encodeURIComponent(document.getElementById('userId').value);
+    let v;
+    try { v = await api('/api/vocab-check/' + user + '?language=' + placementLang() + '&tz_offset=' + new Date().getTimezoneOffset()); }
+    catch (e) { body.appendChild(el('div', 'Не получилось загрузить. Попробуй позже.', 'muted')); return; }
+    fillVocabCheck(body, v);
+  });
+  box.appendChild(d);
+}
+
+function vocabBar(r) {
+  const wrap = el('div', null, 'vocab-bar');
+  const fill = el('div', null, 'vocab-bar-fill');
+  fill.style.width = Math.round(100 * r.estimate / r.of) + '%';
+  wrap.appendChild(fill);
+  return wrap;
+}
+
+function fillVocabCheck(body, v) {
+  body.innerHTML = '';
+  if (!v.available) { body.appendChild(el('div', 'Для этого языка проверки пока нет.', 'muted')); return; }
+  if (v.last) {
+    const r = v.last;
+    body.appendChild(el('div', 'Ты знаешь примерно ' + r.estimate + ' из ' + r.of + ' самых частых слов'
+      + (v.previous ? ' (в прошлый раз ' + v.previous.estimate + ')' : '') + '.'));
+    body.appendChild(vocabBar(r));
+    body.appendChild(el('div', r.bands.map(b => b.band + ': ~' + b.estimate).join(' · '), 'muted'));
+    if (!r.reliable) body.appendChild(el('div', 'Ты отметил(а) несколько несуществующих слов, поэтому оценка неточная. Отмечай только слова, значение которых точно знаешь.', 'muted'));
+    body.appendChild(el('div', 'Это покрытие словаря, а не уровень.' + (v.due ? '' : ' Следующая проверка — после ' + v.next_on.split('-').reverse().join('.') + ', в тех же условиях.'), 'muted'));
+    if (!v.due) return;
+  }
+  if (v.last && !v.last.reliable) body.appendChild(el('div', 'Можно пройти ещё раз прямо сейчас:', 'muted'));
+  body.appendChild(el('div', 'Отметь слова, значение которых ты точно знаешь (~3 минуты). Среди них есть несуществующие — это нормально, их не отмечай.'));
+  const grid = el('div', null, 'vocab-grid');
+  v.items.forEach(w => {
+    const lab = el('label', null, 'vocab-item');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = w;
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + w));
+    grid.appendChild(lab);
+  });
+  body.appendChild(grid);
+  const b = el('button', 'Готово', 'primary');
+  b.type = 'button'; b.style.width = 'auto';
+  b.onclick = async () => {
+    const known = [...grid.querySelectorAll('input:checked')].map(x => x.value);
+    let r;
+    try { r = await api('/api/vocab-check/' + encodeURIComponent(document.getElementById('userId').value), 'POST',
+      { language: placementLang(), known, tz_offset: new Date().getTimezoneOffset() }); }
+    catch (e) { console.error(e); return; }
+    fillVocabCheck(body, { available: true, last: r.result, previous: r.previous, due: r.due, next_on: r.next_on });
+  };
+  body.appendChild(b);
 }
 
 function fillWeekly(body, w) {
