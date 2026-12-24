@@ -39,6 +39,7 @@ from core import speech_acts
 from core import pronunciation
 from core import dictogloss
 from core import projects
+from core import content_mode
 from core import tutor_memory
 from core import auth
 from core.models import AuthRequest, DeleteMyDataRequest
@@ -462,13 +463,18 @@ def chat(req: ChatRequest):
     history = store.get_history(req.user_id)
 
     quota = fair_use.status(settings, req.user_id)
+    language = settings.get("target_language") or "es"
+    text = content_mode.get(language, req.content_id) if req.content_id else None
+    if text and req.content_id not in (settings.get("content_read") or []):
+        settings.setdefault("content_read", []).append(req.content_id)
+        store.save_settings(req.user_id, settings)
     result = llm.free_talk(
         settings=settings,
         progress=progress,
         history=history,
         message=req.message,
         use_model=quota["allowed"],
-        policy_note=policy_note(req.user_id, settings) if quota["allowed"] else "",
+        policy_note=(policy_note(req.user_id, settings) + content_mode.chat_note(text)) if quota["allowed"] else "",
     )
     _count_model_use(req.user_id, result, quota)
 
@@ -743,6 +749,23 @@ def project_submit(user_id: str, project_id: str, step_id: str, body: dict):
         raise HTTPException(status_code=400, detail="Этот шаг сейчас закрыт.") from e
     store.save_settings(user_id, settings)
     return out
+
+
+@app.get("/api/content/{user_id}")
+def content_list(user_id: str, language: str | None = None):
+    """4.6: short graded texts, the learner's interests first."""
+    settings = store.get_settings(user_id) or {}
+    return {"texts": content_mode.ranked(language or settings.get("target_language") or "es",
+                                         settings.get("interests") or [], settings.get("content_read") or [])}
+
+
+@app.get("/api/content/{user_id}/{text_id}")
+def content_get(user_id: str, text_id: str, language: str | None = None):
+    settings = store.get_settings(user_id) or {}
+    t = content_mode.get(language or settings.get("target_language") or "es", text_id)
+    if t is None:
+        raise HTTPException(status_code=404, detail="Нет такого текста.")
+    return t.model_dump()
 
 
 @app.get("/api/basque/{user_id}")
