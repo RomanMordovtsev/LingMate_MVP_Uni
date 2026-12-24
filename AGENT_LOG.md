@@ -7,7 +7,7 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 ## 2026-12-24 (6) — 3.9 slice 1: vocabulary coverage check (live)
 - Branch `agent/vocab-coverage` **from `agent/calque-traps` (PR #82)**.
 - Frequency source: `wordfreq` (pip, used only once here to pick the items; not a runtime dependency, not in requirements). Bands are word-form ranks, not lemma families → approximate, noted in the YAML. Yes/no format with pseudowords (guessing threat, research-methods §14); not wired into placement yet (placement flow unchanged).
-- Self-test (Pixel 7): 72 checkboxes, 40 ticked incl. pseudowords → «примерно 400 из 3000», bar, «оценка неточная»; then found: an unreliable result locked the check for 60 days → now it can be redone at once. No console errors. Tests 752 → 757.
+- Self-test (Pixel 7): 72 checkboxes, 40 ticked incl. pseudowords → «примерно 400 из 3000», bar, «оценка неточная»; then found: an unreliable result locked the check for 60 days → now it can be redone at once. No console errors. Tests 752 → 756.
 
 ---
 
