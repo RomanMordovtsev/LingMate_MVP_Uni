@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (20) — 4.5 slice 1: mini-project «письмо хозяину» (live)
+- Branch `agent/mini-projects` **from `agent/dictogloss` (PR #96)**. From Roman's notes (calefacción 06.11). Grounded in syllabus-design §7.
+- Decisions (reversible): the task check is phrase-based (does the email do its job?), grammar stays with the chat; one step a day by the learner's local day.
+- Self-test (Pixel 7): step 1 with «La calefacción no va.» → «не хватает: приветствие, зачем пишешь»; with greeting + reason → ✓, step 2 «завтра»; no console errors. Tests 793 → 796.
+
+---
+
 ## 2026-12-24 (19) — 4.7 slice 1: dictogloss (live)
 - Branch `agent/dictogloss` **from `agent/perception-cards` (PR #95)**.
 - Found while testing: one dialogue line often has two sentences → match against windows of 1–3 learner sentences; a diff for lines not got across matched unrelated sentences → diff only for lines got across; the diff showed the «Исправление» block with a duplicate ✓ line → a compact «у тебя: …» line.
