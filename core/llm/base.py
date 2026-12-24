@@ -6,8 +6,28 @@
 развёрнутыми моделями, не завися от квот конкретного сервиса.
 """
 
+import threading
 from abc import ABC, abstractmethod
-from typing import Any, Dict
+from typing import Any, Dict, Optional
+
+# Token counts of the last call in this thread (roadmap L.1). Providers and the service are shared
+# by FastAPI's threadpool, so the count is kept per thread, not on the provider object.
+_usage = threading.local()
+
+
+def report_usage(tokens_in: Any, tokens_out: Any) -> None:
+    """Called by a provider after a successful request with the API's own token counts."""
+    try:
+        _usage.last = {"in": max(0, int(tokens_in or 0)), "out": max(0, int(tokens_out or 0))}
+    except (TypeError, ValueError):
+        _usage.last = None
+
+
+def pop_usage() -> Optional[Dict[str, int]]:
+    """The counts reported since the last pop in this thread, or None (the API gave none)."""
+    last = getattr(_usage, "last", None)
+    _usage.last = None
+    return last
 
 
 class LLMProvider(ABC):

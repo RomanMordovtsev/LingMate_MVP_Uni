@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (34) — L.1 slice 1: token log + cost report (scheduled run)
+- Branch `agent/cost-per-learner` from `agent/dev` (no open PRs, no comments). Notion: no new entries since 18.12 (already in `docs/learner`). docs/feedback: nothing new (2026-12-24 chain decision is handled / in the roadmap).
+- Counts only, never texts: one row per model call (kind, provider, model, tokens in / out, estimated). Kept per thread in `LLMService` because the service and the providers are shared by FastAPI's threadpool; main.py stores them after each chat / lesson / warm-up judge call and a storage error never breaks a reply.
+- Prices looked up 2026-12-24: Gemini 3.1 Flash-Lite $0.25 / $1.50 (ai.google.dev pricing), Groq gpt-oss-120b $0.33 / $0.71 (console.groq.com, raised 01.12), 3.6 / 3.8 Flash $0.75 / $3.75 until 31.12 then $1.50 / $7.50. Not found: gemini-2.5-flash, Cohere Command A (no per-token price on cohere.com) → the report lists them as «нет цены».
+- Self-test: app with a local fake OpenAI-compatible server (real prompts, usage = prompt chars / 4), 2 chat messages from `es_roman.jsonl` in Chromium → 2 rows, ≈1,200 input tokens per chat turn; report OK; no console errors. At Flash-Lite prices that is ≈ $0.0005 per turn, ≈ $1 / month at 60 turns a day — matches the rough estimate, to be checked on real logs.
+- Privacy draft: one line about the usage record; version 2026-12-24. Tests 847 → 861.
+
+---
+
 ## 2026-12-24 (33) — 3.11 slice 8: the remaining dialogues use their chunks (live)
 - Branch `agent/dialogue-chunks-3` from `agent/dev` (all of #99–#109 merged). Roman (live): «можешь сделать» — option 1 of the three proposed (content, no new feature).
 - Six dialogues edited within the 12-line limit, every notice / question still valid; new notices where a new form of the unit's grammar appears («He salido», «dejé ayer», «más grande que»). The bar's milk question now comes from the learner («¿Tenéis leche de avena?»), the friend orders cola with ice and lemon in one line — the meaning question's answer stays true.

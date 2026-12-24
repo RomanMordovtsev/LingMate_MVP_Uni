@@ -23,7 +23,7 @@ from typing import Any, Dict, List
 
 import httpx
 
-from .base import LLMProvider
+from .base import LLMProvider, report_usage
 
 _PREFIX = "OPENAI_COMPAT_"
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.I)
@@ -103,7 +103,12 @@ class OpenAICompatProvider(LLMProvider):
             hint = f" retry in {retry}s" if retry and retry.replace(".", "", 1).isdigit() else ""
             raise RuntimeError(f"{self.name} HTTP {resp.status_code}:{hint} {resp.text[:500]}")
         try:
-            content = resp.json()["choices"][0]["message"]["content"]
+            data = resp.json()
+            content = data["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError) as e:
             raise RuntimeError(f"{self.name}: unexpected response shape: {resp.text[:300]}") from e
-        return parse_json_content(content)
+        result = parse_json_content(content)
+        usage = data.get("usage") if isinstance(data, dict) else None
+        if isinstance(usage, dict):
+            report_usage(usage.get("prompt_tokens"), usage.get("completion_tokens"))
+        return result

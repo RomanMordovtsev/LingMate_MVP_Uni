@@ -10,7 +10,7 @@ import json
 import os
 from typing import Any, Dict
 
-from .base import LLMProvider
+from .base import LLMProvider, report_usage
 
 try:
     from google import genai
@@ -50,6 +50,11 @@ class GeminiProvider(LLMProvider):
                 contents=user_prompt,
             )
             text = response.text or "{}"
+            meta = getattr(response, "usage_metadata", None)
+            if meta is not None:  # thinking tokens are billed as output
+                report_usage(getattr(meta, "prompt_token_count", 0),
+                             (getattr(meta, "candidates_token_count", 0) or 0)
+                             + (getattr(meta, "thoughts_token_count", 0) or 0))
             return json.loads(text)
         except Exception as e:
             raise RuntimeError(f"Gemini request failed: {e}") from e
