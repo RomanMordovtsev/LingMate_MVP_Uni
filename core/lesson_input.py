@@ -141,15 +141,43 @@ _WORD = re.compile(r"\w+")
 _CLITIC = {"la": "lo", "los": "lo", "las": "lo"}   # me lo llevo = me la llevo: the same chunk, another object
 
 
-def _find_chunk(line: str, variants: List[str]) -> Optional[tuple]:
-    """(start, end) in `line` of the first occurrence of one of the chunk's word sequences
-    (case, accents and punctuation ignored; lo / la / los / las count as one), or None."""
+MAX_GAP = 4   # «Mi correo es… arroba… punto com.»: up to 4 words where the chunk has «…»
+
+
+def _segments(chunk: str) -> List[List[List[str]]]:
+    """Per « / » variant, the word segments between «…» placeholders (folded, clitics unified)."""
+    out = []
+    for part in chunk.split(" / "):
+        segs = [[_CLITIC.get(w, w) for w in _WORD.findall(fold(seg))] for seg in part.split("…")]
+        segs = [sg for sg in segs if sg]
+        if segs:
+            out.append(segs)
+    return out
+
+
+def _find_chunk(line: str, chunk: str) -> Optional[tuple]:
+    """(start, end) in `line` of the first occurrence of the chunk (case, accents and punctuation
+    ignored; lo / la / los / las count as one; «…» = a gap of 1–MAX_GAP words), or None."""
     toks = [(m.start(), m.end(), _CLITIC.get(fold(m.group()), fold(m.group()))) for m in _WORD.finditer(line)]
-    for v in variants:
-        words = [_CLITIC.get(w, w) for w in v.split()]
-        for i in range(len(toks) - len(words) + 1):
-            if [t[2] for t in toks[i:i + len(words)]] == words:
-                return toks[i][0], toks[i + len(words) - 1][1]
+    words = [t[2] for t in toks]
+
+    def match(segs, at, first):
+        if not segs:
+            return at
+        seg, rest = segs[0], segs[1:]
+        starts = [at] if first else range(at + 1, min(at + MAX_GAP, len(words)) + 1)
+        for st in starts:
+            if words[st:st + len(seg)] == seg:
+                end = match(rest, st + len(seg), False)
+                if end is not None:
+                    return end
+        return None
+
+    for segs in _segments(chunk):
+        for i in range(len(words)):
+            end = match(segs, i, True)
+            if end is not None:
+                return toks[i][0], toks[end - 1][1]
     return None
 
 
@@ -160,10 +188,9 @@ def chunk_encounters(inp: InputSet, unit: Unit) -> List[dict]:
     does not use is listed with its meaning only."""
     out = []
     for c in unit.chunks:
-        variants = _chunk_variants(c.es)
         lines = []
         for l in inp.lines:
-            span = _find_chunk(l.es, variants)
+            span = _find_chunk(l.es, c.es)
             if span:
                 a, b = span
                 parts = [p for p in ({"text": l.es[:a]}, {"text": l.es[a:b], "chunk": True}, {"text": l.es[b:]}) if p["text"]]

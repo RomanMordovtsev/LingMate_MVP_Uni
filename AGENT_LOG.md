@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (28) — 3.11 slice 7: three more dialogues + placeholder chunks (live)
+- Branch `agent/dialogue-chunks-2` **from `agent/dialogue-chunks` (PR #104)**.
+- Chunk matching: «…» = 1–4 words (the e-mail chunk); a capitalised imperative needed its notice text adjusted («Gira»). Directions changed so the answer to the meaning question stays true (straight, right at the lights, across the square, opposite).
+- Left: chunks that need a scene of their own (pedir cita, devolver el billete, the landlord's ad) — better in the role-plays than squeezed into a 12-line dialogue. Tests 821 → 822.
+
+---
+
 ## 2026-12-24 (27) — 3.11 slice 6: dialogues use their key chunks (live)
 - Branch `agent/dialogue-chunks` **from `agent/massed-chunks` (PR #103)**.
 - Content edits, kept within the 12-line dialogue limit, every notice and question still valid: centro de salud (fever «desde hace dos días», «estoy resfriado» → the doctor «No es un resfriado», «¿Cada cuánto lo tomo?» asked, justificante as its own question), cómo está (the light, the closed shop), me lo llevo («¿la tienen en otro color?», «No las veo, ¿me las enseña?»). The rug stays la alfombra: its RU/ES gender clash is the point of the form question.

@@ -34,6 +34,15 @@ def test_clitic_variants_count_as_the_same_chunk():
 
 def test_reworked_dialogues_use_most_of_their_chunks():
     # 3.11 slice 6: dialogues reworked so the key chunks occur (semantic-analysis §22)
-    for uid, least in (("es-a2-centro-de-salud", 6), ("es-a2-como-esta", 5), ("es-a2-me-lo-llevo", 5)):
+    for uid, least in (("es-a2-centro-de-salud", 6), ("es-a2-como-esta", 5), ("es-a2-me-lo-llevo", 5),
+                       ("es-a2-tramites", 6), ("es-a2-como-llego", 6), ("es-b1-secretaria", 5)):
         u = get_unit("es", uid)
         assert sum(c["times"] > 0 for c in chunk_encounters(input_for("es", u.id), u)) >= least, uid
+
+
+def test_placeholder_chunk_matches_with_a_gap():
+    from core.lesson_input import _find_chunk
+    line = "Mi correo es ivan punto petrov arroba gmail punto com."
+    assert _find_chunk(line, "Mi correo es… arroba… punto com.") == (0, len(line) - 1)
+    assert _find_chunk("Mi correo es arroba punto com.", "Mi correo es… arroba… punto com.") is None   # «…» needs a word
+    assert _find_chunk("Bajas?", "¿Subes? / ¿Bajas?") == (0, 5)

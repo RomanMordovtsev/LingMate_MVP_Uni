@@ -6,8 +6,8 @@ lines:
     es: "Buenos días. ¿En qué le puedo ayudar?"
     ru: "Доброе утро. Чем могу вам помочь?"
   - who: Tú
-    es: "Buenos días. Quería empadronarme. Tengo cita a las diez."
-    ru: "Доброе утро. Я хотел бы зарегистрироваться по месту жительства. У меня запись на десять."
+    es: "Buenos días. He cambiado de domicilio y quería empadronarme. Tengo cita a las diez."
+    ru: "Доброе утро. Я сменил адрес и хотел бы зарегистрироваться по месту жительства. У меня запись на десять."
   - who: Funcionaria
     es: "Muy bien. ¿Me puede decir su nombre completo?"
     ru: "Хорошо. Назовите, пожалуйста, ваше полное имя."
@@ -36,6 +36,13 @@ lines:
   - who: Tú
     es: "Aquí los tiene. ¿Me puede ayudar con este formulario?"
     ru: "Вот, пожалуйста. Вы можете помочь мне с этим бланком?"
+  - who: Funcionaria
+    es: "Claro. Aquí ponga su correo electrónico, por favor."
+    ru: "Конечно. Вот здесь укажите, пожалуйста, вашу электронную почту."
+    notice: [{text: "su correo", grammar: su_usted}]
+  - who: Tú
+    es: "Mi correo es ivan punto petrov arroba gmail punto com."
+    ru: "Моя почта — ivan точка petrov собака gmail точка ком."
 questions:
   - id: tramites-in-meaning
     focus: meaning
