@@ -1,0 +1,48 @@
+# Speech-act lesson: requests (roadmap 4.10, slice 1). pragmatics §4 (Trosborg 1995; Alcón et al. 2005):
+# head act (direct → conventionally indirect → hint) + internal softeners + external modifiers
+# (preparator, grounder, «por favor»); learners underuse softeners and over-explain (House & Kasper 1987).
+# Roman's own situations: «¿Me pones…?» in a bar (31.10), the bus seat «Perdone, ¿me deja pasar?» (31.10).
+id: pedir
+act_ru: "Попросить"
+level: A2
+l1_question_ru: "Как ты попросишь по-русски бармена сделать кофе? А сотрудника банка — поменять дату встречи?"
+strategies:
+  - {id: opener, label_ru: "вступление", examples: ["Perdone…", "Oye…", "Una pregunta…"]}
+  - {id: indirect, label_ru: "вопрос вместо приказа", examples: ["¿Me pones un café?", "¿Podría cambiarme la cita?"]}
+  - {id: softener, label_ru: "смягчитель", examples: ["un momento", "si puede", "por casualidad"]}
+  - {id: grounder, label_ru: "короткая причина", examples: ["Es que ese día trabajo.", "Es que mi asiento es el de la ventanilla."]}
+  - {id: please, label_ru: "por favor / gracias", examples: ["por favor", "gracias"]}
+dialogues:
+  - setting_ru: "В баре (обычная услуга, на «ты» с барменом — норма)"
+    distance: medium
+    power: equal
+    imposition: low
+    lines:
+      - {speaker: "Tú", text: "Oye, ¿me pones un cortado, por favor?"}
+      - {speaker: "Camarero", text: "¡Marchando!"}
+    uses: [opener, indirect, please]
+  - setting_ru: "В банке просишь перенести встречу (далеко, просьба побольше)"
+    distance: high
+    power: medium
+    imposition: medium
+    lines:
+      - {speaker: "Tú", text: "Perdone, ¿podría cambiarme la cita al jueves? Es que el martes trabajo."}
+      - {speaker: "Empleada", text: "Claro, ¿a las diez le va bien?"}
+    uses: [opener, indirect, grounder]
+rankings:
+  - id: autobus-ventanilla
+    situation_ru: "В автобусе пожилая женщина сидит у прохода, а твоё место у окна. Расставь просьбы от самой подходящей к наименее."
+    options:
+      - {text: "Perdone, ¿me deja pasar? Es que mi asiento es el de la ventanilla.", uses: [opener, indirect, grounder]}
+      - {text: "Perdone, ¿puedo pasar?", uses: [opener, indirect]}
+      - {text: "Perdona, ¿puedo?", uses: [opener]}
+      - {text: "Déjeme pasar.", uses: []}
+    effect_ru: "С пожилым незнакомым человеком — usted (perdone, ¿me deja…?) и короткая причина. «Perdona, ¿puedo?» поймут, но это размыто и на «ты» (твоя ситуация 31.10)."
+  - id: banco-cita
+    situation_ru: "Сотрудник банка назначил встречу на вторник, а ты работаешь. Как попросить перенести?"
+    options:
+      - {text: "Perdone, ¿sería posible cambiar la cita? Es que el martes trabajo.", uses: [opener, indirect, softener, grounder]}
+      - {text: "¿Puede cambiar la cita, por favor?", uses: [indirect, please]}
+      - {text: "Cambie la cita, por favor.", uses: [please]}
+      - {text: "El martes no. Otro día.", uses: []}
+    effect_ru: "В учреждении вопрос + причина звучит естественно; повелительное «Cambie…» даже с «por favor» — уже требование."
