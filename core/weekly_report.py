@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Dict, List, Optional, Set
+from core.srs import is_known
 
 QUESTIONS_RU = {"hard": "Что на этой неделе было трудным?",
                 "next": "Что попробуешь на следующей неделе?"}
@@ -62,8 +63,7 @@ def build(*, today: date, local_day: Callable[[Optional[str]], Optional[date]], 
         "steps": [{"unit": u, "unit_title_ru": unit_titles.get(u, u), "step": s["step"],
                    "step_ru": STEP_RU.get(s["step"], s["step"])} for _, u, s in sorted(steps, key=lambda x: x[0])],
         "tasks_done": [{"unit": u, "unit_title_ru": unit_titles.get(u, u)} for u in tasks],
-        "phrases_holding": sum(1 for st in (srs_states or {}).values()
-                               if isinstance(st, dict) and int(st.get("interval") or 0) >= 7 and not st.get("suspended")),
+        "phrases_holding": sum(1 for st in (srs_states or {}).values() if is_known(st)),  # 3.11: chunks only at recall
         "errors": errors_rows, "plan": plan,
         "questions": QUESTIONS_RU, "reflection": reflection or None,
     }

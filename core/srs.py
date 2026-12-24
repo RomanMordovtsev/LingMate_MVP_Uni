@@ -32,6 +32,13 @@ Offline warm-up (roadmap C.8 slice e): while online the page keeps a small `offl
 due in the next days (front + answer, shown only after the attempt); answers given offline are queued
 on the device and graded here on reconnect (`sync_day` + the same strict `check`), on the local day
 they were given, so the schedule and the daily goal count that day. The grade is never set by the client.
+Recall ladder for lesson chunks (3.11 slice 1, semantic-analysis §21): recognition is not recall, so a
+chunk card climbs three steps — `choose` (multiple choice among the unit's chunks, only the first step
+for a new item), `hint` (form recall with the first letter of every word, as in Macis et al.'s
+*a d___ silence*), `recall` (form recall, no help). A right answer moves one step up, a wrong one
+(«again») one step down; the step is kept in the card's state (`stage`). A chunk counts as known
+(«держится» in the weekly report) only at the `recall` step. Cards reviewed before the ladder existed
+have no `stage` and stay at `recall` (they were already typed from memory).
 Pure functions, no I/O except loading the curriculum content through its own loaders.
 """
 from __future__ import annotations
@@ -61,6 +68,8 @@ ERROR_SENTENCE_MAX_WORDS = 16
 OFFLINE_PACK_SIZE = 20           # cards kept on the device for a warm-up without internet
 OFFLINE_DAYS_AHEAD = 3           # cards due up to 3 days ahead (a weekend trip without data)
 OFFLINE_MAX_AGE_DAYS = 14        # older queued answers are dropped on sync (the schedule moved on)
+STAGES = ("choose", "hint", "recall")   # 3.11: recognition → form recall with a hint → form recall
+STAGE_RU = {"choose": "шаг 1 из 3: узнай", "hint": "шаг 2 из 3: по первым буквам", "recall": "шаг 3 из 3: по памяти"}
 SYNC_KEEP_IDS = 300              # ids of synced offline answers kept to ignore a repeated upload    # longer sentences: the card shows only the corrected fragment
 
 
@@ -81,7 +90,8 @@ def unit_cards(unit, practice_set, settings: dict, tz_offset_min: int = 0) -> Li
     first = min(met)
     base = {"unit": unit.id, "level": unit.level, "unit_title_ru": unit.title_ru}
     cards = [{**base, "id": chunk_card_id(unit.id, c.es), "kind": "chunk",
-              "front_ru": c.ru, "answer": c.es, "intro": first} for c in unit.chunks]
+              "front_ru": c.ru, "answer": c.es, "intro": first,
+              "siblings": [o.es for o in unit.chunks if o.es != c.es]} for c in unit.chunks]
     prec = (settings.get("practice") or {}).get(unit.id) or {}
     missed = prec.get("missed") or []
     pday = _local_day(prec.get("at"), tz_offset_min)
@@ -190,6 +200,68 @@ def judged(res: dict, verdict: Optional[dict]) -> dict:
     return {**res, "reason_ru": verdict.get("reason_ru", "")}
 
 
+def stage_of(card: dict, state: Optional[dict]) -> Optional[str]:
+    """The ladder step of a chunk card (None for other kinds). No state = a new card → `choose`;
+    a state from before the ladder (no `stage`) → `recall`."""
+    if card.get("kind") != "chunk":
+        return None
+    if not state:
+        return STAGES[0]
+    return state.get("stage") if state.get("stage") in STAGES else "recall"
+
+
+def first_letters(text: str) -> str:
+    """«¿Me pones una caña?» → «¿M… p… u… c…?»: the first letter of every word, punctuation kept."""
+    return re.sub(r"(\w)\w*", lambda m: m.group(1) + "…", text)
+
+
+def staged(card: dict, state: Optional[dict]) -> dict:
+    """The card as shown at its ladder step: `choose` adds up to 3 options (the answer + 2 other chunks
+    of the same unit, fixed order per card), `hint` adds the first letters, `recall` adds nothing."""
+    stage = stage_of(card, state)
+    if stage is None:
+        return card
+    out = {**card, "stage": stage, "stage_ru": STAGE_RU[stage]}
+    if stage == "choose":
+        others = sorted(card.get("siblings") or [], key=lambda o: _sha(card["id"] + o))[:2]
+        if not others:            # nothing to choose from: start with the hint
+            return staged(card, {**(state or {}), "stage": "hint"})
+        out["options"] = sorted([card["answer"]] + others, key=lambda o: _sha(card["id"] + "·" + o))
+    elif stage == "hint":
+        out["hint"] = first_letters(card["answer"])
+    return out
+
+
+def advance(state: dict, stage: Optional[str], grade: str) -> dict:
+    """Move a chunk card one ladder step up (good / hard) or down (again); other kinds unchanged."""
+    if stage is None:
+        return state
+    i = STAGES.index(stage)
+    i = max(0, i - 1) if grade == "again" else min(len(STAGES) - 1, i + 1)
+    return {**state, "stage": STAGES[i]}
+
+
+def stage_note(old: Optional[str], new: Optional[str]) -> Optional[str]:
+    """One line for the learner after the answer: what the next review of this chunk looks like."""
+    if old is None or new is None:
+        return None
+    if new == "recall" and old == "recall":
+        return None
+    if STAGES.index(new) > STAGES.index(old):
+        return {"hint": "В следующий раз напишешь сам(а) — с первыми буквами как подсказкой.",
+                "recall": "В следующий раз — по памяти, без подсказки. Тогда фраза будет считаться выученной."}[new]
+    if STAGES.index(new) < STAGES.index(old):
+        return {"choose": "Вернёмся к выбору из вариантов — сначала узнать, потом вспомнить.",
+                "hint": "В следующий раз дам первые буквы как подсказку."}[new]
+    return None
+
+
+def is_known(state: Optional[dict]) -> bool:
+    """A card holds (weekly report): interval ≥ 7 days, not removed, and — for a chunk — at `recall`."""
+    return (isinstance(state, dict) and int(state.get("interval") or 0) >= 7 and not state.get("suspended")
+            and state.get("stage", "recall") == "recall")
+
+
 def due_day(card: dict, state: Optional[dict]) -> date:
     if state and state.get("due"):
         return date.fromisoformat(state["due"])
@@ -231,7 +303,7 @@ def queue(cards: Iterable[dict], states: Dict[str, dict], today: date) -> List[d
 def public(card: dict) -> dict:
     """What the client shows before the attempt: the front only (the answer comes with the check)."""
     out = {k: card[k] for k in ("id", "kind", "unit", "level", "front_ru", "category_ru", "timeline_ru", "tag_ru",
-                                "say", "options") if k in card}
+                                "say", "options", "stage", "stage_ru", "hint") if k in card}
     if card.get("prompt"):
         out["prompt"] = card["prompt"]
     return out
@@ -277,10 +349,11 @@ def check(card: dict, response: Optional[str], mode: str = "typed",
     if not response:
         return {**out, "result": "unknown", "grade": "again", **stage_feedback(card, learner_level)}
     got = _core(response)
-    if card.get("kind") in ("judge", "listen"):   # 3.7 да / нет, 6.1 which word — no diff
+    if card.get("kind") in ("judge", "listen") or card.get("stage") == "choose":
+        # 3.7 да / нет, 6.1 which word, 3.11 first step of a chunk — a choice, no diff
         ok = any(got == _core(a) for a in accept)
         return {**out, "result": "correct" if ok else "wrong", "grade": "good" if ok else "again",
-                "explain_ru": card["explain_ru"]}
+                **({"explain_ru": card["explain_ru"]} if card.get("explain_ru") else {})}
     if any(got == _core(a) for a in accept):
         # 3.6 / 3.10: frame and near-synonym cards always show their grid (semantic-analysis §1, §3, §17).
         extra = {"explain_ru": card["explain_ru"]} if card.get("kind") in ("frame", "synonym") else {}
@@ -328,6 +401,7 @@ def offline_pack(cards: List[dict], states: Dict[str, dict], today: date,
     horizon = today + timedelta(days=days_ahead)
     out = []
     for c in queue(cards, states, horizon)[:size]:
+        c = staged(c, states.get(c["id"]))
         out.append({**public(c), "answer": c["answer"], "due": due_day(c, states.get(c["id"])).isoformat()})
     return out
 

@@ -2648,9 +2648,10 @@ function renderReview() {
   inp.placeholder = SpeechRec ? 'Напиши по-испански или нажми «Сказать»' : 'Напиши по-испански';
   document.getElementById('reviewCounter').textContent = 'Карточка ' + (REVIEW.i + 1) + ' из ' + REVIEW.cards.length
     + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара', synonym: ' · похожие слова', listen: ' · на слух' }[c.kind] || ' · фраза урока')
-    + (c.timeline_ru ? ' · ' + c.timeline_ru : '') + (c.tag_ru && c.kind !== 'judge' ? ' · ' + c.tag_ru : '');
+    + (c.timeline_ru ? ' · ' + c.timeline_ru : '') + (c.tag_ru && c.kind !== 'judge' ? ' · ' + c.tag_ru : '')
+    + (c.stage_ru ? ' · ' + c.stage_ru : '');   // 3.11: recall ladder of a lesson chunk
   document.getElementById('reviewFront').textContent = c.kind === 'chunk' ? 'Как сказать: «' + c.front_ru + '»' : c.front_ru;
-  document.getElementById('reviewPrompt').textContent = c.prompt || '';
+  document.getElementById('reviewPrompt').textContent = c.hint ? 'Подсказка: ' + c.hint : (c.prompt || '');
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitReview(inp.value, 'typed'); } };
   if (c.kind === 'listen') {
     // 6.1: perception — the voice says one word of a minimal pair, the learner picks it (phonetics §2)
@@ -2660,6 +2661,14 @@ function renderReview() {
     (c.options || []).forEach(o => acts.appendChild(reviewButton(o, 'ghost', () => submitReview(o, 'typed'))));
     acts.appendChild(reviewButton('Закрыть', 'ghost', closeReview));
     setTimeout(() => sayEs(c.say), 300);
+    return;
+  }
+  if (c.kind === 'chunk' && c.options) {
+    // 3.11 step 1: recognition first, recall later (semantic-analysis §21)
+    inp.style.display = 'none';
+    c.options.forEach(o => acts.appendChild(reviewButton(o, 'ghost', () => submitReview(o, 'typed'))));
+    acts.appendChild(reviewButton('Не помню', 'ghost', () => submitReview('', 'typed')));
+    acts.appendChild(reviewButton('Закрыть', 'ghost', closeReview));
     return;
   }
   if (c.kind === 'judge') {
@@ -2730,6 +2739,7 @@ async function submitReview(response, mode) {
     fb.appendChild(g);
   }
   else if (r.explain_ru) fb.appendChild(el('div', r.explain_ru, 'muted'));
+  if (r.stage_next_ru) fb.appendChild(el('div', r.stage_next_ru, 'muted'));
   if (r.grade === 'again') fb.appendChild(el('div', 'Карточка вернётся в конце разминки.', 'muted'));
   const acts = document.getElementById('reviewActions');
   acts.innerHTML = '';

@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-24 (22) — 3.11 slice 1: recall ladder for lesson chunks (scheduled run)
+- Branch `agent/recall-ladder` from `agent/dev` (PRs #94–#98 merged, no open PRs, no new comments from Roman). Notion page last edited 18.12, all entries already synced. docs/feedback: nothing new.
+- Grounded in semantic-analysis §21 (Schmitt 2010, McLean 2021, Macis et al. 2021): multiple choice only as the first step, then form recall with a first-letter hint, then without. Only lesson chunks get the ladder (other card kinds already ask for output or are judgements).
+- Decisions (reversible): wrong = one step down (not back to the start); old states without `stage` count as `recall`, so Roman's current deck does not restart.
+- Not done, needs Roman: meaning recall (§21 asks for it between MC and form recall) has no strict offline check; type-B list (§24).
+- Self-test (Pixel 7, bar unit met): card «Можно рассчитаться?» → 3 buttons, chose ¿Me cobras, por favor? → «Верно!» + «В следующий раз… с первыми буквами»; next review «Подсказка: ¿M… c…, p… f…?», typed without punctuation → ✓ + «по памяти». No console errors. Tests 798 → 806.
+
+---
+
 ## 2026-12-24 (21) — 4.6 slice 1: content mode (live)
 - Branch `agent/content-mode` **from `agent/mini-projects` (PR #97)**.
 - Texts written for A2 (present / perfecto, high-frequency words); facts kept checkable and general (BBK Live in Bilbao, Madrid–Barcelona under 3 h by high-speed train).
