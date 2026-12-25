@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-25 (35) — L.3 slice 1: daily spend cap for the instance (scheduled run)
+- Branch `agent/daily-budget-cap` from `agent/dev` (no open PRs, no comments on #112–#114). Notion: page last edited 18.12, all entries already synced. docs/feedback: nothing new.
+- Built on L.1's token log: today's spend is rebuilt from `llm_usage` once a day, then grows with each stored call; over `LINGMATE_LLM_DAILY_BUDGET_USD` the model is off for everyone until the next UTC day (lessons, practice, warm-up unaffected).
+- Decisions (reversible, default off): unpriced models (Cohere) count at the highest known price so a missing price cannot leak the cap; the owner is not exempt (it is a money cap, unlike the per-learner limit); `/healthz` shows only ok / paused and never reads the database (Neon scale-to-zero). The value is Roman's: commented out in render.yaml.
+- Self-test: app with a local fake OpenAI-compatible server (model priced as gemini-3.1-flash-lite), cap $0.0008, Pixel 7, 3 messages from `es_roman.jsonl` → 2 model replies, the 3rd in simple mode with the pause note; `/healthz` → paused; one ALERT line in the log (the cap printed as $0.00 → now 4 decimals). No console errors. ≈ $0.00045 per chat turn, matches L.1.
+- Tests 861 → 869.
+
+---
+
 ## 2026-12-24 (34) — L.1 slice 1: token log + cost report (scheduled run)
 - Branch `agent/cost-per-learner` from `agent/dev` (no open PRs, no comments). Notion: no new entries since 18.12 (already in `docs/learner`). docs/feedback: nothing new (2026-12-24 chain decision is handled / in the roadmap).
 - Counts only, never texts: one row per model call (kind, provider, model, tokens in / out, estimated). Kept per thread in `LLMService` because the service and the providers are shared by FastAPI's threadpool; main.py stores them after each chat / lesson / warm-up judge call and a storage error never breaks a reply.
