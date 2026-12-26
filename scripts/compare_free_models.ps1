@@ -1,8 +1,9 @@
 ﻿# LingMate: run the eval NOW on every free cloud model (roadmap 5.8), on Roman's computer.
 # Uses the OPENAI_COMPAT_<NAME>_* endpoints from the local .env (keys never leave this computer)
 # and tries several models per provider. Each model = one pass of all eval cases with the
-# "roman" profile (~65 requests), so a free tier's daily limit (Groq: ~100 requests a day per
-# model) is enough. At the end: eval\reports\compare-<date>.md (all models of the day side by side).
+# "roman" profile (~65 requests), so a free tier's daily limit (Groq: 100 requests a day per
+# model since Dec 2026, confirmed on console.groq.com/docs/rate-limits) is enough - but on that
+# day the app's Groq fallback (gpt-oss-120b) has only ~35 requests left. At the end: eval\reports\compare-<date>.md (all models of the day side by side).
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\compare_free_models.ps1
 #   powershell -ExecutionPolicy Bypass -File scripts\compare_free_models.ps1 -Only groq
@@ -34,14 +35,16 @@ $extra = @{
     "groq"       = @("openai/gpt-oss-20b", "qwen/qwen3.8-27b")
     # Cloudflare: one daily budget (10 000 neurons) for ALL models - small ones first, so the
     # big runs at the end may stop early on quota (that shows in their report).
-    "cf"         = @("@cf/zai-org/glm-4.7-flash", "@cf/utter-project/eurollm-9b-it",
-                     "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/qwen/qwen3.8-27b",
-                     "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "@cf/zai-org/glm-5.3", "@cf/openai/gpt-oss-120b")
-    # OpenRouter free models: ~50 requests a day without credits -> one model per day is realistic.
-    "openrouter" = @("z-ai/glm-5.3:free")
-    # NVIDIA build.nvidia.com: rate limit per minute, no daily cap.
-    "nvidia"     = @("z-ai/glm-5.3-flash", "minimaxai/minimax-m3.1-flash", "moonshotai/kimi-k3.1-pro",
-                     "nvidia/nemotron-3-ultra-550b-a55b", "stepfun-ai/step-5-preview")
+    # Scouting 2026-12-26: only the 5 models the 24.12 run never reached (quota ran out);
+    # glm-4.7-flash (44 %) and mistral-small-3.1 (32 % false positives) were measured and are out.
+    "cf"         = @("@cf/openai/gpt-oss-120b", "@cf/qwen/qwen3.8-27b", "@cf/utter-project/eurollm-9b-it",
+                     "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "@cf/zai-org/glm-5.3")
+    # OpenRouter free models: shared pool, 6/63 answered on 24.12 (429 upstream) -> not run any more.
+    "openrouter" = @()
+    # NVIDIA build.nvidia.com: only the endpoint's own model (qwen/qwen4-35b-a3b, background
+    # analyses). 24.12: glm-5.3-flash 8/63 at 137 s, minimax / kimi / nemotron-ultra / step-5
+    # hit the 180 s timeout -> dropped (scouting 2026-12-26).
+    "nvidia"     = @()
 }
 
 $endpoints = @(& $py -m eval.run --list-compat 2>$null | Where-Object { $_ -like "compat:*" } | ForEach-Object { $_.Substring(7) })

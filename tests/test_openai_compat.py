@@ -118,3 +118,23 @@ def test_eval_cli_lists_and_accepts_compat(groq_env, capsys):
     p = run.make_provider("compat:groq", "openai/gpt-oss-120b")
     assert p.name == "compat:groq" and p.model_name == "openai/gpt-oss-120b"
     assert run.main(["--provider", "nonsense"]) == 2
+
+
+# Groq free tier since Dec 2026: 10 RPM / 100 RPD per model (console.groq.com/docs/rate-limits).
+GROQ_RPD_429 = ('compat:groq HTTP 429: {"error":{"message":"Rate limit reached for model '
+                '`openai/gpt-oss-120b` in organization `org_x` service tier `on_demand` on '
+                'requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again '
+                'in 14m24s. Need more tokens? Upgrade to Dev Tier today","type":"requests",'
+                '"code":"rate_limit_exceeded"}}')
+GROQ_RPM_429 = ('compat:groq HTTP 429: {"error":{"message":"Rate limit reached for model '
+                '`openai/gpt-oss-120b` ... on requests per minute (RPM): Limit 10, Used 10, '
+                'Requested 1. Please try again in 6s.","code":"rate_limit_exceeded"}}')
+
+
+def test_groq_daily_limit_pauses_until_the_window_frees():
+    # The body's "try again in 14m24s" sets the pause (not the 1 h default).
+    assert quota_pause_s(RuntimeError(GROQ_RPD_429)) == 864.0
+
+
+def test_groq_per_minute_limit_keeps_the_short_backoff():
+    assert quota_pause_s(RuntimeError(GROQ_RPM_429)) is None

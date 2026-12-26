@@ -3,8 +3,9 @@
 # Scouting 2026-11-14: docs/models/scouting-2026-11-14.md
 # Scouting 2026-11-28: docs/models/scouting-2026-11-28.md
 # Scouting 2026-12-12: docs/models/scouting-2026-12-12.md
+# Scouting 2026-12-26: docs/models/scouting-2026-12-26.md (no change: no new <= 8B model with Spanish evidence)
 gemma4:e2b           # chat; 4.6 GB, Apache 2.0; best local (06.12: 35% / 46% detection, 0% FP)
-gemma4:e2b-it-qat    # added 2026-12-12: quantisation-aware build of gemma4:e2b, 4.3 GB; A/B with the default tag
+gemma4:e2b-it-qat    # added 2026-12-12: quantisation-aware build of gemma4:e2b, 4.3 GB; A/B with the default tag; 2026-12-26: still no report (not installed on 13.12 / 20.12?) -> check `ollama list`
 # gemma4:e4b-it-qat    # error analysis; 6.1 GB, Apache 2.0
 # ministral-3:8b       # error analysis; 6.0 GB, Apache 2.0
 # dropped 2026-11-14: qwen2.5:7b-instruct (09.11: 14% detection, 14.5 s) -> `ollama rm qwen2.5:7b-instruct`
