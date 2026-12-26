@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-26 (36) — 5.7 model scouting (scheduled run, Saturday of even ISO week 52)
+- Branch `agent/model-scouting-2026-12-26` from `agent/dev` (no open PRs). Notion: page last edited 18.12, all entries already synced. docs/feedback: nothing new (2026-12-24 chain decision tasks still open, task 5 done here).
+- `docs/models/scouting-2026-12-26.md`: no new local candidate (nothing ≤ 8B with Spanish evidence; no small Qwen4) → `eval/model_candidates.txt` unchanged apart from a note; gemma4:e2b-it-qat has no report on 13.12 or 20.12 though the tag exists → Roman checks `ollama list`.
+- Read from the 20.12 reports: Gemini 3.1 Flash-Lite's 29 % false positives are `syn-clean-cola` (*Perdone* → *Perdona*) and `syn-clean-chaval` (*Su* → *Tu*): register "corrections" of correct sentences → input for decision task 2, no prompt change before the held-out set.
+- Groq free tier 10 RPM / 100 RPD / 200K TPD per model, confirmed on console.groq.com/docs/rate-limits (organization-wide). Eval pace (7 s) fits. Cost of the paid tier for later: ≈ $0.0005 per chat turn (prices.yaml × L.1 tokens).
+- Code: `_retry_after_s` also reads "try again in 14m24s" (Groq 429 body) → a daily-limit pause lasts the real window instead of the 1 h default; `compare_free_models.ps1` model lists trimmed (Cloudflare: 5 not-yet-run models first; NVIDIA timeouts + OpenRouter out). Tests 869 → 871. No UI change, so no browser self-test.
+
+---
+
 ## 2026-12-25 (35) — L.3 slice 1: daily spend cap for the instance (scheduled run)
 - Branch `agent/daily-budget-cap` from `agent/dev` (no open PRs, no comments on #112–#114). Notion: page last edited 18.12, all entries already synced. docs/feedback: nothing new.
 - Built on L.1's token log: today's spend is rebuilt from `llm_usage` once a day, then grows with each stored call; over `LINGMATE_LLM_DAILY_BUDGET_USD` the model is off for everyone until the next UTC day (lessons, practice, warm-up unaffected).

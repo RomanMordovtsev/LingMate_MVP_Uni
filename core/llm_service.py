@@ -133,11 +133,12 @@ def _is_retryable(error: Exception) -> bool:
 
 
 def _retry_after_s(text: str) -> Optional[float]:
-    """Seconds from Gemini's RetryInfo ('retryDelay': '26804s') or 'retry in 7h26m44.9s'."""
+    """Seconds from Gemini's RetryInfo ('retryDelay': '26804s'), 'retry in 7h26m44.9s'
+    or Groq's 'Please try again in 14m24s' (OpenAI-compatible 429 bodies)."""
     m = re.search(r"retryDelay'?\"?\s*:\s*'?\"?(\d+(?:\.\d+)?)s", text)
     if m:
         return float(m.group(1))
-    m = re.search(r"retry in\s+(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:(\d+(?:\.\d+)?)s)?", text, re.I)
+    m = re.search(r"(?:retry|try again) in\s+(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:(\d+(?:\.\d+)?)s)?", text, re.I)
     if m and any(m.groups()):
         h, mi, sec = (float(g) if g else 0.0 for g in m.groups())
         return h * 3600 + mi * 60 + sec
