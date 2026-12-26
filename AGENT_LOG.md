@@ -10,6 +10,7 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 - Decisions (reversible, default off): unpriced models (Cohere) count at the highest known price so a missing price cannot leak the cap; the owner is not exempt (it is a money cap, unlike the per-learner limit); `/healthz` shows only ok / paused and never reads the database (Neon scale-to-zero). The value is Roman's: commented out in render.yaml.
 - Self-test: app with a local fake OpenAI-compatible server (model priced as gemini-3.1-flash-lite), cap $0.0008, Pixel 7, 3 messages from `es_roman.jsonl` → 2 model replies, the 3rd in simple mode with the pause note; `/healthz` → paused; one ALERT line in the log (the cap printed as $0.00 → now 4 decimals). No console errors. ≈ $0.00045 per chat turn, matches L.1.
 - Tests 861 → 869.
+- Roman (live, 26.12): cap $1 a day, «чтобы приложение окупалось практически на каждом этапе» → set in render.yaml, principle noted in L.3.
 
 ---
 

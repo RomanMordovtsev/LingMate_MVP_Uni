@@ -32,9 +32,9 @@ services:
         value: roman-demo
       # Roadmap L.3: most the instance may spend on model calls per UTC day (USD, counted from the token
       # log at core/llm/prices.yaml prices); over it everyone gets the rule-based mode until tomorrow.
-      # Off until Roman sets a value (e.g. when the paid tiers start):
-      # - key: LINGMATE_LLM_DAILY_BUDGET_USD
-      #   value: "1"
+      # Roman 2026-12-26: $1 a day; the app should pay for itself at almost every stage.
+      - key: LINGMATE_LLM_DAILY_BUDGET_USD
+        value: "1"
       - key: LLM_PROVIDER          # Roman 2026-12-24: Gemini first, then free Groq, then Cohere trial; rule-based last
         value: gemini,compat:groq,compat:cohere
       - key: OPENAI_COMPAT_GROQ_BASE_URL
