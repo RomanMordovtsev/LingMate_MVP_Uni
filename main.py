@@ -16,7 +16,7 @@ from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
 from core import scenarios as scenario_templates
 from core.llm_service import LLMService
-from core import acoustics, aspect_drills, calques, near_synonyms, special_senses, vocab_check, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
+from core import acoustics, aspect_drills, budget, calques, near_synonyms, special_senses, vocab_check, verb_frames, fair_use, my_data, reminders, streak, weekly_report, wrapup, yuji
 from core.feedback import correction_to_text
 from core.error_log import make_entry, summarize
 from core.curriculum import curriculum, get_unit, next_units
@@ -95,6 +95,7 @@ if not auth.enabled():
 
 store = make_store()  # SQLite by default; LINGMATE_STORAGE=json for the old files
 llm = LLMService()
+spend = budget.BudgetGuard(lambda: store.all_usage())  # L.3: daily spend cap for the instance
 BASE_DIR = Path(__file__).resolve().parent
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
@@ -131,6 +132,15 @@ def _record_usage(user_id: str | None) -> None:
             store.add_usage(user_id, rec)
         except Exception as e:  # usage is for cost reports only
             print(f"[usage] not stored: {type(e).__name__}: {e}")
+        spend.add(rec)  # L.3: counted toward today's cap even if storing failed
+
+
+def _model_quota(settings: dict, user_id: str | None) -> dict:
+    """C.8 (f) per-learner daily limit + L.3 daily spend cap for the whole instance."""
+    quota = fair_use.status(settings, user_id)
+    if quota["allowed"] and not spend.allowed():
+        quota = {**quota, "allowed": False, "budget_paused": True}
+    return quota
 
 
 def _count_model_use(user_id: str, result: dict, quota: dict) -> None:
@@ -141,6 +151,12 @@ def _count_model_use(user_id: str, result: dict, quota: dict) -> None:
         settings = store.get_settings(user_id) or {"user_id": user_id}
         used = fair_use.record(settings)
         store.save_settings(user_id, settings)
+    if quota.get("budget_paused") and llm.is_configured():
+        settings = store.get_settings(user_id) or {"user_id": user_id}
+        if fair_use.note_once(settings):  # once a day, like the per-learner limit note
+            store.save_settings(user_id, settings)
+            result["quota_note_ru"] = budget.PAUSE_NOTE_RU
+        return
     if quota["limit"] is not None:
         result["llm_quota"] = {"limit": quota["limit"], "used": used, "left": max(0, quota["limit"] - used)}
         if not quota["allowed"] and llm.is_configured():
@@ -275,7 +291,7 @@ def service_worker() -> FileResponse:
 def healthz(db: bool = False):
     """Render's health check (every few seconds): no database call by default, so the Neon
     compute can still scale to zero. ``/healthz?db=1`` also pings the database (manual check)."""
-    info = {"ok": True, "storage": type(store).__name__, "auth": auth.enabled()}
+    info = {"ok": True, "storage": type(store).__name__, "auth": auth.enabled(), "llm_budget": spend.state()}
     if db:
         try:
             store.count_accounts()
@@ -475,7 +491,7 @@ def chat(req: ChatRequest):
     progress = store.get_progress(req.user_id)
     history = store.get_history(req.user_id)
 
-    quota = fair_use.status(settings, req.user_id)
+    quota = _model_quota(settings, req.user_id)
     language = settings.get("target_language") or "es"
     text = content_mode.get(language, req.content_id) if req.content_id else None
     if text and req.content_id not in (settings.get("content_read") or []):
@@ -561,7 +577,7 @@ def lesson_message(req: LessonMessageRequest):
         raise HTTPException(status_code=400, detail="Сначала начни урок")
 
     history = store.get_history(req.user_id)
-    quota = fair_use.status(settings, req.user_id)
+    quota = _model_quota(settings, req.user_id)
     result = llm.lesson_turn(
         settings=settings,
         lesson=lesson,
@@ -1234,7 +1250,7 @@ def srs_queue(user_id: str, language: str = "es", tz_offset: int = 0, limit: int
 def _meaning_ok(settings: dict, user_id) -> bool:
     """3.11: the meaning-recall step needs a model to judge a free translation; without one (or past the
     daily limit) the card shows the first-letters step instead, so it never gets stuck."""
-    return llm.is_configured() and fair_use.status(settings, user_id)["allowed"]
+    return llm.is_configured() and _model_quota(settings, user_id)["allowed"]
 
 
 def _srs_card(user_id: str, req: SrsReviewRequest):
@@ -1260,7 +1276,7 @@ def _grade_review(settings: dict, card: dict, response, mode: str, day, language
     if srs.needs_judge(card, res):
         # The stored correction is one right version, not the only one (Roman 2026-12-15, option b).
         verdict = None
-        if fair_use.status(settings, user_id or settings.get("user_id"))["allowed"]:  # C.8 (f) daily limit
+        if _model_quota(settings, user_id or settings.get("user_id"))["allowed"]:  # C.8 (f) + L.3
             meaning = card.get("stage") == "meaning"   # 3.11: meaning recall (Roman 2026-12-24)
             if meaning:
                 verdict = llm.judge_meaning(phrase=card["phrase"], meaning=card["answer"], response=res["response"],

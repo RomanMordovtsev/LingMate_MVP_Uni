@@ -34,6 +34,7 @@ The app should be engaging and habit-forming in a healthy way: follow `docs/rese
 - Never commit secrets or `.env`. Never delete user data files.
 - Network: from the cloud you cannot reach Gemini, OpenAI, HuggingFace or Ollama, and there are no API keys. Don't burn a run on it: mock providers in tests, and for real-model comparisons write a script Roman runs locally (document the command in the PR).
 - Roman's university assignments are his own work: never write text for them.
+- Money (Roman 2026-12-26): LingMate must pay for itself at almost every stage. Any proposal with costs or limits (free-plan quota, spend cap, price, paid model or service) shows the cost per learner (`python -m core.usage_report`, `core/llm/prices.yaml`) against the expected income at that stage; spending grows only with income.
 - When roadmap 1.3a (eval harness) is done and `python -m eval.run --provider ollama --model <m>` works offline-tested, say so prominently in the report under «Нужно твоё решение»: «Инструмент сравнения моделей готов — напиши в чат с настройкой агента, чтобы поставить еженедельный ночной прогон на твоём компьютере (вс 19:00) и напоминание оставлять комп включённым». Don't try to create device tasks yourself.
 
 ## When to stop and ask Roman
