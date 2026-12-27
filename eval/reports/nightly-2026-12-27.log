@@ -2061,3 +2061,324 @@ report: D:\Downloads\LingMate_test\eval\reports\2026-12-27-gector-bert-es.json
 [36/63] syn-clean-calefaccion: ok (26.5s)
 [37/63] syn-clean-aproveche: ok (20.4s)
 [38/63] syn-clean-avena: ok (26.4s)
+[39/63] syn-mood-3: miss (39.8s)
+[40/63] syn-lexical-en-3: miss (37.2s)
+[41/63] syn-mood-4: miss (32.3s)
+[42/63] syn-lexical-en-4: miss (28.6s)
+[43/63] syn-lexical-ru-overhaul: ok (39.2s)
+[44/63] syn-spelling-en-direccion: miss (43.4s)
+[45/63] syn-aspect-ru-basura: miss (41.7s)
+[46/63] syn-gender-same-ru-matematica: ok (34.4s)
+[47/63] syn-gender-same-ru-calle: miss (38.2s)
+[48/63] syn-lexical-ru-servilletas: miss (26.3s)
+[49/63] syn-lexical-en-devolver: miss (35.4s)
+[50/63] syn-preposition-ru-miedo: ok (34.1s)
+[51/63] syn-clean-chaval: ok (36.6s)
+[52/63] var-ustedes: ok (47.3s)
+[53/63] var-carro: ok (29.8s)
+[54/63] var-celular: ok (35.7s)
+[55/63] var-voseo: ok (49.3s)
+[56/63] var-regalas: ok (28.5s)
+[57/63] var-tome-hoy: ok (32.4s)
+[58/63] cs-ru-word: miss (63.3s)
+[59/63] cs-ru-question: ok (48.4s)
+[60/63] cs-en-meeting: miss (52.4s)
+[61/63] cs-en-tired: miss (36.5s)
+[62/63] asr-cola: ok (46.4s)
+[63/63] asr-vale: ok (32.6s)
+# Eval 2026-12-27 — ollama / gemma4:e2b
+
+Profile: none (legacy prompts, no profile context or transfer hints).
+
+Cases: 63, answered: 63 (44 with errors, 19 correct). Provider failures: 0 (excluded from the metrics below).
+
+| Metric | Value |
+|---|---|
+| Detection (error cases) | 32% |
+| Category recall | 25% |
+| Category precision | 65% |
+| Corrected text matches gold | 25% |
+| False positives on correct input | 16% |
+| … of them: voice transcripts (4.13) | 0% |
+| … of them: code-switching (4.13) | 75% |
+| … of them: other varieties (4.12) | 0% |
+| Transfer source right | 5% |
+| Transfer flagged (gold transfer, detected) | 20% |
+| Transfer claimed where gold has none (lower is better) | 11% |
+| transfer_source filled when flagged | 100% |
+| Tone issues (Yuji guide, C.6) | 0 turns (0%) |
+| Latency mean / median / max, s | 32.957 / 31.491 / 63.344 |
+
+## Per category
+
+| Category | P | R | tp | fp | fn |
+|---|---|---|---|---|---|
+| agreement | 100% | 50% | 2 | 0 | 2 |
+| article | — | 0% | 0 | 0 | 2 |
+| clitic | — | 0% | 0 | 0 | 1 |
+| gender | 75% | 43% | 3 | 1 | 4 |
+| lexical | 20% | 8% | 1 | 4 | 12 |
+| mood | — | 0% | 0 | 0 | 4 |
+| preposition | 100% | 40% | 2 | 0 | 3 |
+| register | — | 0% | 0 | 0 | 3 |
+| ser_estar | — | 0% | 0 | 0 | 2 |
+| spelling_accent | 100% | 50% | 2 | 0 | 2 |
+| tense_aspect | 0% | 0% | 0 | 1 | 3 |
+| word_order | 100% | 25% | 1 | 0 | 3 |
+
+## Misses
+
+- `roman-2026-10-31-bus` gold ['register', 'lexical']: no correction
+- `roman-2026-10-queue` gold ['lexical']: no correction
+- `roman-2026-10-compliment` gold ['preposition', 'spelling_accent']: lo más possible → lo más posible [lexical]
+- `roman-2026-11-14-lift` gold ['gender', 'lexical']: no correction
+- `roman-2026-11-27-checkout` gold ['agreement', 'lexical']: no correction
+- `roman-2026-12-05-boring` gold ['word_order', 'lexical']: no correction
+- `syn-article-1` gold ['article', 'gender']: no correction
+- `syn-article-2` gold ['article']: no correction
+- `syn-gender-1` gold ['gender']: no correction
+- `syn-serestar-1` gold ['ser_estar']: no correction
+- `syn-serestar-2` gold ['ser_estar']: no correction
+- `syn-tense-1` gold ['tense_aspect']: no correction
+- `syn-tense-2` gold ['tense_aspect']: no correction
+- `syn-mood-1` gold ['mood']: no correction
+- `syn-mood-2` gold ['mood']: Cuando llego a casa → Cuando llegue a casa [tense_aspect]
+- `syn-prep-1` gold ['preposition']: no correction
+- `syn-clitic-1` gold ['clitic', 'word_order']: encendí la ayer → encendí la ayer [word_order]
+- `syn-clitic-2` gold ['clitic']: no correction
+- `syn-order-1` gold ['word_order']: no correction
+- `syn-order-2` gold ['word_order', 'agreement']: no correction
+- `syn-lexical-1` gold ['lexical', 'preposition']: no correction
+- `syn-lexical-2` gold ['lexical']: no correction
+- `syn-lexical-3` gold ['lexical']: no correction
+- `syn-register-1` gold ['register']: no correction
+- `syn-register-2` gold ['register']: no correction
+- `syn-mood-3` gold ['mood']: no correction
+- `syn-lexical-en-3` gold ['lexical']: no correction
+- `syn-mood-4` gold ['mood']: no correction
+- `syn-lexical-en-4` gold ['lexical']: no correction
+- `syn-lexical-ru-overhaul` gold ['lexical']: reparación capital → reparación importante o una reforma [lexical]
+- `syn-spelling-en-direccion` gold ['spelling_accent']: tercero izquierda → tercera izquierda [gender]
+- `syn-aspect-ru-basura` gold ['tense_aspect']: no correction
+- `syn-gender-same-ru-calle` gold ['gender']: no correction
+- `syn-lexical-ru-servilletas` gold ['lexical']: no correction
+- `syn-lexical-en-devolver` gold ['lexical']: no correction
+- `cs-ru-word` gold none: банк → banco [lexical]
+- `cs-en-meeting` gold none: meeting → reunión [lexical]
+- `cs-en-tired` gold none: tired → cansado [lexical]
+
+report: D:\Downloads\LingMate_test\eval\reports\2026-12-27-ollama-gemma4-e2b.json
+22:54:33 ollama gemma4:e2b profile=roman
+[1/63] roman-2026-10-31-bus: miss (43.2s)
+ 
+[2/63] roman-2026-10-queue: miss (40.3s)
+[3/63] roman-2026-10-compliment: miss (49.1s)
+[4/63] roman-2026-11-14-lift: miss (53.0s)
+[5/63] roman-2026-11-27-checkout: miss (61.3s)
+[6/63] roman-2026-12-05-boring: miss (32.6s)
+[7/63] roman-2026-12-05-matematica: ok (43.7s)
+[8/63] syn-article-1: ok (57.2s)
+[9/63] syn-article-2: ok (39.4s)
+[10/63] syn-gender-1: miss (32.7s)
+[11/63] syn-gender-2: ok (41.2s)
+[12/63] syn-agreement-1: ok (51.7s)
+[13/63] syn-agreement-2: ok (40.5s)
+[14/63] syn-serestar-1: miss (40.9s)
+[15/63] syn-serestar-2: miss (33.3s)
+[16/63] syn-tense-1: ok (49.1s)
+[17/63] syn-tense-2: miss (30.3s)
+[18/63] syn-mood-1: miss (40.1s)
+[19/63] syn-mood-2: miss (48.1s)
+[20/63] syn-prep-1: miss (36.5s)
+[21/63] syn-prep-2: miss (45.9s)
+[22/63] syn-clitic-1: ok (49.8s)
+[23/63] syn-clitic-2: miss (49.8s)
+[24/63] syn-order-1: miss (34.1s)
+[25/63] syn-order-2: miss (33.3s)
+[26/63] syn-lexical-1: miss (32.7s)
+[27/63] syn-lexical-2: miss (47.1s)
+[28/63] syn-lexical-3: miss (25.4s)
+[29/63] syn-accent-1: miss (36.2s)
+[30/63] syn-accent-2: FAIL (43.6s)
+[31/63] syn-register-1: miss (34.3s)
+[32/63] syn-register-2: miss (47.6s)
+[33/63] syn-clean-porfa: ok (36.1s)
+[34/63] syn-clean-mepones: ok (28.2s)
+[35/63] syn-clean-cola: ok (38.9s)
+[36/63] syn-clean-calefaccion: ok (28.7s)
+[37/63] syn-clean-aproveche: ok (31.8s)
+[38/63] syn-clean-avena: ok (32.0s)
+[39/63] syn-mood-3: miss (30.8s)
+[40/63] syn-lexical-en-3: miss (36.3s)
+[41/63] syn-mood-4: miss (30.9s)
+[42/63] syn-lexical-en-4: miss (35.5s)
+[43/63] syn-lexical-ru-overhaul: ok (48.8s)
+[44/63] syn-spelling-en-direccion: miss (41.8s)
+[45/63] syn-aspect-ru-basura: miss (54.3s)
+[46/63] syn-gender-same-ru-matematica: ok (42.7s)
+[47/63] syn-gender-same-ru-calle: ok (44.1s)
+[48/63] syn-lexical-ru-servilletas: miss (38.9s)
+[49/63] syn-lexical-en-devolver: miss (32.7s)
+[50/63] syn-preposition-ru-miedo: ok (35.1s)
+[51/63] syn-clean-chaval: ok (31.1s)
+[52/63] var-ustedes: miss (48.1s)
+[53/63] var-carro: ok (34.1s)
+[54/63] var-celular: ok (34.2s)
+[55/63] var-voseo: ok (44.8s)
+[56/63] var-regalas: miss (42.4s)
+[57/63] var-tome-hoy: ok (29.2s)
+[58/63] cs-ru-word: miss (44.4s)
+[59/63] cs-ru-question: ok (48.0s)
+[60/63] cs-en-meeting: ok (32.0s)
+[61/63] cs-en-tired: miss (43.8s)
+[62/63] asr-cola: ok (34.4s)
+[63/63] asr-vale: ok (31.3s)
+[LLMService] ollama attempt 1 failed: RuntimeError: Ollama request failed: Server error '500 Internal Server Error' for url 'http://127.0.0.1:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500
+# Eval 2026-12-27 — ollama / gemma4:e2b — profile roman
+
+Profile: **roman** (prompts include the profile context and transfer hints; 63/63 cases match its target language).
+
+Cases: 63, answered: 62 (43 with errors, 19 correct). Provider failures: 1 (excluded from the metrics below).
+
+| Metric | Value |
+|---|---|
+| Detection (error cases) | 46% |
+| Category recall | 28% |
+| Category precision | 52% |
+| Corrected text matches gold | 35% |
+| False positives on correct input | 21% |
+| … of them: voice transcripts (4.13) | 0% |
+| … of them: code-switching (4.13) | 50% |
+| … of them: other varieties (4.12) | 33% |
+| Transfer source right | 10% |
+| Transfer flagged (gold transfer, detected) | 33% |
+| Transfer claimed where gold has none (lower is better) | 9% |
+| transfer_source filled when flagged | 100% |
+| Tone issues (Yuji guide, C.6) | 0 turns (0%) |
+| Latency mean / median / max, s | 39.771 / 39.168 / 61.343 |
+
+## Per category
+
+| Category | P | R | tp | fp | fn |
+|---|---|---|---|---|---|
+| agreement | 67% | 50% | 2 | 1 | 2 |
+| article | 100% | 100% | 1 | 0 | 0 |
+| clitic | — | 0% | 0 | 0 | 1 |
+| gender | 83% | 71% | 5 | 1 | 2 |
+| lexical | 17% | 8% | 1 | 5 | 12 |
+| mood | — | 0% | 0 | 0 | 4 |
+| preposition | 100% | 20% | 1 | 0 | 4 |
+| register | 0% | 0% | 0 | 1 | 3 |
+| ser_estar | — | 0% | 0 | 0 | 2 |
+| spelling_accent | — | 0% | 0 | 0 | 3 |
+| tense_aspect | 50% | 33% | 1 | 1 | 2 |
+| word_order | 33% | 25% | 1 | 2 | 3 |
+
+## Misses
+
+- `roman-2026-10-31-bus` gold ['register', 'lexical']: no correction
+- `roman-2026-10-queue` gold ['lexical']: no correction
+- `roman-2026-10-compliment` gold ['preposition', 'spelling_accent']: lo más possible → lo más posible [lexical]
+- `roman-2026-11-14-lift` gold ['gender', 'lexical']: a la cero → desde cero [word_order]
+- `roman-2026-11-27-checkout` gold ['agreement', 'lexical']: no correction
+- `roman-2026-12-05-boring` gold ['word_order', 'lexical']: no correction
+- `syn-gender-1` gold ['gender']: no correction
+- `syn-serestar-1` gold ['ser_estar']: no correction
+- `syn-serestar-2` gold ['ser_estar']: no correction
+- `syn-tense-2` gold ['tense_aspect']: no correction
+- `syn-mood-1` gold ['mood']: no correction
+- `syn-mood-2` gold ['mood']: Cuando llego a casa → Cuando llegue a casa [tense_aspect]
+- `syn-prep-1` gold ['preposition']: no correction
+- `syn-prep-2` gold ['preposition']: Pienso de mudarme a otro piso. → Estoy pensando en mudarme a otro piso. [word_order]
+- `syn-clitic-2` gold ['clitic']: A mi hermana gusta la música → A mi hermana le gusta la música [agreement]
+- `syn-order-1` gold ['word_order']: no correction
+- `syn-order-2` gold ['word_order', 'agreement']: no correction
+- `syn-lexical-1` gold ['lexical', 'preposition']: no correction
+- `syn-lexical-2` gold ['lexical']: Estoy embarazado → Estoy embarazada [gender]
+- `syn-lexical-3` gold ['lexical']: no correction
+- `syn-accent-1` gold ['spelling_accent']: no correction
+- `syn-register-1` gold ['register']: no correction
+- `syn-register-2` gold ['register']: no correction
+- `syn-mood-3` gold ['mood']: no correction
+- `syn-lexical-en-3` gold ['lexical']: no correction
+- `syn-mood-4` gold ['mood']: no correction
+- `syn-lexical-en-4` gold ['lexical']: no correction
+- `syn-lexical-ru-overhaul` gold ['lexical']: una reparación capital → una reforma importante [lexical]
+- `syn-spelling-en-direccion` gold ['spelling_accent']: Mi direción es calle Mayor 12, tercero izquierda. → Mi dirección es calle Mayor 12, tercero izquierda. [lexical]
+- `syn-aspect-ru-basura` gold ['tense_aspect']: salía a tirar la basura → iba a sacar la basura [lexical]
+- `syn-lexical-ru-servilletas` gold ['lexical']: no correction
+- `syn-lexical-en-devolver` gold ['lexical']: no correction
+- `var-ustedes` gold none: Ustedes van a venir a la fiesta? → Ustedes van a venir a la fiesta? [register]
+- `var-regalas` gold none: Me regalas un café → Me traes un café [None]
+- `cs-ru-word` gold none: банк → banco [lexical]
+- `cs-en-tired` gold none: tired → cansado [lexical]
+
+## Provider failures (not scored)
+
+- `syn-accent-2`: fallback
+
+report: D:\Downloads\LingMate_test\eval\reports\2026-12-27-ollama-gemma4-e2b-roman.json
+23:36:25 compare (no profile vs profile)
+# Profile effect 2026-12-27: no profile → with profile
+
+Cells: without → with (difference in points; ↑ better). Metrics over answered cases only; check `answered` — a quota stop makes a column incomparable.
+
+| Model | Profile | Answered | Detection | Category recall | Text match | False positives | Transfer source right | `lexical` recall | `register` recall |
+|---|---|---|---|---|---|---|---|---|---|
+| gemini/gemini-3.1-flash-lite | roman | 63 → 63 | 86% → 82% (-5 ↓) | 82% → 77% (-4 ↓) | 70% → 70% (=) | 26% → 32% (+5 ↓) | 30% → 50% (+20 ↑) | 77% → 69% (-8 ↓) | 33% → 33% (=) |
+| gemini/gemini-flash-lite-latest | roman | 63 → 63 | 86% → 82% (-5 ↓) | 77% → 77% (=) | 68% → 68% (=) | 10% → 16% (+5 ↓) | 30% → 55% (+25 ↑) | 50% → 58% (+8 ↑) | 33% → 33% (=) |
+| ollama/gemma4:e2b | roman | 63 → 62 | 32% → 46% (+15 ↑) | 25% → 28% (+3 ↑) | 25% → 35% (+10 ↑) | 16% → 21% (+5 ↓) | 5% → 10% (+5 ↑) | 8% → 8% (=) | 0% → 0% (=) |
+
+Not compared (no pair): compat:cf/@cf/google/gemma-4-26b-a4b-it (roman); compat:cohere/command-a-03-2025 (roman); compat:groq/openai/gpt-oss-120b (roman); compat:nvidia/qwen/qwen4-35b-a3b (roman); compat:openrouter/google/gemma-4-31b-it:free (roman); gector/bert-es (none); languagetool/public (none)
+
+Caveat: the `en` hints name *línea* (Roman's real error), so the 3 `roman-*` cases are partly taught to the test; compare their lines under Misses in each report, and trust gains on the 31 synthetic cases and Roman's live check more.
+
+23:36:27 hybrid (LLM alone vs LLM + LanguageTool)
+# LLM + LanguageTool 2026-12-27: LLM alone → hybrid (policy "fill")
+
+LanguageTool alone (public): detection 25%, category recall 20%, text match 11%, false positives 21%, `spelling_accent` recall 80%, `agreement` recall 25%, `gender` recall 67%.
+
+Cells: LLM alone → LLM + LanguageTool (difference in points; ↑ better). *Filled* = turns where only LanguageTool gave a correction.
+
+| Model | Profile | Filled | Detection | Category recall | Text match | False positives | `spelling_accent` recall | `agreement` recall | `gender` recall |
+|---|---|---|---|---|---|---|---|---|---|
+| compat:cf/@cf/google/gemma-4-26b-a4b-it | roman | 4 | 85% → 85% (=) | 80% → 80% (=) | 65% → 65% (=) | 0% → 22% (+22 ↓) | 100% → 100% (=) | 67% → 67% (=) | 83% → 83% (=) |
+| compat:cohere/command-a-03-2025 | roman | 3 | 77% → 77% (=) | 70% → 70% (=) | 66% → 66% (=) | 5% → 21% (+16 ↓) | 100% → 100% (=) | 33% → 33% (=) | 83% → 83% (=) |
+| compat:groq/openai/gpt-oss-120b | roman | 4 | 79% → 79% (=) | 65% → 65% (=) | 65% → 65% (=) | 10% → 32% (+21 ↓) | 75% → 75% (=) | 100% → 100% (=) | 17% → 17% (=) |
+| compat:nvidia/qwen/qwen4-35b-a3b | roman | 4 | 84% → 84% (=) | 80% → 80% (=) | 68% → 68% (=) | 0% → 21% (+21 ↓) | 100% → 100% (=) | 67% → 67% (=) | 71% → 71% (=) |
+| compat:openrouter/google/gemma-4-31b-it:free | roman | 0 | — → — | — → — | — → — | — → — | — → — | — → — | — → — |
+| gemini/gemini-3.1-flash-lite | none | 1 | 86% → 86% (=) | 82% → 82% (=) | 70% → 70% (=) | 26% → 32% (+5 ↓) | 100% → 100% (=) | 100% → 100% (=) | 100% → 100% (=) |
+| gemini/gemini-3.1-flash-lite | roman | 1 | 82% → 82% (=) | 77% → 77% (=) | 70% → 70% (=) | 32% → 37% (+5 ↓) | 100% → 100% (=) | 50% → 50% (=) | 100% → 100% (=) |
+| gemini/gemini-flash-lite-latest | none | 2 | 86% → 86% (=) | 77% → 77% (=) | 68% → 68% (=) | 10% → 21% (+11 ↓) | 100% → 100% (=) | 100% → 100% (=) | 86% → 86% (=) |
+| gemini/gemini-flash-lite-latest | roman | 2 | 82% → 82% (=) | 77% → 77% (=) | 68% → 68% (=) | 16% → 26% (+11 ↓) | 100% → 100% (=) | 75% → 75% (=) | 86% → 86% (=) |
+| ollama/gemma4:e2b | none | 5 | 32% → 39% (+7 ↑) | 25% → 32% (+7 ↑) | 25% → 30% (+4 ↑) | 16% → 26% (+11 ↓) | 50% → 50% (=) | 50% → 75% (+25 ↑) | 43% → 71% (+28 ↑) |
+| ollama/gemma4:e2b | roman | 5 | 46% → 51% (+5 ↑) | 28% → 33% (+5 ↑) | 35% → 40% (+5 ↑) | 21% → 37% (+16 ↓) | 0% → 33% (+33 ↑) | 50% → 75% (+25 ↑) | 71% → 71% (=) |
+
+Watch *False positives*: LanguageTool also flags correct colloquial turns; a hybrid that gains detection but loses here is not better for the learner.
+
+23:36:29 hybrid (LLM alone vs LLM + GECToR)
+# LLM + GECToR 2026-12-27: LLM alone → hybrid (policy "fill")
+
+GECToR alone (bert-es): detection 18%, category recall 18%, text match 16%, false positives 10%, `spelling_accent` recall 50%, `agreement` recall 50%, `gender` recall 57%.
+
+Cells: LLM alone → LLM + GECToR (difference in points; ↑ better). *Filled* = turns where only GECToR gave a correction.
+
+| Model | Profile | Filled | Detection | Category recall | Text match | False positives | `spelling_accent` recall | `agreement` recall | `gender` recall |
+|---|---|---|---|---|---|---|---|---|---|
+| compat:cf/@cf/google/gemma-4-26b-a4b-it | roman | 2 | 85% → 85% (=) | 80% → 80% (=) | 65% → 65% (=) | 0% → 11% (+11 ↓) | 100% → 100% (=) | 67% → 67% (=) | 83% → 83% (=) |
+| compat:cohere/command-a-03-2025 | roman | 2 | 77% → 77% (=) | 70% → 70% (=) | 66% → 66% (=) | 5% → 16% (+11 ↓) | 100% → 100% (=) | 33% → 33% (=) | 83% → 83% (=) |
+| compat:groq/openai/gpt-oss-120b | roman | 2 | 79% → 79% (=) | 65% → 65% (=) | 65% → 65% (=) | 10% → 21% (+11 ↓) | 75% → 75% (=) | 100% → 100% (=) | 17% → 17% (=) |
+| compat:nvidia/qwen/qwen4-35b-a3b | roman | 2 | 84% → 84% (=) | 80% → 80% (=) | 68% → 68% (=) | 0% → 10% (+10 ↓) | 100% → 100% (=) | 67% → 67% (=) | 71% → 71% (=) |
+| compat:openrouter/google/gemma-4-31b-it:free | roman | 0 | — → — | — → — | — → — | — → — | — → — | — → — | — → — |
+| gemini/gemini-3.1-flash-lite | none | 1 | 86% → 86% (=) | 82% → 82% (=) | 70% → 70% (=) | 26% → 32% (+5 ↓) | 100% → 100% (=) | 100% → 100% (=) | 100% → 100% (=) |
+| gemini/gemini-3.1-flash-lite | roman | 1 | 82% → 82% (=) | 77% → 77% (=) | 70% → 70% (=) | 32% → 37% (+5 ↓) | 100% → 100% (=) | 50% → 50% (=) | 100% → 100% (=) |
+| gemini/gemini-flash-lite-latest | none | 2 | 86% → 86% (=) | 77% → 77% (=) | 68% → 68% (=) | 10% → 21% (+11 ↓) | 100% → 100% (=) | 100% → 100% (=) | 86% → 86% (=) |
+| gemini/gemini-flash-lite-latest | roman | 2 | 82% → 82% (=) | 77% → 77% (=) | 68% → 68% (=) | 16% → 26% (+11 ↓) | 100% → 100% (=) | 75% → 75% (=) | 86% → 86% (=) |
+| ollama/gemma4:e2b | none | 3 | 32% → 34% (+2 ↑) | 25% → 27% (+2 ↑) | 25% → 27% (+2 ↑) | 16% → 26% (+11 ↓) | 50% → 50% (=) | 50% → 50% (=) | 43% → 57% (+14 ↑) |
+| ollama/gemma4:e2b | roman | 3 | 46% → 49% (+2 ↑) | 28% → 30% (+2 ↑) | 35% → 37% (+2 ↑) | 21% → 32% (+11 ↓) | 0% → 33% (+33 ↑) | 50% → 50% (=) | 71% → 71% (=) |
+
+Watch *False positives*: GECToR also flags correct colloquial turns; a hybrid that gains detection but loses here is not better for the learner.
+
+23:36:30 pull missing candidates (see pull-2026-12-27.log)
+23:36:32 done
