@@ -107,4 +107,4 @@ def test_cli_writes_jsonl_and_stats(tmp_path, capsys):
     lines = out.read_text(encoding="utf-8").splitlines()
     assert lines and json.loads(lines[0])["id"] == "ft-00000"
     printed = capsys.readouterr().out
-    assert "| Category |" in printed and "not checked yet" in printed
+    assert "| Category |" in printed and "CC BY-NC-ND" in printed

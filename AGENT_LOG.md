@@ -11,6 +11,7 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 - L.8 (a): injectors instead of free generation — every error is deterministic, one per example, with the map's note as explanation; universal slips (accents, ¿, agreement) get one learner each so they do not swamp transfer. Found while checking samples: *¿Ya es lista?* is grammatical (ser listo = clever) → *list-* out of the estar→ser trigger; *más grande de el otro* → contraction *del*; RU and EN ser/estar gave Roman the same sentence twice with different sources → one label per (sentence, learner).
 - Numbers: 348 sentences (354 minus 6 eval cases) → 1,104 rows, 408 with an error (spelling_accent 306, article 77, ser_estar 51, preposition 18, gender 16). Too small and skewed for a LoRA; reported instead of padding.
 - Self-test: `/privacy` in Chromium (412 px): 3 providers, version 2026-12-27, no console errors. Tests 873 → 895.
+- Roman (live, after the PR): on-device model = same as on the computer (reply + correction); data from corpora. Licence check → `docs/models/learner-corpora-2026-12-27.md`: COWS-L2H Apache-2.0 → next importer; CEDEL2 CC BY-NC-ND → not for training.
 
 ---
 

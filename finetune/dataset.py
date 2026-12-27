@@ -45,8 +45,11 @@ CURRICULUM = ROOT / "curriculum"
 SOURCES = (
     {"id": "curriculum", "name": "LingMate curriculum es (units, input and speech-act dialogues, content texts)",
      "licence": "own content of the project", "used": True},
-    {"id": "learner-corpora", "name": "open Spanish learner corpora (e.g. CEDEL2, COWS-L2H)",
-     "licence": "not checked yet", "used": False},
+    # docs/models/learner-corpora-2026-12-27.md
+    {"id": "cows-l2h", "name": "COWS-L2H (UC Davis, essays + corrections + error tags)",
+     "licence": "Apache-2.0 (repository; attribution + NOTICE)", "used": False},
+    {"id": "cedel2", "name": "CEDEL2 (Univ. Granada, incl. L1 Russian)",
+     "licence": "CC BY-NC-ND 3.0 ES: no commercial use, no derivatives - never for training", "used": False},
 )
 RULES = {r.id: r for rules in _PAIRS.values() for r in rules}
 ROMAN = {"native_language": "ru", "known": ["en", "it"]}
