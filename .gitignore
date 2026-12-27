@@ -41,3 +41,6 @@ models/
 
 # C.8 c: local copies of the hosted database (python -m core.export_db)
 backups/
+
+# L.8 (a): built locally with python -m finetune.dataset --out finetune/data/...
+finetune/data/

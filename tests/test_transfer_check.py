@@ -129,6 +129,13 @@ def test_salfetki_wet_wipes_is_confirmed_russian_transfer():
     assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.salfetki"
 
 
+def test_tikho_voice_is_confirmed_russian_transfer():
+    """Notion 27.12 «тихо»: one Russian word for silencioso / tranquilo / bajo."""
+    r = verify_transfer(_corr("Habla más silencioso, que el bebé está durmiendo.",
+                              "Habla más bajo, que el bebé está durmiendo.", "lexical", "ru"), ROMAN)
+    assert r["is_transfer"] and r["transfer_check"]["rule_id"] == "ru_es.tikho"
+
+
 def test_aunque_future_is_russian_transfer():
     """Unit es-b1-aunque: RU «даже если будет» → *aunque hará* instead of aunque haga."""
     r = verify_transfer(_corr("Aunque hará frío, voy en bici.", "Aunque haga frío, voy en bici.", "mood", "ru"),

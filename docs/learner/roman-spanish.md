@@ -40,12 +40,21 @@ Roman adds new situations at the top. Each agent run: fetch the page with the No
 | RU imperfective for a finished there-and-back action («выходил») → *salía* instead of **he salido / he bajado**; purpose after motion verbs with *a* | tense_aspect, transfer RU | rubbish 03.12 |
 | RU «салфетка» = one word for several Spanish ones: *servilleta* (table), *pañuelo (de papel)* (tissue), *toallitas (húmedas)* (wet wipes), *papel de cocina* | lexical, transfer RU | napkins 07.12 |
 | RU one word / one root → several Spanish ones: «прямо» → *todo recto / justo / directamente*, «вернуть(ся)» → *volver / devolver*, «встречаться» → *salir con / quedar con*; verb + preposition (*tener miedo de*, *comparar con*) | lexical / preposition, transfer RU | words 11.12 |
+| RU «тихий / тихо» → *silencioso* (no noise), *tranquilo* (calm), *callado* (silent person), *bajo / bajito* (voice), *sin hacer ruido* (quietly) | lexical, transfer RU | quiet 27.12 |
 
 Note (2026-12-05): not every error is transfer. *El matemática* — Russian «математика» is feminine too, so this is an intralingual slip, not Russian influence; word order Russian shares with English («абсолютно не интересные») is not English-only. The app now tags «влияние …» only with evidence (`core/pedagogy/transfer_check.py`).
 
 Note: many of Roman's errors come from **English** (C1), not Russian — the transfer map must allow any language in the repertoire as `transfer_source` (multilingual-education §1, morphosyntax §7).
 
 ## Situations (newest first)
+
+### 27.12.2026 — «Тихий / тихо» (quiet, quietly)
+- Question (no utterance → synthetic eval case `syn-lexical-ru-silencioso`: *Habla más silencioso, que el bebé está durmiendo.* → **Habla más bajo**; map rule `ru_es.tikho`).
+- Adjectives by meaning: **silencioso** — makes no noise (*un motor silencioso*, *Esta lavadora es muy silenciosa*); **tranquilo** — calm place, person, time (*una calle tranquila*, *un pueblo tranquilo*); **callado** — a person who says little (*Es un chico muy callado*); **bajo** — voice, volume (*en voz baja*).
+- Adverb «тихо» (how): **sin hacer ruido** (most natural: *Entré sin hacer ruido*), **en silencio** (*Comimos en silencio*), **despacio / despacito** (slowly, carefully: *Abrí la puerta despacio*), **bajo / bajito** for speaking (*Habla más bajo, que está durmiendo*), *silenciosamente* (bookish); a machine: *Funciona sin hacer ruido.*
+- State: *Hay mucho silencio. / Está todo muy tranquilo.*; *¡Silencio!*, *¡Callaos!* (rough), *¡Shhh!*
+- Pattern: RU one word («тихий / тихо») → several Spanish ones chosen by meaning (no sound / calm / silent / low volume), like «салфетки» 07.12 and «прямо» 11.12.
+- Uses: unit `es-a2-en-casa` (flatmates, noise), unit `es-a2-busco-piso` (*una calle tranquila*), 3.10 near-synonym grids (silencioso / tranquilo / callado / bajo), SRS chunks *Entré sin hacer ruido*, *Habla más bajo*.
 
 ### 18.12.2026 — What does «chaval» mean
 - Comprehension question (no utterance of his own → over-correction eval case `syn-clean-chaval`: *Su hermano es un chaval muy majo.* among friends must not be "corrected").

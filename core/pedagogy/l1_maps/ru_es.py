@@ -74,6 +74,16 @@ RULES = (
         original_markers=(r"\bservilletas?\s+(humedas?|mojadas?|de papel para)\b",),
     ),
     TransferRule(
+        "ru_es.tikho", _S, _T, "lexical", "«тихий / тихо» → silencioso / tranquilo / bajo / sin hacer ruido",
+        "Говори тише. Тихая улица. Я тихо зашёл.", "Habla más bajo. Una calle tranquila. Entré sin hacer ruido.",
+        {"ru": "Русское «тихий / тихо» — одно слово на всё; в испанском по смыслу: silencioso — не шумит "
+               "(мотор, стиралка), tranquilo — спокойный (улица, город), callado — молчаливый (человек), "
+               "bajo / bajito — о голосе (habla más bajo), sin hacer ruido — «тихо» как сделать.",
+         "en": "Russian 'tikhiy / tikho' covers several Spanish words: silencioso (no noise), tranquilo (calm), "
+               "callado (quiet person), bajo (voice: habla más bajo), sin hacer ruido (quietly)."},
+        original_markers=(r"\b(habl|dec|dij|cant)\w*\s+(mas\s+)?silencios\w*\b",),
+    ),
+    TransferRule(
         "ru_es.pensar_en", _S, _T, "preposition", "думать о → pensar en",
         "Я думаю о тебе", "Pienso en ti",
         {"ru": "«Думать о ком-то» — pensar en (не de/sobre): Pienso en ti. "
