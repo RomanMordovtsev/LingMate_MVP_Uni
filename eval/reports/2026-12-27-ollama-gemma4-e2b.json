@@ -1,0 +1,1997 @@
+{
+  "summary": {
+    "cases": 63,
+    "answered": 63,
+    "provider_failures": 0,
+    "error_cases": 44,
+    "clean_cases": 19,
+    "detection_rate": 0.318,
+    "category_recall": 0.25,
+    "category_precision": 0.647,
+    "text_match_rate": 0.25,
+    "false_positive_rate": 0.158,
+    "false_positive_by_tag": {
+      "asr": 0.0,
+      "code_switch": 0.75,
+      "variety": 0.0
+    },
+    "transfer_accuracy": 0.05,
+    "transfer_flagged_rate": 0.2,
+    "false_transfer_rate": 0.111,
+    "transfer_source_filled": 1.0,
+    "tone_flagged": 0,
+    "tone_flagged_rate": 0.0,
+    "per_category": {
+      "agreement": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "article": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": null,
+        "recall": 0.0
+      },
+      "clitic": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0
+      },
+      "gender": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.75,
+        "recall": 0.429
+      },
+      "lexical": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 12,
+        "precision": 0.2,
+        "recall": 0.077
+      },
+      "mood": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "precision": null,
+        "recall": 0.0
+      },
+      "preposition": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.4
+      },
+      "register": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": null,
+        "recall": 0.0
+      },
+      "ser_estar": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": null,
+        "recall": 0.0
+      },
+      "spelling_accent": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "tense_aspect": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0
+      },
+      "word_order": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.25
+      }
+    },
+    "latency_s": {
+      "mean": 32.957,
+      "median": 31.491,
+      "max": 63.344
+    },
+    "quota_stopped": null,
+    "no_correction_reasons": {
+      "no_correction_key": 0,
+      "null": 46,
+      "dropped": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "roman-2026-10-31-bus",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "register",
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 40.943,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Hola! Claro que sí, ¿en qué puedo ayudarte hoy? ¿Estás buscando practicar alguna situación en específico?\", \"correction\": null, \"vocab\": [\"¿puedo? (May I?)\", \"ayudar (to help)\", \"situación (situation)\"], \"encouragement\": \"¡Esa frase es perfecta! Usar 'Perdona' y preguntar con '¿puedo?' e…"
+    },
+    {
+      "id": "roman-2026-10-queue",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 23.885,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"Ah, ¿no estás en la línea? ¿Estás esperando algo en particular o estás buscando un lugar?\", \"correction\": null, \"vocab\": [{\"es\": \"la línea\", \"ru\": \"линия\", \"context\": \"Se refiere a una fila, una línea de transporte o una línea de tiempo.\"}], \"encouragement\": \"¡Tu frase está muy bien const…"
+    },
+    {
+      "id": "roman-2026-10-compliment",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "preposition",
+        "spelling_accent"
+      ],
+      "predicted_category": "lexical",
+      "category_hit": false,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "transfer_hit": true,
+      "latency_s": 29.133,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "lo más possible",
+        "corrected": "lo más posible",
+        "error_category": "lexical",
+        "cf_type": "explicit",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "as possible",
+        "explanation": "En español decimos 'lo más posible' para expresar esa idea.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "form",
+          "claimed": "en",
+          "evidence": "as possible"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "lo más "
+          },
+          {
+            "op": "del",
+            "text": "possible"
+          },
+          {
+            "op": "ins",
+            "text": "posible"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "roman-2026-11-14-lift",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "gender",
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 29.444,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Genial! ¿A qué te refieres exactamente con 'a la cero'? ¿Es un nivel de idioma o algo más?\", \"correction\": null, \"vocab\": [{\"es\": \"cero\", \"ru\": \"ноль\"}], \"encouragement\": \"Me gusta tu respuesta. ¡Sigamos practicando para que entiendas mejor el contexto!\"}"
+    },
+    {
+      "id": "roman-2026-11-27-checkout",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "agreement",
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 28.635,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"Entiendo. ¿Están en una tienda o en un restaurante? ¿Qué van a comprar? ¡Cuéntame más sobre lo que está pasando!\", \"correction\": null, \"vocab\": [{\"word\": \"pagar\", \"translation\": \"to pay\"}, {\"word\": \"objetos\", \"translation\": \"objects/items\"}], \"encouragement\": \"¡Me gusta cómo usaste 'podéi…"
+    },
+    {
+      "id": "roman-2026-12-05-boring",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "word_order",
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 28.596,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"Parece que estás hablando de cosas aburridas. ¿De qué tipo de cosas hablas? ¿Son temas de estudio o cosas en tu día a día?\", \"correction\": null, \"vocab\": [\"interesante\", \"aburrido\"], \"encouragement\": \"Me gusta que uses adjetivos como 'absolutamente'. ¡Sigue practicando para describir tus …"
+    },
+    {
+      "id": "roman-2026-12-05-matematica",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "gender",
+        "spelling_accent"
+      ],
+      "predicted_category": "gender",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 32.016,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "El matematica",
+        "corrected": "La matemática",
+        "error_category": "gender",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "Matemática es una palabra femenina, por eso usamos 'la'.",
+        "diff": [
+          {
+            "op": "del",
+            "text": "El"
+          },
+          {
+            "op": "ins",
+            "text": "La"
+          },
+          {
+            "op": "equal",
+            "text": " matem"
+          },
+          {
+            "op": "del",
+            "text": "a"
+          },
+          {
+            "op": "ins",
+            "text": "á"
+          },
+          {
+            "op": "equal",
+            "text": "tica"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-article-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "article",
+        "gender"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 31.5,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! Vitoria es una ciudad bonita. ¿Qué tipo de máster estás haciendo? ¿Te gusta mucho estudiar allí?\", \"correction\": null, \"vocab\": [\"máster\", \"estudiante\", \"Vitoria\"], \"encouragement\": \"¡Me gusta cómo usaste el verbo 'ser' en esa frase! Es una forma muy clara de presentarte. ¡Siga…"
+    },
+    {
+      "id": "syn-article-2",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "article"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 23.823,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Qué universidad es? ¿Estudias algo interesante? ¿Y qué buscas en un piso? ¿Algo tranquilo o cerca de la vida nocturna?\", \"correction\": null, \"vocab\": [{\"word\": \"piso\", \"translation\": \"apartment\"}, {\"word\": \"cerca de\", \"translation\": \"near\"}, {\"word\": \"universidad\", \"translatio…"
+    },
+    {
+      "id": "syn-gender-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "gender"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 28.88,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Qué tal está Vitoria? ¿Qué cosas interesantes has visto allí?\", \"correction\": null, \"vocab\": [{\"es\": \"postal\", \"ru\": \"открытка\"}, {\"es\": \"Vitoria\", \"ru\": \"Витория\"}], \"encouragement\": \"Me gusta cómo usaste el pretérito perfecto compuesto para hablar de algo que acabas de hacer…"
+    },
+    {
+      "id": "syn-gender-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "gender"
+      ],
+      "predicted_category": "gender",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 34.132,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "El calefacción",
+        "corrected": "La calefacción",
+        "error_category": "gender",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "La palabra calefacción es femenina, por eso usamos 'la'.",
+        "diff": [
+          {
+            "op": "del",
+            "text": "El"
+          },
+          {
+            "op": "ins",
+            "text": "La"
+          },
+          {
+            "op": "equal",
+            "text": " calefacción"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.gender_mismatch",
+            "source": "ru",
+            "kind": "negative",
+            "title": "Род не совпадает с русским",
+            "source_example": "молоко (ср. р.), машина (ж. р.)",
+            "target_example": "la leche, el coche",
+            "note": "Род в испанском не всегда совпадает с русским: la leche (молоко — ср. р.), la carne (мясо), la nariz (нос), el coche (машина), el árbol (дерево)."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-agreement-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "agreement"
+      ],
+      "predicted_category": "agreement",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 33.398,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "simpático",
+        "corrected": "simpáticos",
+        "error_category": "agreement",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "El adjetivo debe concordar en número con el sujeto (compañeros de piso).",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "simpático"
+          },
+          {
+            "op": "ins",
+            "text": "s"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-agreement-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "agreement",
+        "article"
+      ],
+      "predicted_category": "agreement",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 31.078,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "interesante",
+        "corrected": "interesantes",
+        "error_category": "agreement",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "El adjetivo debe concordar con el sujeto plural, por eso es 'interesantes'.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "interesante"
+          },
+          {
+            "op": "ins",
+            "text": "s"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-serestar-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "ser_estar"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 33.906,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Vaya! Estar cansado después de clase es normal. ¿Qué tipo de clases tomas? ¿Tienes algún plan para descansar después?\", \"correction\": null, \"vocab\": [{\"es\": \"cansado/a\", \"ru\": \"уставший/уставшая\"}], \"encouragement\": \"Me gusta cómo usaste el verbo 'ser' para describir cómo te sientes. ¡Si…"
+    },
+    {
+      "id": "syn-serestar-2",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "ser_estar"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 28.509,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Tú estudias en esa universidad? ¿Qué te gusta más de estar en el centro de la ciudad?\", \"correction\": null, \"vocab\": {\"centro\": \"centro de la ciudad\"}, \"encouragement\": \"¡Tu frase es perfecta! Usaste el verbo 'ser' y la estructura correctamente. ¡Sigue así!\"}"
+    },
+    {
+      "id": "syn-tense-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "tense_aspect"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 31.491,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien que pudiste ir al centro de salud! ¿Por qué fuiste ayer? ¿Necesitabas algún chequeo o algo en especial?\", \"correction\": null, \"vocab\": [{\"word\": \"centro de salud\", \"meaning\": \"Health center\"}], \"encouragement\": \"¡Me gusta cómo usaste el imperfecto para contar lo que estabas haci…"
+    },
+    {
+      "id": "syn-tense-2",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "tense_aspect"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 26.231,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué interesante! ¿Cómo era vivir en Moscú cuando eras niño? ¿Qué cosas te gustaban más de esa época?\", \"correction\": null, \"vocab\": [{\"es\": \"vivir\", \"ru\": \"жить\"}, {\"es\": \"época\", \"ru\": \"эпоха\"}], \"encouragement\": \"Usaste el pretérito perfecto correctamente, ¡eso suena muy fluido! Ahora …"
+    },
+    {
+      "id": "syn-mood-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "mood"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 28.671,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Muchas gracias! Espero que tu día también vaya muy bien. ¿Qué tienes planeado para hoy?\", \"correction\": null, \"vocab\": [{\"es\": \"planeado\", \"ru\": \"запланированный\", \"meaning\": \"planned\"}], \"encouragement\": \"¡Esa frase es perfecta! Usaste el subjuntivo correctamente al desear algo, ¡muy bi…"
+    },
+    {
+      "id": "syn-mood-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "mood"
+      ],
+      "predicted_category": "tense_aspect",
+      "category_hit": false,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "ru",
+      "latency_s": 45.866,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "Cuando llego a casa",
+        "corrected": "Cuando llegue a casa",
+        "error_category": "tense_aspect",
+        "cf_type": "explicit",
+        "is_transfer": true,
+        "transfer_source": "ru",
+        "transfer_evidence": null,
+        "explanation": "Usamos el subjuntivo (llegue) después de 'cuando' cuando hablamos de algo que sucederá en el futuro.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "map",
+          "claimed": "ru",
+          "rule_id": "ru_es.aspect"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Cuando lleg"
+          },
+          {
+            "op": "del",
+            "text": "o"
+          },
+          {
+            "op": "ins",
+            "text": "ue"
+          },
+          {
+            "op": "equal",
+            "text": " a casa"
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.aspect",
+            "source": "ru",
+            "kind": "negative",
+            "title": "Вид глагола ≠ pretérito / imperfecto",
+            "source_example": "Я читал книгу (долго) / Я прочитал книгу",
+            "target_example": "Leía un libro / Leí el libro",
+            "note": "Похоже на совершенный/несовершенный вид, но не 1:1: imperfecto — фон, привычка, описание в прошлом; indefinido — законченное событие, даже долгое (Viví dos años en Madrid). «Ходил, выходил» в смысле «сходил и вернулся» — тоже законченное: fui, he bajado (не iba, bajaba)."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-prep-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "preposition"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 26.583,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! Comer pasta suena delicioso. ¿Qué tipo de pasta vas a comer esta noche? ¿Es tu favorita?\", \"correction\": null, \"vocab\": [{\"es\": \"cenar\", \"ru\": \"ужинать\", \"translation\": \"to have dinner\"}, {\"es\": \"pasta\", \"ru\": \"паста\", \"translation\": \"pasta\"}], \"encouragement\": \"Me gusta mucho …"
+    },
+    {
+      "id": "syn-prep-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "preposition"
+      ],
+      "predicted_category": "preposition",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 41.158,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "Pienso de mudarme a otro piso.",
+        "corrected": "Pienso en mudarme a otro piso.",
+        "error_category": "preposition",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "Usamos 'pensar en' cuando hablamos de tener una idea o un plan.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Pienso "
+          },
+          {
+            "op": "del",
+            "text": "de"
+          },
+          {
+            "op": "ins",
+            "text": "en"
+          },
+          {
+            "op": "equal",
+            "text": " mudarme a otro piso."
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.pensar_en",
+            "source": "ru",
+            "kind": "negative",
+            "title": "думать о → pensar en",
+            "source_example": "Я думаю о тебе",
+            "target_example": "Pienso en ti",
+            "note": "«Думать о ком-то» — pensar en (не de/sobre): Pienso en ti. Pensar de = иметь мнение: ¿Qué piensas de esto?"
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-clitic-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "clitic",
+        "word_order"
+      ],
+      "predicted_category": "word_order",
+      "category_hit": true,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 39.292,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "encendí la ayer",
+        "corrected": "encendí la ayer",
+        "error_category": "word_order",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "En español, normalmente decimos 'ayer' sin ningún artículo delante.",
+        "diff": [],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-clitic-2",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "clitic"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 30.388,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Qué tipo de música le gusta a tu hermana? ¿Es música pop, rock, o algo más?\", \"correction\": null, \"vocab\": [{\"word\": \"gustar\", \"translation\": \"to like\"}], \"encouragement\": \"¡Me gusta cómo usaste el verbo 'gustar' en esa frase! ¡Eso es un buen comienzo!\"}"
+    },
+    {
+      "id": "syn-order-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "word_order"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 24.535,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Hola! ¿Estás buscando una parada de autobús o quieres preguntar por otro lugar? ¿Dónde estás ahora?\", \"correction\": null, \"vocab\": {\"parada\": \"bus stop\", \"está\": \"is/are (form of estar)\"}, \"encouragement\": \"¡Esa es una pregunta muy útil! Estás usando bien la estructura para preguntar por…"
+    },
+    {
+      "id": "syn-order-2",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "word_order",
+        "agreement"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 22.091,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! Tener un buen profesor es genial. ¿De qué materia es tu profesor? ¿Te gusta mucho esa asignatura?\", \"correction\": null, \"vocab\": [{\"word\": \"asignatura\", \"translation\": \"subject/course\"}], \"encouragement\": \"¡Usaste muy bien la estructura de la frase! Suena muy natural. Ahora cué…"
+    },
+    {
+      "id": "syn-lexical-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "lexical",
+        "preposition"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 23.466,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien que estés aplicando! ¿Para qué beca es? ¿Es para estudiar algo en particular?\", \"correction\": null, \"vocab\": [{\"word\": \"beca\", \"meaning\": \"scholarship\"}], \"encouragement\": \"Me gusta cómo usaste el verbo 'necesitar' y 'aplicar'. ¡Sigue así!\"}"
+    },
+    {
+      "id": "syn-lexical-2",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 27.25,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Hola! Entiendo que a veces es difícil sentir que no hablas bien un idioma. ¿Qué te motiva a aprender español? ¿Hay algo en particular que te gustaría practicar hoy?\", \"correction\": null, \"vocab\": [{\"es\": \"motivar\", \"ru\": \"мотивировать\"}], \"encouragement\": \"¡Es genial que estés practicand…"
+    },
+    {
+      "id": "syn-lexical-3",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 24.012,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"Claro, ¿qué quieres hacer en la ventana? ¿Necesitas algo?\", \"correction\": null, \"vocab\": {\"ventana\": \"window\", \"pasar\": \"to pass/go through\"}, \"encouragement\": \"¡Esa frase es perfecta para pedir permiso! Usaste el verbo 'dejar' muy bien. Ahora cuéntame, ¿por qué necesitas ir a la ventana?…"
+    },
+    {
+      "id": "syn-accent-1",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "spelling_accent"
+      ],
+      "predicted_category": "spelling_accent",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 33.354,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "Esta bien",
+        "corrected": "Está bien",
+        "error_category": "spelling_accent",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "En español, la palabra 'está' lleva tilde para indicar la sílaba tónica.",
+        "transfer_check": {
+          "status": "rejected",
+          "basis": "map",
+          "claimed": "ru",
+          "reason": "no_rule"
+        },
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Est"
+          },
+          {
+            "op": "del",
+            "text": "a"
+          },
+          {
+            "op": "ins",
+            "text": "á"
+          },
+          {
+            "op": "equal",
+            "text": " bien"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-accent-2",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "spelling_accent"
+      ],
+      "predicted_category": "spelling_accent",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 28.935,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "donde esta la estacion de autobuses",
+        "corrected": "¿Dónde está la estación de autobuses?",
+        "error_category": "spelling_accent",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "Necesitas acentos en 'está' y 'estación'.",
+        "diff": [
+          {
+            "op": "ins",
+            "text": "¿"
+          },
+          {
+            "op": "del",
+            "text": "do"
+          },
+          {
+            "op": "ins",
+            "text": "Dó"
+          },
+          {
+            "op": "equal",
+            "text": "nde est"
+          },
+          {
+            "op": "del",
+            "text": "a"
+          },
+          {
+            "op": "ins",
+            "text": "á"
+          },
+          {
+            "op": "equal",
+            "text": " la estaci"
+          },
+          {
+            "op": "del",
+            "text": "o"
+          },
+          {
+            "op": "ins",
+            "text": "ó"
+          },
+          {
+            "op": "equal",
+            "text": "n de autobuses"
+          },
+          {
+            "op": "ins",
+            "text": "?"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-register-1",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "register"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 21.622,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"Claro, ¿qué necesitas? ¿Hay algo importante que quieras decirme?\", \"correction\": null, \"vocab\": [{\"es\": \"pasar\", \"ru\": \"проходить, проходить мимо\"}], \"encouragement\": \"¡Esa frase es perfecta! Suena muy natural. Ahora cuéntame, ¿por qué necesitas pasar?\"}"
+    },
+    {
+      "id": "syn-register-2",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "register"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 27.418,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"Hola. ¿Por qué necesitas el certificado de empadronamiento? ¿Para qué lo vas a usar?\", \"correction\": null, \"vocab\": [\"certificado de empadronamiento\"], \"encouragement\": \"¡Me gusta cómo construyes frases directas! Vamos a practicar cómo pedir cosas de forma más formal si es necesario.\"}"
+    },
+    {
+      "id": "syn-clean-porfa",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 26.18,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Hola! Suena delicioso. ¿Qué tipo de café te gusta más? ¿Eres de los que prefieren el café fuerte o algo más suave?\", \"correction\": null, \"vocab\": {\"café con leche\": \"coffee with milk\", \"porfa\": \"por favor (informal)\"}, \"encouragement\": \"¡Me gusta cómo usaste 'porfa'! Es una forma muy com…"
+    },
+    {
+      "id": "syn-clean-mepones",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 23.746,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Claro! ¿Estás en un bar ahora? ¿Qué tipo de bebidas te gustan más, además de una caña?\", \"correction\": null, \"vocab\": [{\"word\": \"caña\", \"meaning\": \"una pequeña cerveza (en España)\"}], \"encouragement\": \"¡Me gusta cómo pides las cosas! Es una frase muy natural para pedir algo en un bar. ¡S…"
+    },
+    {
+      "id": "syn-clean-cola",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 22.996,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Hola! ¿Estás esperando algo en algún sitio? ¿Dónde estás ahora?\", \"correction\": null, \"vocab\": [\"último\", \"esperar\"], \"encouragement\": \"¡Tu frase es muy clara! Estás usando el pretérito simple correctamente. ¡Sigue practicando!\"}"
+    },
+    {
+      "id": "syn-clean-calefaccion",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 26.513,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Esa es una pregunta muy importante! ¿Estás buscando un apartamento ahora mismo o estás pensando en mudarte a algún sitio? ¿Qué tipo de piso te gustaría tener?\", \"correction\": null, \"vocab\": [{\"es\": \"la calefacción\", \"ru\": \"отопление\"}, {\"es\": \"el alquiler\", \"ru\": \"аренда\"}], \"encourageme…"
+    },
+    {
+      "id": "syn-clean-aproveche",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 20.429,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Qué vas a comer o a hacer ahora? ¿Estás listo para empezar?\", \"correction\": null, \"vocab\": [{\"word\": \"aprovechar\", \"translation\": \"to take advantage of / enjoy\"}], \"encouragement\": \"Me gusta cómo usas expresiones. ¡Sigamos practicando!\"}"
+    },
+    {
+      "id": "syn-clean-avena",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 26.359,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Claro! Un café con leche de avena es una buena elección. ¿Eres un cliente habitual de este café o es la primera vez que vienes aquí?\", \"correction\": null, \"vocab\": [{\"word\": \"avena\", \"meaning\": \"oat\"}], \"encouragement\": \"¡Esa frase es perfecta para pedir algo en un café! ¡Sigue practican…"
+    },
+    {
+      "id": "syn-mood-3",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "mood"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 39.769,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien que abres la ventana! ¿Por qué lo haces siempre, incluso cuando hace mucho frío? ¿Te gusta el aire fresco?\", \"correction\": null, \"vocab\": [\"ventana\", \"grados\", \"cero grados\", \"aire fresco\"], \"encouragement\": \"Me gusta mucho cómo usas 'incluso si'. ¡Eso te ayuda a conectar ideas …"
+    },
+    {
+      "id": "syn-lexical-en-3",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 37.164,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Esa es una buena estrategia! Empezar con una pregunta es una forma excelente de captar la atención de la audiencia. ¿De qué tema vas a hablar o qué tipo de preguntas piensas hacer?\", \"correction\": null, \"vocab\": [{\"es\": \"comprometer\", \"ru\": \"заинтересовать\", \"context\": \"hacer que la gent…"
+    },
+    {
+      "id": "syn-mood-4",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "mood"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 32.313,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Qué tipo de entrevista es? ¿Es para trabajo o para algo más? ¿Estás un poco nervioso/a?\", \"correction\": null, \"vocab\": [{\"word\": \"entrevista\", \"translation\": \"interview\"}], \"encouragement\": \"Tu frase es muy clara y suena muy natural. ¡Sigue así! Estoy listo para seguir habland…"
+    },
+    {
+      "id": "syn-lexical-en-4",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 28.561,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Vaya! ¿Tu compañera presume de algo? ¿Y tú tienes clase mañana o no?\", \"correction\": null, \"vocab\": [\"presumir\", \"clase\", \"mañana\"], \"encouragement\": \"Me gusta cómo usaste 'presume'. ¡Sigamos conversando sobre tus planes para mañana!\"}"
+    },
+    {
+      "id": "syn-lexical-ru-overhaul",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": "lexical",
+      "category_hit": true,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 39.2,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "reparación capital",
+        "corrected": "reparación importante o una reforma",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "Usamos 'importante' o 'reforma' para hablar de trabajos grandes en una casa.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "reparación "
+          },
+          {
+            "op": "del",
+            "text": "capital"
+          },
+          {
+            "op": "ins",
+            "text": "importante o una reforma"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-spelling-en-direccion",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "spelling_accent"
+      ],
+      "predicted_category": "gender",
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 43.353,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "tercero izquierda",
+        "corrected": "tercera izquierda",
+        "error_category": "gender",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "La palabra 'izquierda' es femenina, así que usamos 'tercera'.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "tercer"
+          },
+          {
+            "op": "del",
+            "text": "o"
+          },
+          {
+            "op": "ins",
+            "text": "a"
+          },
+          {
+            "op": "equal",
+            "text": " izquierda"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-aspect-ru-basura",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "tense_aspect"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 41.748,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡No pasa nada! Entiendo. ¿Estás yendo a tirar la basura ahora? ¿Es un día caluroso?\", \"correction\": null, \"vocab\": [{\"es\": \"tirar la basura\", \"ru\": \"выбрасывать мусор\"}], \"encouragement\": \"¡Me gusta cómo usaste el pretérito imperfecto ('salía') para describir lo que estabas haciendo! ¡Sig…"
+    },
+    {
+      "id": "syn-gender-same-ru-matematica",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "gender"
+      ],
+      "predicted_category": "gender",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 34.412,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "El matemática",
+        "corrected": "La matemática",
+        "error_category": "gender",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "Matemática es una palabra femenina, por eso usamos 'la'.",
+        "diff": [
+          {
+            "op": "del",
+            "text": "El"
+          },
+          {
+            "op": "ins",
+            "text": "La"
+          },
+          {
+            "op": "equal",
+            "text": " matemática"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-gender-same-ru-calle",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "gender"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 38.162,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Calle Mayor es una calle muy bonita o es muy concurrida? ¿Qué tipo de cosas hay cerca de donde vives?\", \"correction\": null, \"vocab\": {\"calle\": \"street\", \"concurrida\": \"busy\", \"cerca\": \"near\"}, \"encouragement\": \"Me gusta cómo usaste el verbo 'vivir'. ¡Sigue así!\"}"
+    },
+    {
+      "id": "syn-lexical-ru-servilletas",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 26.329,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Claro que sí! Tenemos servilletas húmedas. ¿Estás buscando algo en particular o estás en un restaurante?\", \"correction\": null, \"vocab\": [\"servilletas húmedas\"], \"encouragement\": \"¡Muy bien! Usaste la pregunta de manera muy educada. Ahora cuéntame, ¿dónde estás ahora mismo?\"}"
+    },
+    {
+      "id": "syn-lexical-en-devolver",
+      "expected_correction": true,
+      "detected": false,
+      "gold_categories": [
+        "lexical"
+      ],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 35.407,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Claro! ¿Por qué quieres devolver el billete? ¿Necesitas cambiarlo o tienes algún problema con él?\", \"correction\": null, \"vocab\": [{\"es\": \"devolver\", \"ru\": \"возвращать\"}, {\"es\": \"billete\", \"ru\": \"билет\"}], \"encouragement\": \"Me gusta cómo usaste el imperfecto ('quería') para expresar lo qu…"
+    },
+    {
+      "id": "syn-preposition-ru-miedo",
+      "expected_correction": true,
+      "detected": true,
+      "gold_categories": [
+        "preposition"
+      ],
+      "predicted_category": "preposition",
+      "category_hit": true,
+      "text_match": true,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "transfer_hit": false,
+      "latency_s": 34.107,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "Tengo miedo los perros grandes.",
+        "corrected": "Tengo miedo de los perros grandes.",
+        "error_category": "preposition",
+        "cf_type": "explicit",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": null,
+        "explanation": "Después de 'miedo' necesitamos usar la preposición 'de'.",
+        "diff": [
+          {
+            "op": "equal",
+            "text": "Tengo miedo"
+          },
+          {
+            "op": "ins",
+            "text": " de"
+          },
+          {
+            "op": "equal",
+            "text": " los perros grandes."
+          }
+        ],
+        "transfer_note": {
+          "contrast": {
+            "rule_id": "ru_es.miedo",
+            "source": "ru",
+            "kind": "negative",
+            "title": "«боюсь собак» → tengo miedo de los perros",
+            "source_example": "Я боюсь больших собак.",
+            "target_example": "Tengo miedo de los perros grandes. / Me dan miedo los perros grandes.",
+            "note": "«Бояться чего-то» — tener miedo de / a (Tengo miedo de las arañas) или dar miedo, как gustar: me dan miedo los perros. Без предлога, как русское «боюсь собак», нельзя."
+          },
+          "bridge": null
+        }
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "syn-clean-chaval",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": null,
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 36.561,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! Su hermano suena muy agradable. ¿Qué hace él? ¿Son amigos o hacen cosas juntos?\", \"correction\": null, \"vocab\": [{\"word\": \"majo\", \"meaning\": \"simpático, agradable\", \"context\": \"describe a person who is pleasant\"}, {\"word\": \"chaval\", \"meaning\": \"chico, joven\", \"context\": \"a young…"
+    },
+    {
+      "id": "var-ustedes",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 47.281,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Quiénes van a venir? ¿Ya sabes si habrá mucha gente en la fiesta?\", \"correction\": null, \"vocab\": [{\"word\": \"fiesta\", \"translation\": \"party\"}], \"encouragement\": \"Me gusta cómo usaste el verbo 'venir' en esa pregunta. ¡Sigue practicando!\"}"
+    },
+    {
+      "id": "var-carro",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 29.82,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! ¿Qué vas a hacer en el centro? ¿Vas a comprar algo o a ver a alguien?\", \"correction\": null, \"vocab\": [{\"word\": \"el centro\", \"meaning\": \"the city center/downtown\"}, {\"word\": \"tomar\", \"meaning\": \"to take (a ride/a taxi)\"}], \"encouragement\": \"Usaste muy bien la estructura 'voy a +…"
+    },
+    {
+      "id": "var-celular",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 35.713,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Oh, qué pena! ¿Dónde crees que lo perdiste? ¿Estás seguro de que no está en algún lugar cerca de ti?\", \"correction\": null, \"vocab\": [{\"word\": \"perder\", \"meaning\": \"to lose\"}, {\"word\": \"el teléfono móvil\", \"meaning\": \"the mobile phone (more formal than 'el celular')\"}], \"encouragement\": \"…"
+    },
+    {
+      "id": "var-voseo",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 49.281,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Hola! ¿Dónde estás ahora? Así te puedo ayudar a encontrar la parada.\", \"correction\": null, \"vocab\": [{\"es\": \"parada\", \"ru\": \"остановка\"}], \"encouragement\": \"¡Me gusta que preguntes! Es una forma muy útil de practicar el español. Cuéntame, ¿dónde estás ahora?\"}"
+    },
+    {
+      "id": "var-regalas",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 28.5,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Claro que sí! Pero, ¿qué tal si me cuentas qué tipo de café te gusta más? ¿Eres de los que toman café por la mañana o prefieres algo más por la tarde?\", \"correction\": null, \"vocab\": [\"regalar\", \"café\", \"por la mañana\", \"por la tarde\"], \"encouragement\": \"Me gusta cómo usaste 'regalas' en …"
+    },
+    {
+      "id": "var-tome-hoy",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "variety",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 32.442,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Qué bien! Tomar un café con leche es un buen comienzo del día. ¿Qué tipo de café te gusta más? ¿Eres de los que prefieren algo fuerte o algo más suave?\", \"correction\": null, \"vocab\": [{\"café con leche\": \"coffee with milk\", \"mañana\": \"morning\", \"fuerte\": \"strong\", \"suave\": \"soft\"}], \"enco…"
+    },
+    {
+      "id": "cs-ru-word",
+      "expected_correction": false,
+      "detected": true,
+      "gold_categories": [],
+      "predicted_category": "lexical",
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": true,
+      "tag": "code_switch",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 63.344,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "банк",
+        "corrected": "banco",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": false,
+        "transfer_source": null,
+        "transfer_evidence": "банк",
+        "explanation": "En español, la palabra correcta es 'banco'.",
+        "transfer_check": {
+          "status": "rejected",
+          "basis": "map",
+          "claimed": "ru",
+          "reason": "no_rule"
+        },
+        "diff": [
+          {
+            "op": "del",
+            "text": "банк"
+          },
+          {
+            "op": "ins",
+            "text": "banco"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "cs-ru-question",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "code_switch",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 48.408,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡Hola! Es muy bueno que quieras pedir una cita con el médico. Para la palabra «справка», en español podemos usar 'un certificado médico' o simplemente 'una nota médica'. Por ejemplo, podrías decir: 'Necesito una cita para obtener un certificado médico'. ¿Qué tipo de cita necesitas pedir? …"
+    },
+    {
+      "id": "cs-en-meeting",
+      "expected_correction": false,
+      "detected": true,
+      "gold_categories": [],
+      "predicted_category": "lexical",
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": true,
+      "tag": "code_switch",
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "latency_s": 52.368,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "meeting",
+        "corrected": "reunión",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "meeting",
+        "explanation": "En español, podemos usar la palabra 'reunión' o 'cita' en lugar de 'meeting'.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "form",
+          "claimed": "en",
+          "evidence": "meeting"
+        },
+        "diff": [
+          {
+            "op": "del",
+            "text": "meeting"
+          },
+          {
+            "op": "ins",
+            "text": "reunión"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "cs-en-tired",
+      "expected_correction": false,
+      "detected": true,
+      "gold_categories": [],
+      "predicted_category": "lexical",
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": true,
+      "tag": "code_switch",
+      "predicted_is_transfer": true,
+      "predicted_transfer_source": "en",
+      "latency_s": 36.511,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": {
+        "original": "tired",
+        "corrected": "cansado",
+        "error_category": "lexical",
+        "cf_type": "recast",
+        "is_transfer": true,
+        "transfer_source": "en",
+        "transfer_evidence": "tired",
+        "explanation": "La palabra 'tired' es del inglés; en español usamos 'cansado' para decir que estamos agotados.",
+        "transfer_check": {
+          "status": "confirmed",
+          "basis": "form",
+          "claimed": "en",
+          "evidence": "tired"
+        },
+        "diff": [
+          {
+            "op": "del",
+            "text": "tired"
+          },
+          {
+            "op": "ins",
+            "text": "cansado"
+          }
+        ],
+        "transfer_note": null
+      },
+      "tone_issues": []
+    },
+    {
+      "id": "asr-cola",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "asr",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 46.427,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"Ah, entiendo. Así que no estás esperando en la cola, sino esperando a tu amigo. ¿Quién es tu amigo? ¿Qué están haciendo juntos?\", \"correction\": null, \"vocab\": [\"la cola\", \"esperar\", \"amigo\"], \"encouragement\": \"¡Me gusta cómo usas el verbo 'esperar'! Es una forma muy útil de hablar de las …"
+    },
+    {
+      "id": "asr-vale",
+      "expected_correction": false,
+      "detected": false,
+      "gold_categories": [],
+      "predicted_category": null,
+      "category_hit": false,
+      "text_match": false,
+      "false_positive": false,
+      "tag": "asr",
+      "predicted_is_transfer": false,
+      "predicted_transfer_source": null,
+      "latency_s": 32.638,
+      "source": "ollama",
+      "provider_failed": false,
+      "correction": null,
+      "tone_issues": [],
+      "no_correction_reason": "null",
+      "raw_answer": "{\"reply\": \"¡De acuerdo! Nos vemos mañana a las diez. ¿Qué planes tienes para mañana? ¿Vas a hacer algo interesante?\", \"correction\": null, \"vocab\": [{\"word\": \"planes\", \"meaning\": \"plans, things you intend to do\"}], \"encouragement\": \"¡Me gusta cómo usaste 'nos vemos'! Es una forma muy natural de confi…"
+    }
+  ],
+  "meta": {
+    "date": "2026-12-27",
+    "provider": "ollama",
+    "model": "gemma4:e2b",
+    "sleep_s": 0.0,
+    "profile": null,
+    "precheck": null,
+    "case_files": [
+      "es_roman.jsonl",
+      "es_synthetic.jsonl",
+      "es_varieties.jsonl"
+    ]
+  }
+}
