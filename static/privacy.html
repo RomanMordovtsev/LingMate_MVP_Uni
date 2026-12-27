@@ -18,10 +18,13 @@
 <body>
 <!-- Roadmap 5.5 slice 2. DRAFT written by the agent from the app's code; Roman checks every
      statement and the wording before it is shown as final (no legal advice). Facts about Google:
-     ai.google.dev/gemini-api/terms, "Last updated 2026-04-28", read 2026-12-23. -->
+     ai.google.dev/gemini-api/terms, "Last updated 2026-04-28", read 2026-12-23. Groq: console.groq.com/docs/your-data
+     (no retention by default, logs up to 30 days, GCP buckets in the United States; no statement on training), read
+     2026-12-27. Cohere: cohere.com/enterprise-data-commitments (training opt-out in Data Controls, logs deleted after
+     30 days; trial keys fall under the general Terms + Privacy Policy; no region given), read 2026-12-27. -->
 <p class="draft" id="draftNote"><b>Черновик.</b> Текст ещё не утверждён. Если что-то непонятно или выглядит не так — напиши.</p>
 <h1>Какие данные хранит LingMate</h1>
-<p class="meta">Версия <span id="privacyVersion">2026-12-24</span>. Коротко и по делу, без мелкого шрифта.</p>
+<p class="meta">Версия <span id="privacyVersion">2026-12-27</span>. Коротко и по делу, без мелкого шрифта.</p>
 
 <h2>Кто за этим стоит</h2>
 <p>LingMate — учебный проект Романа Мордовцева, пока в тестировании с небольшой группой людей по приглашению.
@@ -52,8 +55,18 @@
 
 <h2>Кто видит твои сообщения</h2>
 <p>Чтобы ответить и разобрать ошибки, твоё сообщение и несколько последних реплик вместе с профилем
-отправляются языковой модели <b>Google Gemini</b>. Упражнения, уроки и разминка проверяются на нашем сервере
+отправляются языковой модели. Упражнения, уроки и разминка проверяются на нашем сервере
 без модели.</p>
+<p id="providers">Модель выбирается по очереди: если первая недоступна или исчерпала лимит, сообщение уходит следующей.</p>
+<ul>
+  <li><b>Google Gemini</b> (Google, США) — основная.</li>
+  <li><b>Groq</b> (Groq, США) — запасная. По словам Groq, тексты запросов по умолчанию не хранятся; журналы для поиска
+      сбоев и злоупотреблений — до 30 дней, на серверах в США.</li>
+  <li><b>Cohere</b> (Cohere, Канада) — вторая запасная. Cohere хранит запросы и ответы до 30 дней; в пробном доступе
+      действуют его общие условия; тексты могут использоваться для обучения его моделей, если это не отключено
+      в настройках аккаунта.</li>
+</ul>
+<p>Если появится другая модель, мы допишем её сюда и сменим версию наверху.</p>
 <p id="geminiTerms">Сейчас LingMate использует бесплатный доступ к Gemini. По условиям Google, в бесплатном доступе
 запросы и ответы могут использоваться для улучшения продуктов Google и их могут читать проверяющие люди
 (без привязки к аккаунту). Поэтому <b>не пиши Юдзи ничего, чем не готов поделиться</b>: пароли, номера документов,

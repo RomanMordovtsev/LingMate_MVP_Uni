@@ -4,6 +4,16 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-27 (37) — L.8 (a) slice 1: dataset builder for a small correction model (scheduled run)
+- Branch `agent/finetune-dataset` from `agent/dev`. Open PRs: only #117 (research notes, no comments); no comments on #115 / #116. Sunday, ISO week 52 → ordinary day.
+- Notion: new entry 27.12 «Тихий / тихо» → `docs/learner/roman-spanish.md` (+ pattern row), synthetic eval case `syn-lexical-ru-silencioso` (*Habla más silencioso* → *más bajo*), map rule `ru_es.tikho` (marker only for speaking verbs: *habla tranquilo* = calmly is correct).
+- docs/feedback/2026-12-24 (chain decision): task 3 done — `/privacy` names Gemini → Groq → Cohere, facts from console.groq.com/docs/your-data and cohere.com/enterprise-data-commitments (read today), version 2026-12-27, still a draft for Roman. Task 1 noted in 5.8: no background job calls a model yet, so the setting would be dead code. Task 2 waits for eval numbers.
+- L.8 (a): injectors instead of free generation — every error is deterministic, one per example, with the map's note as explanation; universal slips (accents, ¿, agreement) get one learner each so they do not swamp transfer. Found while checking samples: *¿Ya es lista?* is grammatical (ser listo = clever) → *list-* out of the estar→ser trigger; *más grande de el otro* → contraction *del*; RU and EN ser/estar gave Roman the same sentence twice with different sources → one label per (sentence, learner).
+- Numbers: 348 sentences (354 minus 6 eval cases) → 1,104 rows, 408 with an error (spelling_accent 306, article 77, ser_estar 51, preposition 18, gender 16). Too small and skewed for a LoRA; reported instead of padding.
+- Self-test: `/privacy` in Chromium (412 px): 3 providers, version 2026-12-27, no console errors. Tests 873 → 895.
+
+---
+
 ## 2026-12-26 (36) — 5.7 model scouting (scheduled run, Saturday of even ISO week 52)
 - Branch `agent/model-scouting-2026-12-26` from `agent/dev` (no open PRs). Notion: page last edited 18.12, all entries already synced. docs/feedback: nothing new (2026-12-24 chain decision tasks still open, task 5 done here).
 - `docs/models/scouting-2026-12-26.md`: no new local candidate (nothing ≤ 8B with Spanish evidence; no small Qwen4) → `eval/model_candidates.txt` unchanged apart from a note; gemma4:e2b-it-qat has no report on 13.12 or 20.12 though the tag exists → Roman checks `ollama list`.
