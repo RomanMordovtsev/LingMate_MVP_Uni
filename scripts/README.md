@@ -24,16 +24,18 @@ and opens a PR into `agent/dev`.
   night still writes `compare-`/`hybrid-` and ends cleanly. In Task Scheduler set
   "Stop the task if it runs longer than" **above** it (10 h). With the old 3 h limit
   pass `-MaxHours 2.5`.
-- **Downloads are separate.** The eval only runs candidates that are already installed
-  (others: `not installed yet` in the log). `scripts\pull_candidates.ps1` downloads the
-  missing ones from `eval/model_candidates.txt` on `origin/agent/dev`; the nightly calls
-  it at the very end, so a new candidate is evaluated the following Sunday. To have it
-  the same Sunday, run it earlier by hand or as a second task (e.g. Sunday 17:00):
+- **Downloads first (Roman 2026-12-27).** The nightly starts by calling
+  `scripts\pull_candidates.ps1`: it downloads the candidates from `eval/model_candidates.txt`
+  on `origin/agent/dev` that are not installed yet (usually none, a few seconds), so a new
+  candidate is evaluated the same Sunday. Before, the pull ran at the very end and was
+  not reached on long nights (`gemma4:e2b-it-qat` waited three Sundays). A model that
+  still could not be pulled shows as `not installed yet` in the log. You can also run it
+  by hand any time:
 
       powershell -NoProfile -ExecutionPolicy Bypass -File scripts\pull_candidates.ps1
 
   Log: `eval/reports/pull-<date>.log`, progress bars stripped (`python -m eval.logfilter`).
-  `-PullFirst` on the nightly restores the old "pull, then evaluate" order.
+  `-PullLast` on the nightly restores the old "evaluate, then pull at the end" order.
 - **One date per night.** Every report, `compare-` and `hybrid-` gets the start date
   (`eval.run --date`), even when the run crosses midnight.
 - **Archive.** Before `git pull` only the untracked reports that `agent/dev` already has

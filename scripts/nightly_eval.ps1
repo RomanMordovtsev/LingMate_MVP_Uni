@@ -18,11 +18,12 @@ param(
     # and the night ends cleanly (15.11: the 3 h Task Scheduler limit killed the run
     # mid-model). Keep it below the task's own "stop the task if it runs longer than".
     [double]$MaxHours = 9,
-    # Pull missing candidates BEFORE the eval (old behaviour). Default: models that are
-    # not installed yet are skipped and pulled at the end of the night by
-    # scripts\pull_candidates.ps1, so downloads never eat the eval's time
-    # (docs/feedback/2026-11-16 §3).
-    [switch]$PullFirst
+    # Missing candidates are pulled at the START of the night (Roman 2026-12-27): with the
+    # compat providers the night got long and the end-of-night pull was never reached,
+    # so gemma4:e2b-it-qat waited three Sundays. Only missing models are pulled (usually
+    # none, a few seconds); the 9 h -MaxHours budget absorbs a one-off download.
+    # -PullLast restores the old order (evaluate what is installed, pull at the end).
+    [switch]$PullLast
 )
 
 $ErrorActionPreference = "Continue"
@@ -119,15 +120,18 @@ try { Invoke-RestMethod http://127.0.0.1:11434/api/tags -TimeoutSec 5 | Out-Null
 catch { Log "starting ollama"; Start-Process ollama -ArgumentList "serve" -WindowStyle Hidden; Start-Sleep 15 }
 
 # Candidate list maintained by the agent (roadmap 5.7). Downloads are a separate step
-# (scripts\pull_candidates.ps1); here we only evaluate what is installed.
+# (scripts\pull_candidates.ps1, at the start unless -PullLast); then we evaluate what is installed.
 $cand = "eval\model_candidates.txt"
 if ($OllamaModels.Count -eq 0 -and (Test-Path $cand)) {
-    if ($PullFirst) { & (Join-Path $PSScriptRoot "pull_candidates.ps1") -Log $log }
+    if (-not $PullLast) {
+        Log "pull missing candidates (see pull-$date.log)"
+        & (Join-Path $PSScriptRoot "pull_candidates.ps1") -Log "eval\reports\pull-$date.log"
+    }
     $OllamaModels = Get-Content $cand | ForEach-Object { ($_ -split "#")[0].Trim() } | Where-Object { $_ }
     try { $have = (Invoke-RestMethod http://127.0.0.1:11434/api/tags -TimeoutSec 10).models.name } catch { $have = @() }
     $OllamaModels = @($OllamaModels | Where-Object {
         if ($have -contains $_ -or $have -contains "${_}:latest") { $true }
-        else { Log "not installed yet: $_ (pulled at the end of the night)"; $false }
+        else { Log "not installed yet: $_ (pull failed or skipped, see pull-$date.log)"; $false }
     })
 }
 if ($OllamaModels.Count -eq 0 -and -not (Test-Path $cand)) {
@@ -148,10 +152,11 @@ if ($haveGector) {
     Log "hybrid (LLM alone vs LLM + GECToR)"
     & $py -m eval.hybrid --checker gector --date $date --out "eval\reports\hybrid-gector-$date.md" 2>&1 | Out-File -Append -Encoding utf8 $log
 }
-# Downloads last: new candidates are ready for next week (or run pull_candidates.ps1
-# earlier by hand). Separate log: pull-<date>.log.
-Log "pull missing candidates (see pull-$date.log)"
-& (Join-Path $PSScriptRoot "pull_candidates.ps1") -Log "eval\reports\pull-$date.log"
+# -PullLast: downloads at the end, ready for next week. Separate log: pull-<date>.log.
+if ($PullLast) {
+    Log "pull missing candidates (see pull-$date.log)"
+    & (Join-Path $PSScriptRoot "pull_candidates.ps1") -Log "eval\reports\pull-$date.log"
+}
 if (-not $haveGector) {
     Log "gector: downloading the model files"
     & $py -m core.checkers.gector --download 2>&1 | Out-File -Append -Encoding utf8 $log

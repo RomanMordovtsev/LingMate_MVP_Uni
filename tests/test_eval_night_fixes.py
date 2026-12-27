@@ -126,3 +126,15 @@ def test_pull_errors_survive(tmp_path, capsys):
 
 def test_big_log_shrinks():
     assert len(clean_pull_output(PULL)) < len(PULL) / 20
+
+
+def test_nightly_script_pulls_missing_candidates_before_the_ollama_runs():
+    # 27.12: the end-of-night pull was never reached on long nights, so a new candidate
+    # (gemma4:e2b-it-qat) waited three Sundays. Default now: pull first, -PullLast = old order.
+    ps = open("scripts/nightly_eval.ps1", encoding="utf-8").read()
+    first_pull = ps.index('"pull_candidates.ps1") -Log "eval\\reports\\pull-$date.log"')
+    assert ps.index("if (-not $PullLast)") < first_pull < ps.index('RunEval "ollama" $m')
+    assert ps.index("& $PSCommandPath @PSBoundParameters") < first_pull   # after the self-update
+    assert "[switch]$PullLast" in ps and "PullFirst" not in ps
+    tail = ps[ps.index('RunEval "ollama" $m'):]
+    assert "if ($PullLast)" in tail                       # the end-of-night pull is opt-in
