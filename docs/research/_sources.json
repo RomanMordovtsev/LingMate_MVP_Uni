@@ -1,6 +1,6 @@
 {
  "root": "D:\\Downloads\\Обучение",
- "note": "Files already distilled into docs/research (state 2026-12-20). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments.",
+ "note": "Files already distilled into docs/research (state 2026-12-27). Excluded on purpose: Idiomas/ (personal language study), anything under \"Claude outputs\", Roman's own assignments. Since 2026-12-27 courses sit under \"1 half/\" and \"2 half/\"; older entries keep their paths without that prefix.",
  "processed": [
   {
    "path": "Morphosyntax/Assignments/Assignment_1_The_Acquisition_of_Morphosyntax.docx",
@@ -1109,6 +1109,118 @@
   {
    "path": "Semantic Analysis/Материалы/Unit 4 - 26-27.pdf",
    "size": 2087363
+  },
+  {
+   "path": "1 half/Research Methods/Для Proposal/Baladzhaeva_Laufer_2018_L1_attrition_without_L2.pdf",
+   "size": 2522233
+  },
+  {
+   "path": "1 half/Research Methods/Для Proposal/Gnitiev_Batyi_2022_Russian_attrition_in_Hungary.pdf",
+   "size": 244016
+  },
+  {
+   "path": "1 half/Research Methods/Для Proposal/Kogan_et_al_2025_Semantic_native-likeness.pdf",
+   "size": 876612
+  },
+  {
+   "path": "1 half/Research Methods/Для Proposal/Laufer_2003_Influence_of_L2_on_L1_collocations.pdf",
+   "size": 23635520
+  },
+  {
+   "path": "1 half/Research Methods/Для Proposal/Otwinowska_et_al_2021_L2_proficiency_and_L1_collocations.pdf",
+   "size": 748073
+  },
+  {
+   "path": "1 half/Research Methods/Для Proposal/Pavlenko_2000_L2_influence_on_L1.pdf",
+   "size": 1751290
+  },
+  {
+   "path": "1 half/Research Methods/Для Proposal/Schmid_Kopke_2017_L1_attrition_and_bilingual_development_manuscript.pdf",
+   "size": 1267952
+  },
+  {
+   "path": "1 half/Research Methods/Для Proposal/Tereshchuk_2018_Russian_in_Barcelona.pdf",
+   "size": 277000
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/03adr-1 John Benjamins.pdf",
+   "size": 468815
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/1-s2.0-S0346251X13001863-main.pdf",
+   "size": 568117
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/Block Quotations.pdf",
+   "size": 93555
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/Handout 1 The Research Article.pdf",
+   "size": 178832
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/Handout 2 The Introduction.pdf",
+   "size": 118304
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/Handout 3 Methodology.pdf",
+   "size": 136140
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/Handout 4 RESULTS AND DISCUSSION.pdf",
+   "size": 168463
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/Handout 5 Title, abstract and bibliogrfaphy.pdf",
+   "size": 106567
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/How to Cite Direct Quotations.docx",
+   "size": 18011
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/Int J App Linguistics - 2011 - G nem‐Guti rrez - Use of L1 metalanguage and discourse markers L2 learners regulation.pdf",
+   "size": 205609
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/More sample studies for excersises.docx",
+   "size": 14567
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/SSLLT 10(3) 473-500 Martinez-Adrian, Arratibel-Irazusta.pdf",
+   "size": 174363
+  },
+  {
+   "path": "1 half/Research Methods/Материалы/Training 8 Year Old French Immersion Students in Metalinguistic Analysis An Innovation in Form focused Pedagogy.pdf",
+   "size": 324358
+  },
+  {
+   "path": "1 half/Semantic Analysis/Материалы/Unit 5 - 26-27.pdf",
+   "size": 1709334
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/curso-master-26-27.pdf",
+   "size": 1512127
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/Program-MSI-LAMS.pdf",
+   "size": 161406
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/Student-Teaching-Guide-GAUR-26-27.pdf",
+   "size": 78125
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/minitab-commands.pdf",
+   "size": 74053
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/SPSS-commands.pdf",
+   "size": 78783
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/tablas002.pdf",
+   "size": 4901978
   }
  ],
  "excluded": [
@@ -1149,6 +1261,186 @@
    "path": "Semantic Analysis/Semantics Introduction Speech.docx",
    "size": 11479,
    "reason": "Roman's own presentation script (Zhao & Shirai group presentation)"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/abroad.mtw",
+   "size": 4608,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/abroad.sav",
+   "size": 1029,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/age.MTW",
+   "size": 4096,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/age.sav",
+   "size": 679,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/ANOVA-hw4.MTW",
+   "size": 9728,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/anova-hw4.sav",
+   "size": 2189,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/Binomial-tests-Excel-sheets.zip",
+   "size": 17531,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/cards.MTW",
+   "size": 5632,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/cards.sav",
+   "size": 1268,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/college.MTW",
+   "size": 12288,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/college.sav",
+   "size": 1215,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/datasets-class-chapter2.zip",
+   "size": 79619,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/datasets-class-chapter3.zip",
+   "size": 24254,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/datasets-class-chapter4.zip",
+   "size": 25725,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/datasets-class-chapter5.zip",
+   "size": 14240,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/freq-table.mtw",
+   "size": 5632,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/freq-table.sav",
+   "size": 1484,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/hw1.pdf",
+   "size": 40306,
+   "reason": "homework assignment (not solved, not distilled)"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/hw2.pdf",
+   "size": 34158,
+   "reason": "homework assignment (not solved, not distilled)"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/hw3.pdf",
+   "size": 44284,
+   "reason": "homework assignment (not solved, not distilled)"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/hw4.pdf",
+   "size": 46019,
+   "reason": "homework assignment (not solved, not distilled)"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/hw5.pdf",
+   "size": 56481,
+   "reason": "homework assignment (not solved, not distilled)"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/manova-hw4.MTW",
+   "size": 10752,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/manova-hw4.sav",
+   "size": 1914,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/mulreg-hw4.MTW",
+   "size": 9892,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/mulreg-hw4.sav",
+   "size": 3892,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/one-mean-hw5.MTW",
+   "size": 4608,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/one-mean-hw5.sav",
+   "size": 1325,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/ratings.MTW",
+   "size": 10752,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/ratings.sav",
+   "size": 855,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/rep-mea-ANOVA-hw4.MTW",
+   "size": 10752,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/rep-mea-ANOVA-hw4.sav",
+   "size": 1087,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/scores.mtw",
+   "size": 5120,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/scores.sav",
+   "size": 1773,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/two-means-hw5.MTW",
+   "size": 5632,
+   "reason": "course dataset / software file, no text to distil"
+  },
+  {
+   "path": "2 half/Statistical Inference/Материалы/two-means-hw5.sav",
+   "size": 1677,
+   "reason": "course dataset / software file, no text to distil"
   }
  ]
 }

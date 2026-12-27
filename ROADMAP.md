@@ -8,7 +8,7 @@ LingMate is an AI language-learning companion for adults who want to **actually 
 **North star (Roman, 2026-11-09):** LingMate should replace a human tutor almost completely: real learning along a **curriculum** (not just chatting), in a **friendly peer atmosphere** (Yuji is a study buddy, not a strict teacher), and **not limited by API quotas**. A tutor diagnoses, plans, explains, practises, corrects, remembers, motivates and assesses — every one of these must exist in the app. Thesis background: Roman's VKR (ITMO 2026) already names the "pedagogical core" (CEFR curriculum + spaced repetition), PCIC-based content and fine-tuning small models for RU→ES errors as next steps.
 **Quota strategy:** (1) curriculum content (explanations, examples, exercises, dialogues, audio scripts) is generated once, reviewed and stored — not regenerated per learner; (2) controlled practice is checked without an LLM; (3) the LLM is used only for open dialogue and feedback, with short prompts; (4) a router spreads calls over free tiers (5.8) and local models (5.7) with fallback; (5) any paid option only with Roman's decision.
 
-Pedagogy: `docs/research/` (morphosyntax.md, sla.md, syllabus-design.md, multilingual-education.md, phonetics.md, research-methods.md, engagement.md, pragmatics.md, semantic-analysis.md). Cite sections in PRs.
+Pedagogy: `docs/research/` (morphosyntax.md, sla.md, syllabus-design.md, multilingual-education.md, phonetics.md, research-methods.md, engagement.md, pragmatics.md, semantic-analysis.md, statistical-inference.md). Cite sections in PRs.
 
 ## Rules for the roadmap
 - Work top to bottom. One item (or a coherent slice of one) per agent run.
@@ -106,5 +106,7 @@ Goal: LingMate in Google Play and the App Store for anyone learning a language, 
 
 - **Research Methods project (due 10 Feb 2027)** may be built on LingMate (e.g. a small case study of feedback types). The agent may prepare tooling (data export, metrics), but Roman writes the project himself: AI is not allowed in assessed work, so the agent never drafts its text.
 
+- **Ideas from 2026-12-27 materials (need Roman's OK):** (a) **error replay + metalinguistic ladder** — a few days later Yuji replays the learner's own logged errors and climbs «где ошибка → что за ошибка → почему» in Russian; highest level per category in «Итоги недели» (research-methods §18, §20); (b) **two-way calque map** — light-verb collocations Russian ↔ Spanish (*взять автобус* / *coger el autobús*, *иметь страх* / *tener miedo*, overgeneralised *hacer*), plus a check for Hispanicisms in Yuji's own Russian (research-methods §23–26); (c) **paired eval statistics** — per-case McNemar (exact binomial on discordant cases) for model comparisons and Wilson CIs with denominators on every rate in `eval/reports` (statistical-inference §3–5); (d) **SRS by theme, not semantic set**, plus a generative-use counter per chunk (semantic-analysis §25, §27).
+
 ## Waiting for input
-- Remaining material from Multilingual Education, Phonetics, Research Methods, Pragmatics and Semantic Analysis (courses still running) → update the matching `docs/research/` files.
+- Remaining material from Multilingual Education, Phonetics, Research Methods, Pragmatics, Semantic Analysis and Statistical Inference (courses still running) → update the matching `docs/research/` files.
