@@ -4,6 +4,13 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-27 (38) — nightly eval: pull candidates at the start (Roman, live)
+- Branch `agent/nightly-pull-first` from `agent/dev`. Found while collecting the 27.12 reports (PR #119): `gemma4:e2b-it-qat` was "not installed yet" for the third Sunday; the last `pull-*.log` is 06.12. The pull step ran only at the very end and the long nights (compat providers, OpenRouter retrying 429 for ~1 h) did not reach it. Roman pulled the model by hand on 27.12.
+- Roman: «можешь поставить в начало». `scripts/nightly_eval.ps1`: `pull_candidates.ps1` now runs before the Ollama runs (after the self-update restart), log `pull-<date>.log`; only missing models are pulled, so a normal night loses seconds. `-PullFirst` → `-PullLast` (old order). `scripts/README.md` updated; test in `tests/test_eval_night_fixes.py`. Tests 895 → 896.
+- Open: Task Scheduler limit should stay above `-MaxHours 9` (README says 10 h); Roman may raise it himself.
+
+---
+
 ## 2026-12-27 (37) — L.8 (a) slice 1: dataset builder for a small correction model (scheduled run)
 - Branch `agent/finetune-dataset` from `agent/dev`. Open PRs: only #117 (research notes, no comments); no comments on #115 / #116. Sunday, ISO week 52 → ordinary day.
 - Notion: new entry 27.12 «Тихий / тихо» → `docs/learner/roman-spanish.md` (+ pattern row), synthetic eval case `syn-lexical-ru-silencioso` (*Habla más silencioso* → *más bajo*), map rule `ru_es.tikho` (marker only for speaking verbs: *habla tranquilo* = calmly is correct).
