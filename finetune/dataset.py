@@ -4,6 +4,7 @@ Roadmap L.8 (a): training data for a small on-device correction model.
     python -m finetune.dataset                          # stats only (Markdown)
     python -m finetune.dataset --out finetune/data/es.jsonl
     python -m finetune.dataset --out finetune/data/es-chat.jsonl --chat
+    python -m finetune.dataset --cows D:\\data\\cowsl2h --out ...   # + real learner errors (finetune/cows_l2h.py)
 
 Every correct Spanish sentence of the reviewed curriculum (unit chunks, grammar examples,
 input dialogues) becomes:
@@ -47,7 +48,8 @@ SOURCES = (
      "licence": "own content of the project", "used": True},
     # docs/models/learner-corpora-2026-12-27.md
     {"id": "cows-l2h", "name": "COWS-L2H (UC Davis, essays + corrections + error tags)",
-     "licence": "Apache-2.0 (repository; attribution + NOTICE)", "used": False},
+     "licence": "Apache-2.0 (LICENSE in the repository; keep it + attribution when sharing data or a model)",
+     "used": False},   # True when --cows is given
     {"id": "cedel2", "name": "CEDEL2 (Univ. Granada, incl. L1 Russian)",
      "licence": "CC BY-NC-ND 3.0 ES: no commercial use, no derivatives - never for training", "used": False},
 )
@@ -191,7 +193,7 @@ def to_chat(row: Dict[str, Any]) -> Dict[str, Any]:
         {"role": "assistant", "content": json.dumps({"correction": row["correction"]}, ensure_ascii=False)}]}
 
 
-def stats(rows: List[Dict[str, Any]]) -> str:
+def stats(rows: List[Dict[str, Any]], cows_counts: Optional[Counter] = None) -> str:
     def table(title: str, counter: Counter) -> List[str]:
         return [f"| {title} | n |", "|---|---|"] + [f"| {k} | {v} |" for k, v in sorted(counter.items())] + [""]
 
@@ -202,8 +204,12 @@ def stats(rows: List[Dict[str, Any]]) -> str:
     lines += table("Transfer source", Counter((r["correction"] or {}).get("transfer_source") or "—"
                                               for r in rows if r["correction"]))
     lines += table("Injector", Counter(r["injector"] for r in rows))
+    lines += table("Learner L1 (explanation language)", Counter(r["native_language"] for r in rows))
+    if cows_counts is not None:
+        lines += table("COWS-L2H: what the rules could use", cows_counts)
+    used = {"curriculum": True, "cows-l2h": cows_counts is not None}
     lines += ["| Source | Licence | Used |", "|---|---|---|"]
-    lines += [f"| {s['name']} | {s['licence']} | {'yes' if s['used'] else 'no'} |" for s in SOURCES]
+    lines += [f"| {s['name']} | {s['licence']} | {'yes' if used.get(s['id']) else 'no'} |" for s in SOURCES]
     return "\n".join(lines) + "\n"
 
 
@@ -211,15 +217,27 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", type=Path, help="write JSONL here (otherwise only stats)")
     ap.add_argument("--chat", action="store_true", help="system / user / assistant messages instead of rows")
+    ap.add_argument("--cows", type=Path, metavar="DIR", help="local clone of github.com/ucdaviscl/cowsl2h")
     args = ap.parse_args(argv)
-    rows = build(curriculum_sentences(), heldout_keys())
+    heldout = heldout_keys()
+    rows = build(curriculum_sentences(), heldout)
+    cows_counts = None
+    if args.cows:
+        if not (args.cows / "csv").is_dir():
+            print(f"No csv/ folder in {args.cows}: clone https://github.com/ucdaviscl/cowsl2h first.", file=sys.stderr)
+            return 2
+        from finetune.cows_l2h import build as build_cows, load_essays
+        cows_rows, cows_counts = build_cows(load_essays(args.cows), heldout, dev_every=DEV_EVERY)
+        rows += cows_rows
+        for n, row in enumerate(rows):
+            row["id"] = f"ft-{n:05d}"
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open("w", encoding="utf-8") as f:
             for row in rows:
                 f.write(json.dumps(to_chat(row) if args.chat else row, ensure_ascii=False) + "\n")
     sys.stdout.reconfigure(encoding="utf-8")
-    print(stats(rows))
+    print(stats(rows, cows_counts))
     return 0
 
 
