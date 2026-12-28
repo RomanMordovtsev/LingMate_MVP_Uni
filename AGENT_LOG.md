@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-28 (40) — L.8 (a) slice 3: teacher for Yuji's replies (live)
+- Branch `agent/teacher-replies` **from `agent/cows-importer` (PR #122)**. Roman (live): «Какие у нас есть варианты? Давай исследовать и найдём учителя» → options sent; answer: «тот, который ты считаешь лучше, или комбинация».
+- Terms read today (`docs/models/teacher-2026-12-28.md`): Gemini API forbids developing competing models → out; Gemma 4 Apache 2.0; Cloudflare defers to model licences; NVIDIA evaluation licence bars training other models on outputs; Groq does not restrict outputs; gpt-oss Apache 2.0 but mostly English.
+- Choice: Gemma 4 26B-A4B on Cloudflare (best in our 24.12 eval: 85 % / 0 % false positives), Kaggle fallback. Teacher writes only the reply; the correction stays our label.
+- `finetune/teacher.py` + tests (fake teacher). Training examples use the app's free-talk prompt without profile parts (codes «es» / «ru» as in the app). Tests 918 → 931. No UI change → no browser self-test.
+- Open: replies per day on the Cloudflare quota (Roman's first `--limit 50` run); fit of Gemma 4 26B in Kaggle GPU memory.
+
+---
+
 ## 2026-12-28 (39) — L.8 (a) slice 2: real learner errors from COWS-L2H (scheduled run)
 - Branch `agent/cows-importer` from `agent/dev`. No open PRs, no comments. Monday → ordinary day. Notion: page last edited 27.12, all entries (incl. 19.11 allegedly, 22.11 overhaul, 27.12 тихий) already in `docs/learner`. docs/feedback: nothing new.
 - `docs/models/learner-corpora-2026-12-27.md` was referenced in ROADMAP / log but not in the repo (lost from the 27.12 live session) → rebuilt; COWS-L2H licence re-checked in a clone (Apache-2.0, no NOTICE); CEDEL2 line kept from 27.12, not re-checked.
