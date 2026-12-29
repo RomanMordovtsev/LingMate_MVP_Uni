@@ -375,6 +375,7 @@
     .content-text { margin: 6px 0; line-height: 1.5; }
     .say-card { margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; background: #ecfdf3; white-space: normal; }
     .say-example { font-style: italic; }
+    .say-keep { margin-top: 6px; padding: 4px 10px; font-size: 13px; }
     .scenario-repeat { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: #eef4ff; }
     .correction-why { margin-top: 4px; font-size: 0.95em; }
     .correction-why summary { cursor: pointer; color: #475467; }
@@ -990,7 +991,25 @@ function addSay(msgDiv, say) {
   card.appendChild(head);
   if (say.example) card.appendChild(Object.assign(document.createElement('div'), { className: 'say-example', textContent: say.example }));
   if (say.note) card.appendChild(Object.assign(document.createElement('div'), { className: 'muted', textContent: say.note }));
+  // 3.5 slice 2: keep the word — it comes back in the warm-up from tomorrow (spaced retrieval)
+  const keep = reviewButton('➕ В повторение', 'ghost say-keep', () => keepOwnWord(say, keep));
+  card.appendChild(keep);
   msgDiv.insertBefore(card, msgDiv.firstChild);
+}
+
+async function keepOwnWord(say, btn) {
+  btn.disabled = true;
+  let r;
+  try { r = await api('/api/srs/' + encodeURIComponent(document.getElementById('userId').value) + '/own-word', 'POST',
+    reviewBody({ say })); }
+  catch (err) {
+    console.error(err);
+    btn.disabled = false;
+    btn.textContent = String(err.message || '').includes('whole sentence') ? 'Это целая фраза — в карточку не помещается'
+      : 'Не получилось сохранить — попробуй ещё раз';
+    return;
+  }
+  btn.textContent = r.status === 'exists' ? '✓ Уже в повторении' : '✓ В повторении — спрошу в разминке с завтра';
 }
 
 function toText(value) {
@@ -2741,7 +2760,7 @@ function renderReview() {
   inp.style.display = ''; inp.disabled = false;
   inp.placeholder = SpeechRec ? 'Напиши по-испански или нажми «Сказать»' : 'Напиши по-испански';
   document.getElementById('reviewCounter').textContent = 'Карточка ' + (REVIEW.i + 1) + ' из ' + REVIEW.cards.length
-    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара', synonym: ' · похожие слова', listen: ' · на слух', sense: ' · особый смысл слова' }[c.kind] || ' · фраза урока')
+    + ({ exercise: ' · из твоих упражнений', error: ' · из твоих сообщений', drill: ' · виды прошедшего', frame: ' · частый глагол', calque: ' · ловушка-калька', judge: ' · так говорят?', pair: ' · устойчивая пара', synonym: ' · похожие слова', listen: ' · на слух', sense: ' · особый смысл слова', word: ' · твоё слово из разговора' }[c.kind] || ' · фраза урока')
     + (c.timeline_ru ? ' · ' + c.timeline_ru : '') + (c.tag_ru && c.kind !== 'judge' ? ' · ' + c.tag_ru : '')
     + (c.stage_ru ? ' · ' + c.stage_ru : '');   // 3.11: recall ladder of a lesson chunk
   document.getElementById('reviewFront').textContent = c.kind === 'chunk' && c.stage !== 'meaning' ? 'Как сказать: «' + c.front_ru + '»' : c.front_ru;
@@ -2841,6 +2860,7 @@ async function submitReview(response, mode) {
   const acts = document.getElementById('reviewActions');
   acts.innerHTML = '';
   if (c.kind === 'error' && r.result !== 'correct' && r.result !== 'alternative') acts.appendChild(reviewButton('Это не ошибка — убрать карточку', 'ghost', () => suspendReview(c)));
+  if (c.kind === 'word') acts.appendChild(reviewButton('Убрать карточку', 'ghost', () => suspendReview(c)));
   if (r.result === 'wrong' && mode === 'spoken') acts.appendChild(reviewButton('🎤 Ещё раз', 'ghost', listenReview));
   const next = reviewButton('Дальше', 'on', () => { REVIEW.i += 1; renderReview(); });
   acts.appendChild(next);
@@ -2856,7 +2876,8 @@ async function suspendReview(c) {
   REVIEW.cards = REVIEW.cards.filter((x, j) => j <= REVIEW.i || x.id !== c.id);
   const fb = document.getElementById('reviewFeedback');
   fb.innerHTML = '';
-  fb.appendChild(el('div', 'Убрал карточку. Спасибо, что поправил(а) меня — исправления делает модель, она тоже ошибается.', 'muted'));
+  fb.appendChild(el('div', c.kind === 'word' ? 'Убрал карточку. Захочешь вернуть — нажми «В повторение» ещё раз, когда слово встретится.'
+    : 'Убрал карточку. Спасибо, что поправил(а) меня — исправления делает модель, она тоже ошибается.', 'muted'));
   const acts = document.getElementById('reviewActions');
   acts.innerHTML = '';
   const next = reviewButton('Дальше', 'on', () => { REVIEW.i += 1; renderReview(); });

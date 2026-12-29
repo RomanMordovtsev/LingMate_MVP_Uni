@@ -10,7 +10,8 @@ from fastapi.responses import FileResponse
 
 from core.models import (UserSettings, ChatRequest, LessonStartRequest, LessonMessageRequest, PlacementRequest,
                          PracticeCheckRequest, PracticeFinishRequest,
-                         InputCheckRequest, InputFinishRequest, RoleplayRequest, SrsReviewRequest, SrsSyncRequest)
+                         InputCheckRequest, InputFinishRequest, RoleplayRequest, SrsReviewRequest, SrsSyncRequest,
+                         OwnWordRequest)
 from core.storage import make_store
 from core.profile import LearnerProfile, profile_from_settings
 from core.scenarios import SCENARIOS
@@ -26,6 +27,8 @@ from core import lesson_input
 from core import pretask, roleplay
 from core import lesson_flow
 from core import srs
+from core import own_words
+from core import repertoire
 from core import mastery
 from core import feedback_policy
 from core import scenario_repeat
@@ -1213,6 +1216,7 @@ def _srs_cards(language: str, settings: dict, tz_offset: int, user_id: str | Non
     cards += near_synonyms.cards(language, met) # 3.10: near-synonym pairs with a feature grid
     cards += special_senses.cards(language, met)  # 3.11: everyday words with an administrative sense
     cards += pronunciation.listen_cards(language, settings)  # 6.1: minimal-pair listening
+    cards += own_words.cards(language, settings)  # 3.5: words the learner asked about in the chat
     if user_id:
         cards += srs.error_cards(store.get_errors(user_id), language)
     return cards
@@ -1370,12 +1374,38 @@ def srs_sync(user_id: str, req: SrsSyncRequest):
             **srs.summary(list(cards.values()), states, today, _reviews_today(settings, req.language, today))}
 
 
+@app.post("/api/srs/{user_id}/own-word")
+def srs_own_word(user_id: str, req: OwnWordRequest):
+    """3.5 slice 2: «В повторение» under a «¿Cómo se dice…?» answer → a `word` card, first due tomorrow."""
+    tz_offset, today = _local_today(req.tz_offset)
+    entry = own_words.to_entry(repertoire.normalize_say(req.say, {"kind": req.say.get("kind")}), today)
+    if entry is None:
+        raise HTTPException(status_code=400, detail="This answer cannot become a card (empty or a whole sentence)")
+    settings = store.get_settings(user_id) or {}
+    words = settings.setdefault("own_words", {}).setdefault(req.language, {})
+    status = own_words.add(words, entry)
+    if status == "full":
+        raise HTTPException(status_code=409, detail=f"Own word list is full ({own_words.MAX_WORDS})")
+    cid = own_words.entry_id(entry)
+    states = _srs_states(settings, req.language)
+    if status == "exists" and (states.get(cid) or {}).get("suspended"):
+        states[cid] = {k: v for k, v in states[cid].items() if k != "suspended"}   # added again → back in the deck
+        status = "restored"
+    if status != "exists":
+        settings.setdefault("user_id", user_id)
+        store.save_settings(user_id, settings)
+    card = own_words.card(cid, words[cid])
+    return {"card_id": cid, "status": status, "due": srs.due_day(card, states.get(cid)).isoformat(),
+            "own_words": len(words)}
+
+
 @app.post("/api/srs/{user_id}/suspend")
 def srs_suspend(user_id: str, req: SrsReviewRequest):
     """«Это не ошибка»: remove a card made from the learner's own error (the correction came from an
-    LLM and can be wrong). Only `error` cards; the state keeps `suspended`, nothing is deleted."""
+    LLM and can be wrong). Only `error` cards and the learner's own words (3.5: «Убрать карточку»);
+    the state keeps `suspended`, nothing is deleted."""
     settings, card, today, tz_offset = _srs_card(user_id, req)
-    if card["kind"] != "error":
+    if card["kind"] not in ("error", "word"):
         raise HTTPException(status_code=400, detail="Only cards from the learner's own errors can be removed")
     states = settings.setdefault("srs", {}).setdefault(req.language, {})
     states[card["id"]] = {**(states.get(card["id"]) or {}), "suspended": today.isoformat()}

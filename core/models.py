@@ -1,4 +1,4 @@
-from typing import List, Literal, Optional, Union
+from typing import Any, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, Field
 
 class UserSettings(BaseModel):
@@ -69,6 +69,13 @@ class SrsReviewRequest(BaseModel):
     response: Optional[str] = None    # typed or recognised answer; empty = «не помню»
     mode: str = "typed"               # typed | spoken (browser speech recognition)
     tz_offset: int = 0                # JS getTimezoneOffset()
+
+
+class OwnWordRequest(BaseModel):
+    """3.5 slice 2: a «¿Cómo se dice…?» answer from the chat → the learner's own review card."""
+    language: str = "es"
+    tz_offset: int = 0
+    say: Dict[str, Any]
 
 
 class SrsOfflineReview(BaseModel):
