@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-29 (41) — 3.5 slice 2: the learner's own words into the warm-up (scheduled run)
+- Branch `agent/own-words` from `agent/dev`. No open PRs, no comments. Tuesday → ordinary day. Notion: page last edited 27.12, all entries already in `docs/learner`. docs/feedback: nothing new.
+- L.8 waits for Roman's first teacher run (`--limit 50`), so the next roadmap slice that needs no live model: 3.5 «В повторение».
+- Decisions: always form recall (L1 cue → Spanish), so «что значит X» is turned round; the article stays part of the answer (gender is a frequent RU→ES error, semantic-analysis §1); variants split on « / », «;», «или», «o» before an article; > 8 words = a sentence, refused rather than cut; list full (300) → refused, never drop the learner's words; a removed card comes back with its review history when added again.
+- Self-test: app without keys, Chromium 412 px: answer card from «¿Cómo se dice салфетки?» (injected — offline there is no `say`), «В повторение» → «✓ В повторении — спрошу в разминке с завтра», deck +1, due tomorrow; card made due → warm-up shows «твоё слово из разговора», *servilletas* without the article → again with diff + example; «Убрать карточку» shown. No console errors. Seen: a fresh browser shows target language «en» in the form though the profile says es (not changed here).
+- Tests 931 → 939.
+
+---
+
 ## 2026-12-28 (40) — L.8 (a) slice 3: teacher for Yuji's replies (live)
 - Branch `agent/teacher-replies` **from `agent/cows-importer` (PR #122)**. Roman (live): «Какие у нас есть варианты? Давай исследовать и найдём учителя» → options sent; answer: «тот, который ты считаешь лучше, или комбинация».
 - Terms read today (`docs/models/teacher-2026-12-28.md`): Gemini API forbids developing competing models → out; Gemma 4 Apache 2.0; Cloudflare defers to model licences; NVIDIA evaluation licence bars training other models on outputs; Groq does not restrict outputs; gpt-oss Apache 2.0 but mostly English.
