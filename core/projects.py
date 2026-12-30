@@ -99,6 +99,16 @@ def status(pr: Project, state: Optional[dict], today: date) -> dict:
             "open": next((s["id"] for s in out if s["status"] == "open"), None), "done": done, "product": final}
 
 
+def ordered(statuses: List[dict]) -> List[dict]:
+    """4.5 slice 2: a project in progress first (a step done, not finished), then new ones, finished last;
+    file order inside each group (stable sort)."""
+    def rank(st: dict) -> int:
+        if st["done"]:
+            return 2
+        return 0 if any(s["status"] == "done" for s in st["steps"]) else 1
+    return sorted(statuses, key=rank)
+
+
 def submit(pr: Project, state: dict, step_id: str, text: str, now: datetime) -> dict:
     """Check and store the learner's text for the open step (in place)."""
     st = status(pr, state, now.date())

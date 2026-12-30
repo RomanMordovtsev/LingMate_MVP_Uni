@@ -1,0 +1,41 @@
+# Mini-project (roadmap 4.5, slice 2): the «trip plan» product. syllabus-design §7 (Stoller 2002):
+# several days, a real final product — a message to a group chat proposing a weekend trip.
+# Roman's notes 11.12 (quedar con, ida y vuelta), content text «pintxos». Group of friends in Spain →
+# vosotros (¿qué os parece?, decidme). One step a day (multilingual-education §4), each step checked
+# for its required parts without an LLM; grammar feedback comes from the chat with Yuji.
+id: plan-finde
+title_ru: "План на выходные: позвать друзей в поездку"
+level: A2
+product_ru: "Готовое сообщение в чат друзей с планом поездки — можно отправить в WhatsApp."
+steps:
+  - id: modelo
+    title_ru: "День 1. Разберём образец"
+    task_ru: "Прочитай образец. Перепиши начало своими словами: поздоровайся с компанией, предложи, куда поехать, и скажи когда. К компании друзей в Испании обращаются на vosotros: ¿qué os parece?, ¿os apetece?"
+    model: |
+      ¡Hola, chicos! ¿Qué os parece si el sábado vamos a San Sebastián?
+      Podemos coger el autobús de las nueve. Quedamos a las nueve menos cuarto en la estación.
+      Primero damos un paseo por la playa de la Concha y luego comemos pintxos en la Parte Vieja.
+      Volvemos por la tarde. El billete de ida y vuelta no es caro.
+      ¿Quién se apunta? Decidme algo antes del jueves, así compro los billetes.
+    parts:
+      - &saludo {id: saludo, label_ru: "приветствие", any: ["hola", "buenas", "chicos", "chicas", "gente", "amigos"]}
+      - &propuesta {id: propuesta, label_ru: "предложение, куда поехать", any: ["qué os parece", "os apetece", "te apetece", "vamos a", "podemos ir", "por qué no vamos", "y si vamos"]}
+      - &cuando {id: cuando, label_ru: "когда", any: ["el sábado", "el domingo", "el fin de semana", "el finde", "este sábado", "este domingo", "el viernes", "mañana", "la semana que viene"]}
+  - id: plan
+    title_ru: "День 2. Как доехать и что делать"
+    task_ru: "Напиши 2–3 предложения: на чём едем (coger el autobús / el tren, ir en coche), где и во сколько встречаемся (Quedamos a las… en…) и что будем делать (primero…, luego…)."
+    parts:
+      - &transporte {id: transporte, label_ru: "на чём едем", any: ["autobús", "bus", "tren", "coche", "bici", "andando", "a pie", "coger el", "cogemos", "vamos en"]}
+      - &quedar {id: quedar, label_ru: "где и во сколько встречаемся", any: ["quedamos", "nos vemos", "quedar a", "quedar en", "a las"]}
+      - &hacer {id: hacer, label_ru: "что будем делать", any: ["primero", "luego", "después", "por la mañana", "por la tarde", "podemos", "comemos", "visitar", "damos un paseo"]}
+  - id: final
+    title_ru: "День 3. Сообщение целиком"
+    task_ru: "Собери всё сообщение: приветствие, куда и когда, на чём едем, где и во сколько встречаемся, что будем делать и вопрос, кто едет (¿Quién se apunta?, Decidme algo antes del…)."
+    parts:
+      - *saludo
+      - *propuesta
+      - *cuando
+      - *transporte
+      - *quedar
+      - *hacer
+      - {id: respuesta, label_ru: "вопрос, кто едет", any: ["quién se apunta", "os apuntáis", "te apuntas", "decidme", "me decís", "qué decís", "avisadme", "me avisáis"]}

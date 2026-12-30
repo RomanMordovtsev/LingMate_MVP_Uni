@@ -1,0 +1,44 @@
+# Mini-project (roadmap 4.5, slice 2). syllabus-design §7 (Stoller 2002): several days, a real final
+# product from the learner's own life — what to say at the centro de salud, written beforehand and kept
+# on the phone to read at the desk and to the doctor. Language from unit es-a2-centro-de-salud
+# (chunks «Quería pedir cita con el médico de cabecera», «Tengo fiebre desde hace dos días»; grammar
+# me duele / me duelen, desde hace). Same three-step shape as carta-casero: one step a day
+# (multilingual-education §4: spacing), each step checked for its required parts without an LLM.
+# Not for planning_move (being ill is not planned from abroad, as in 4.3 slice 2).
+id: cita-medico
+title_ru: "К врачу: что сказать в регистратуре и на приёме"
+level: A2
+goals: [relocated, study, work, partner_family, travel]
+product_ru: "Готовый текст для визита к врачу: сохрани в телефоне и прочитай в регистратуре и на приёме."
+steps:
+  - id: modelo
+    title_ru: "День 1. Разберём образец"
+    task_ru: "Прочитай образец. Перепиши его своими словами: поздоровайся, попроси приём и скажи, что у тебя болит (придумай или возьми свой случай)."
+    model: |
+      Buenos días. Quería pedir cita con el médico de cabecera, por favor.
+      Me encuentro mal: me duele mucho la garganta y tengo fiebre desde hace dos días.
+      He tomado paracetamol, pero sigo igual.
+      ¿Me puede dar un justificante para la universidad?
+      Muchas gracias.
+    parts:
+      - &saludo {id: saludo, label_ru: "приветствие", any: ["hola", "buenos días", "buenas tardes", "buenas"]}
+      - &cita {id: cita, label_ru: "просьба о приёме", any: ["pedir cita", "una cita", "cita con", "cita para", "pedir hora", "médico de cabecera", "con el médico", "con la médica", "con el doctor", "con la doctora"]}
+      - &sintoma {id: sintoma, label_ru: "что болит или какие симптомы", any: ["me duele", "me duelen", "tengo fiebre", "tengo tos", "tengo dolor", "tengo mocos", "tengo náuseas", "estoy resfriado", "estoy resfriada", "estoy mareado", "estoy mareada", "estoy enfermo", "estoy enferma", "me encuentro mal"]}
+  - id: sintomas
+    title_ru: "День 2. Симптомы и с каких пор"
+    task_ru: "Напиши 2–3 предложения для врача: что болит (me duele — одно, me duelen — много), что ещё (tengo fiebre, tengo tos, estoy cansado / cansada) и с каких пор (desde hace dos días, desde ayer). Добавь, что ты уже принимал(а) — или «No he tomado nada»."
+    parts:
+      - *sintoma
+      - &desde {id: desde, label_ru: "с каких пор", any: ["desde", "hace dos días", "hace tres días", "hace una semana", "hace unos días", "ayer", "anoche", "esta mañana"]}
+      - &tomado {id: tomado, label_ru: "что уже принимал(а)", any: ["he tomado", "tomé", "estoy tomando", "tomo", "no tomo"]}
+  - id: final
+    title_ru: "День 3. Текст целиком"
+    task_ru: "Собери всё, что скажешь: приветствие и просьба о приёме, симптомы и с каких пор, что уже принимал(а), один вопрос врачу (как часто принимать лекарство, нужно ли прийти ещё раз, справка — un justificante — для учёбы или работы) и благодарность."
+    parts:
+      - *saludo
+      - *cita
+      - *sintoma
+      - *desde
+      - *tomado
+      - {id: pregunta, label_ru: "вопрос врачу", any: ["qué tengo que", "cada cuánto", "cuántas veces", "cuántos días", "es grave", "tengo que volver", "vuelvo", "puedo trabajar", "puedo ir", "justificante", "receta"]}
+      - {id: gracias, label_ru: "благодарность", any: ["gracias"]}
