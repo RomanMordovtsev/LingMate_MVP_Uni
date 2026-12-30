@@ -746,8 +746,9 @@ def projects_list(user_id: str, language: str | None = None, tz_offset: int = 0)
     language = language or settings.get("target_language") or "es"
     _, today = _local_today(tz_offset)
     state = settings.get("projects") or {}
-    return {"projects": [projects.status(p, state.get(p.id), today) for p in projects_for_lang(language)
-                         if p.fits(settings.get("goal"), started=bool(state.get(p.id)))]}  # 4.3: by goal
+    out = [projects.status(p, state.get(p.id), today) for p in projects_for_lang(language)
+           if p.fits(settings.get("goal"), started=bool(state.get(p.id)))]  # 4.3: by goal
+    return {"projects": projects.ordered(out)}
 
 
 def projects_for_lang(language: str):

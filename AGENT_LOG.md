@@ -4,6 +4,15 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-30 (41) — 4.5 slice 2: doctor's visit + weekend trip projects (scheduled run)
+- Branch `agent/more-projects` from `agent/dev`. Open PRs: only #124 (3.5 own words, no comments) → new small feature, independent of #124 (no shared files). Wednesday → ordinary day. Notion: page last edited 27.12, all entries already in `docs/learner`. docs/feedback: nothing new.
+- Two content projects on the existing 4.5 engine (no engine change): `cita-medico` (goals relocated / study / work / partner_family / travel — like 4.3 slice 2, no planning_move) and `plan-finde` (everyone). Product of the doctor project = a text to keep on the phone and read at the desk / to the doctor. Phrases from unit 09 chunks + Roman's 11.12 notes (quedar, ida y vuelta); vosotros for a group of friends in Spain.
+- With 4 projects the list got long → `projects.ordered`: in progress first, new next, finished last (stable).
+- Self-test: fresh DB, no keys, Chromium 412 px, profile relocated → 3 projects (carta-piso-antes hidden); doctor step 1 with «Hola. Me duele la garganta.» → «Пока не хватает: просьба о приёме.»; with «Quería pedir cita…» → ✓, the card moved to the top, «Следующий шаг откроется завтра». No console errors. Chat not touched → no chat messages sent.
+- Tests 931 → 938.
+
+---
+
 ## 2026-12-28 (40) — L.8 (a) slice 3: teacher for Yuji's replies (live)
 - Branch `agent/teacher-replies` **from `agent/cows-importer` (PR #122)**. Roman (live): «Какие у нас есть варианты? Давай исследовать и найдём учителя» → options sent; answer: «тот, который ты считаешь лучше, или комбинация».
 - Terms read today (`docs/models/teacher-2026-12-28.md`): Gemini API forbids developing competing models → out; Gemma 4 Apache 2.0; Cloudflare defers to model licences; NVIDIA evaluation licence bars training other models on outputs; Groq does not restrict outputs; gpt-oss Apache 2.0 but mostly English.
