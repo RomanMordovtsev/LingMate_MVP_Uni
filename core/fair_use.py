@@ -13,6 +13,12 @@ dialogue, role-play turns and the warm-up judge count):
   the invite code; then at most ``SIGNUPS_PER_IP`` new accounts per IP per hour and
   ``SIGNUPS_PER_DAY`` in total per day (in memory: enough for one small instance).
 
+* **Provider terms before open sign-up** (docs/feedback/2026-12-24 task 4) — some free tiers in
+  the chain may not serve other learners: the free Gemini API not for users in the EEA, the
+  Cohere trial key and NVIDIA build only for evaluation / prototypes. ``signup_terms_warnings``
+  names them when ``LINGMATE_SIGNUP=open``; main.py prints the lines at start (a warning, not a
+  stop: whether a key is on a paid plan cannot be seen from here, and the choice is Roman's).
+
 Pure helpers; the clock is injectable for tests.
 """
 from __future__ import annotations
@@ -45,6 +51,41 @@ def unlimited_users() -> set[str]:
 
 def signup_open() -> bool:
     return os.getenv("LINGMATE_SIGNUP", "").strip().lower() == "open"
+
+
+# Provider in LLM_PROVIDER → why its free terms may not cover other learners (checked 2026-12-24,
+# docs/feedback/2026-12-24-llm-chain-decision.md; PR #66 for Gemini).
+TERMS_NOTES_RU = {
+    "gemini": "бесплатный Gemini API по условиям нельзя использовать для учеников из ЕЭЗ "
+              "(если ключ на платном тарифе — это предупреждение можно не учитывать)",
+    "compat:cohere": "trial-ключ Cohere — только для оценки и прототипов, не для продакшена",
+    "compat:nvidia": "NVIDIA build — только для оценки и прототипов, не для продакшена",
+}
+
+
+def _chain_names(llm_provider: str | None) -> list[str]:
+    raw = (llm_provider if llm_provider is not None else os.getenv("LLM_PROVIDER", "gemini")).strip().lower()
+    if raw == "auto":
+        return ["gemini", "ollama"]
+    return [part.strip() for part in (raw or "gemini").split(",") if part.strip()]
+
+
+def signup_terms_warnings(llm_provider: str | None = None, open_signup: bool | None = None) -> list[str]:
+    """Russian warning lines for providers whose free terms may not cover open sign-up.
+
+    Empty when sign-up is not open. ``llm_provider`` defaults to ``LLM_PROVIDER`` (same parsing as
+    core/llm/factory.py, incl. ``auto`` = gemini + ollama). One line per provider, chain order.
+    """
+    if not (signup_open() if open_signup is None else open_signup):
+        return []
+    lines, seen = [], set()
+    for name in _chain_names(llm_provider):
+        note = TERMS_NOTES_RU.get(name)
+        if note and name not in seen:
+            seen.add(name)
+            lines.append(f"[LingMate] LINGMATE_SIGNUP=open, а в LLM_PROVIDER есть {name}: {note}. "
+                         "Реши, какие модели оставить для других учеников (docs/feedback/2026-12-24).")
+    return lines
 
 
 def _day(now: float | None) -> str:

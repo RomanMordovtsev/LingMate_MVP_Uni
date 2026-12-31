@@ -26,6 +26,7 @@ services:
         sync: false
       # Roadmap C.8 (f): model answers per learner per UTC day (Roman 2026-12-23: 100 for now);
       # the owner has no limit. LINGMATE_SIGNUP=open only after 5.5 (consent, export / delete my data).
+      # With open sign-up the log names chain providers whose free terms may not cover other learners.
       - key: LINGMATE_LLM_DAILY_LIMIT
         value: "100"
       - key: LINGMATE_LLM_UNLIMITED_USERS

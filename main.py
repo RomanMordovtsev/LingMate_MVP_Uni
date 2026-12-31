@@ -56,6 +56,9 @@ if os.getenv("RENDER") and not auth.enabled() and os.getenv("LINGMATE_ALLOW_OPEN
 # Roadmap C.8 (f): open sign-up without a per-learner model limit could burn the free quota.
 if fair_use.signup_open() and not fair_use.daily_limit():
     print("[LingMate] LINGMATE_SIGNUP=open без LINGMATE_LLM_DAILY_LIMIT: у новых учеников нет лимита модели.")
+# docs/feedback/2026-12-24 task 4: free tiers whose terms may not cover other learners.
+for _line in fair_use.signup_terms_warnings():
+    print(_line)
 
 # Roadmap C.8 (a): with LINGMATE_AUTH on, /api/* needs a session and a user may only touch
 # their own data. These need no session: the page itself, status, and the auth endpoints.
