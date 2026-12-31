@@ -184,3 +184,33 @@ def test_ui_shows_quota_and_hides_code_in_open_mode():
     assert "AUTH.inviteRequired" in HTML
     texts = re.findall(r"'([^']*Сегодня с моделью[^']*)'", HTML)
     assert texts and scan(texts) == []
+
+
+# docs/feedback/2026-12-24 task 4: provider terms before open sign-up.
+
+def test_terms_warnings_empty_when_signup_closed():
+    assert fair_use.signup_terms_warnings("gemini,compat:groq,compat:cohere", open_signup=False) == []
+
+
+def test_terms_warnings_name_restricted_providers_in_chain_order():
+    lines = fair_use.signup_terms_warnings("Gemini, compat:groq ,compat:cohere,compat:nvidia", open_signup=True)
+    assert len(lines) == 3
+    assert "gemini" in lines[0] and "ЕЭЗ" in lines[0]
+    assert "compat:cohere" in lines[1] and "compat:nvidia" in lines[2]
+    assert not any("groq" in line for line in lines)
+
+
+def test_terms_warnings_auto_means_gemini_and_no_duplicates():
+    assert len(fair_use.signup_terms_warnings("auto", open_signup=True)) == 1
+    assert len(fair_use.signup_terms_warnings("gemini,gemini", open_signup=True)) == 1
+    assert fair_use.signup_terms_warnings("compat:groq,ollama", open_signup=True) == []
+
+
+def test_terms_warnings_read_env(monkeypatch):
+    monkeypatch.setenv("LINGMATE_SIGNUP", "open")
+    monkeypatch.setenv("LLM_PROVIDER", "compat:cohere")
+    assert len(fair_use.signup_terms_warnings()) == 1
+    monkeypatch.delenv("LLM_PROVIDER")  # default provider is gemini
+    assert "gemini" in fair_use.signup_terms_warnings()[0]
+    monkeypatch.setenv("LINGMATE_SIGNUP", "code")
+    assert fair_use.signup_terms_warnings() == []

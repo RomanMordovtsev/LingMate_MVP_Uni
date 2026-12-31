@@ -4,6 +4,14 @@ Newest entries at the top. Each scheduled run appends one entry: date, roadmap i
 
 ---
 
+## 2026-12-31 (42) — 5.8: provider-terms warning before open sign-up (scheduled run, review queue)
+- Branch `agent/signup-terms-guard` from `agent/dev`. Open PRs: #124 (3.5 own words) and #125 (4.5 projects), no comments → 2 open → no new feature (CLAUDE.md 2a), small independent task. Thursday, ISO week 53 → ordinary day.
+- Notion: page last edited 27.12, all entries already in `docs/learner`. docs/feedback: nothing new.
+- docs/feedback/2026-12-24 task 4 turned into a guard: `fair_use.signup_terms_warnings` — with `LINGMATE_SIGNUP=open`, main.py prints one Russian line per provider in `LLM_PROVIDER` whose free terms may not cover other learners (gemini free tier / EEA, compat:cohere trial, compat:nvidia build; `auto` = gemini). Warning, not a stop: a paid Gemini key cannot be seen from the env, and the decision is Roman's.
+- Self-test: uvicorn with open sign-up + Roman's chain → 2 lines (gemini, cohere), `/api/status` OK. No UI change → no browser test. Tests 931 → 935.
+
+---
+
 ## 2026-12-28 (40) — L.8 (a) slice 3: teacher for Yuji's replies (live)
 - Branch `agent/teacher-replies` **from `agent/cows-importer` (PR #122)**. Roman (live): «Какие у нас есть варианты? Давай исследовать и найдём учителя» → options sent; answer: «тот, который ты считаешь лучше, или комбинация».
 - Terms read today (`docs/models/teacher-2026-12-28.md`): Gemini API forbids developing competing models → out; Gemma 4 Apache 2.0; Cloudflare defers to model licences; NVIDIA evaluation licence bars training other models on outputs; Groq does not restrict outputs; gpt-oss Apache 2.0 but mostly English.
